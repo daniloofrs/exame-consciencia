@@ -34,7 +34,7 @@ test('HTML renders Pecados Veniais, pastoral note and dynamic category count', (
   assert.doesNotMatch(content, /MANDAMENTOS \(13\)/);
 });
 
-test('Service worker bumps cache version to v3', () => {
+test('Service worker bumps cache version to v3+', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'docs/sw.js'), 'utf8');
-  assert.match(sw, /exame-consciencia-v3/);
+  assert.match(sw, /exame-consciencia-v[3-9]/);
 });

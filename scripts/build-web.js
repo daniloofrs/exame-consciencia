@@ -7,7 +7,7 @@ const htmlContent = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Exame de Consciência</title>
   
   <!-- Apple Web App & PWA Meta Tags -->
@@ -17,7 +17,7 @@ const htmlContent = `<!DOCTYPE html>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Exame">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0B0A09">
   <meta name="description" content="Aplicativo católico de exame de consciência e preparação para o Sacramento da Confissão. 100% offline e confidencial.">
 
   <!-- Tipografia Sacra & Apple SF -->
@@ -28,6 +28,18 @@ const htmlContent = `<!DOCTYPE html>
   <style>
     :root {
       --text-scale: 1;
+      --bg-canvas: #0B0A09;
+      --bg-surface: #151311;
+      --bg-surface-elevated: #1D1A17;
+      --bg-surface-selected: #241F19;
+      --ink-primary: #F5F1EA;
+      --ink-secondary: #B8B0A6;
+      --ink-muted: #9A9186;
+      --gold: #D4AF37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-border: rgba(212, 175, 55, 0.34);
+      --border-subtle: rgba(245, 241, 234, 0.09);
+      --border-strong: rgba(245, 241, 234, 0.18);
     }
 
     * {
@@ -37,9 +49,14 @@ const htmlContent = `<!DOCTYPE html>
       -webkit-tap-highlight-color: transparent;
     }
 
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
     body {
-      background: #000000;
-      color: #F5F5F4;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", Roboto, sans-serif;
       min-height: 100vh;
       min-height: 100dvh;
@@ -48,6 +65,12 @@ const htmlContent = `<!DOCTYPE html>
       align-items: center;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      accent-color: var(--gold);
+    }
+
+    ::selection {
+      background: var(--gold-soft);
+      color: var(--ink-primary);
     }
 
     /* App Container: 100% no celular, max-width elegante no desktop */
@@ -59,7 +82,7 @@ const htmlContent = `<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       position: relative;
-      background: #000000;
+      background: var(--bg-canvas);
       transition: max-width 0.25s ease;
     }
 
@@ -67,9 +90,9 @@ const htmlContent = `<!DOCTYPE html>
     @media (min-width: 768px) {
       .app-viewport {
         max-width: 860px;
-        box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.05);
-        border-left: 1px solid rgba(255, 255, 255, 0.08);
-        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+        border-left: 1px solid var(--border-subtle);
+        border-right: 1px solid var(--border-subtle);
       }
       .exam-desktop-split {
         display: grid;
@@ -122,73 +145,94 @@ const htmlContent = `<!DOCTYPE html>
 
     /* Low-Light Candlelight Mode (Modo Círio / Penumbra) */
     body.modo-cirio {
-      background: #000000 !important;
-      color: #D6D3D1 !important;
+      background: #050403 !important;
+      color: #E2D9CC !important;
+    }
+    body.modo-cirio .app-viewport {
+      background: #050403 !important;
     }
     body.modo-cirio .card {
-      background: rgba(28, 25, 23, 0.45) !important;
-      border-color: rgba(212, 175, 55, 0.15) !important;
+      background: #110E0B !important;
+      border-color: rgba(212, 175, 55, 0.22) !important;
       box-shadow: none !important;
     }
     body.modo-cirio .apple-nav {
-      background: rgba(0, 0, 0, 0.94) !important;
-      border-bottom-color: rgba(212, 175, 55, 0.12) !important;
+      background: rgba(5, 4, 3, 0.94) !important;
+      border-bottom-color: rgba(212, 175, 55, 0.16) !important;
     }
-    body.modo-cirio .body-text, 
+    body.modo-cirio .body-text,
+    body.modo-cirio .confession-text,
+    body.modo-cirio .prayer-text,
     body.modo-cirio .nav-title,
-    body.modo-cirio h1, 
+    body.modo-cirio h1,
     body.modo-cirio h2 {
-      color: #E7E5E4 !important;
+      color: #E2D9CC !important;
     }
     body.modo-cirio .rubric {
-      color: #B45309 !important;
+      color: #D9A74A !important;
     }
 
-    /* Sticky Translucent Apple Navigation Bar */
+    /* Sticky Translucent Navigation Bar */
     .apple-nav {
       position: sticky;
       top: 0;
       width: 100%;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      background: rgba(11, 10, 9, 0.86);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
       z-index: 50;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--border-subtle);
       padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
     .nav-btn {
       background: transparent;
-      border: none;
-      color: #FFFFFF;
-      font-size: 15px;
+      border: 1px solid transparent;
+      color: var(--ink-primary);
+      font-size: 14px;
       font-weight: 500;
+      font-family: inherit;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      min-width: 36px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(245, 241, 234, 0.06);
     }
     .nav-btn:active {
-      opacity: 0.7;
+      opacity: 0.75;
+    }
+    .nav-btn-active {
+      color: var(--gold);
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
     }
     .nav-title {
       font-family: 'Cinzel', serif;
       font-size: 13.5px;
       letter-spacing: 1.5px;
       font-weight: 700;
-      color: #FFFFFF;
+      color: var(--ink-primary);
     }
     .nav-badge {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(245, 241, 234, 0.08);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
     }
 
     /* Main Scrollable Content Area */
@@ -199,26 +243,58 @@ const htmlContent = `<!DOCTYPE html>
       position: relative;
     }
 
-    /* Apple Glass Cards */
+    /* Breviary Surface Cards */
     .card {
-      background: rgba(20, 20, 24, 0.72);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
       padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-      transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+      transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .card-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: block;
+    }
+    .card-interactive {
+      cursor: pointer;
+    }
+    .card-interactive:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-elevated);
     }
     .card-interactive:active {
-      transform: scale(0.98);
+      transform: scale(0.985);
     }
     .card-highlighted {
-      border-color: #FFFFFF;
-      border-top-color: #FFFFFF;
-      background: rgba(32, 32, 38, 0.88);
+      border-color: var(--gold-border);
+      background: var(--bg-surface-selected);
+    }
+    .home-utility-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      margin-bottom: 12px;
+    }
+    .home-utility-card {
+      margin-bottom: 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .icon-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      flex-shrink: 0;
     }
 
     /* Typography */
@@ -227,33 +303,45 @@ const htmlContent = `<!DOCTYPE html>
       font-size: 21px;
       font-weight: 700;
       letter-spacing: 2px;
-      color: #FFFFFF;
+      color: var(--ink-primary);
       text-align: center;
       margin-bottom: 4px;
     }
     .sacred-motto {
       font-family: 'EB Garamond', serif;
       font-style: italic;
-      font-size: 13.5px;
-      color: #A8A29E;
+      font-size: 14px;
+      color: var(--ink-secondary);
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .rubric {
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #A8A29E;
+      color: var(--ink-secondary);
       margin-bottom: 4px;
     }
     .body-text {
-      font-size: calc(14.5px * var(--text-scale, 1));
-      color: #E7E5E4;
-      line-height: 1.52;
+      font-size: calc(15px * var(--text-scale, 1));
+      color: var(--ink-primary);
+      line-height: 1.55;
+    }
+    .confession-text {
+      font-size: calc(15px * var(--text-scale, 1));
+      color: var(--ink-primary);
+      line-height: 1.5;
+    }
+    .prayer-text {
+      font-family: 'EB Garamond', serif;
+      font-size: calc(15.5px * var(--text-scale, 1));
+      font-style: italic;
+      color: var(--ink-primary);
+      line-height: 1.6;
     }
 
-    /* Apple Search Bar */
+    /* Search Bar */
     .search-bar-wrapper {
       position: relative;
       display: flex;
@@ -263,38 +351,40 @@ const htmlContent = `<!DOCTYPE html>
     }
     .search-input {
       width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       border-radius: 12px;
-      padding: 9px 34px 9px 34px;
+      padding: 10px 38px 10px 36px;
       font-size: calc(14px * var(--text-scale, 1));
-      color: #FFFFFF;
-      outline: none;
-      transition: all 0.2s ease;
+      color: var(--ink-primary);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
       font-family: inherit;
     }
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
     .search-input:focus {
-      border-color: rgba(212, 175, 55, 0.5);
-      background: rgba(255, 255, 255, 0.09);
-      box-shadow: 0 0 16px rgba(212, 175, 55, 0.15);
+      border-color: var(--gold);
+      background: var(--bg-surface-elevated);
     }
     .search-icon {
       position: absolute;
-      left: 11px;
-      font-size: 13px;
-      color: #78716C;
+      left: 12px;
+      color: var(--ink-muted);
       pointer-events: none;
+      display: inline-flex;
+      align-items: center;
     }
     .search-clear {
       position: absolute;
-      right: 10px;
-      background: rgba(255, 255, 255, 0.12);
+      right: 6px;
+      background: rgba(245, 241, 234, 0.12);
       border: none;
       border-radius: 50%;
-      width: 18px;
-      height: 18px;
-      font-size: 11px;
-      color: #A8A29E;
+      min-width: 28px;
+      min-height: 28px;
+      font-size: 12px;
+      color: var(--ink-primary);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -304,54 +394,79 @@ const htmlContent = `<!DOCTYPE html>
       width: 44px;
       height: 44px;
       border-radius: 22px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
-      color: #FFFFFF;
-      margin: 4px auto 14px;
+      color: var(--gold);
+      margin: 2px auto 12px;
     }
 
-    /* Apple Action Buttons */
+    /* Action Buttons */
     .btn-primary {
       width: 100%;
-      background: #FFFFFF;
-      color: #000000;
-      border: 1px solid #FFFFFF;
-      border-radius: 16px;
-      padding: 16px;
+      background: var(--ink-primary);
+      color: #0B0A09;
+      border: 1px solid var(--ink-primary);
+      border-radius: 14px;
+      padding: 15px 16px;
       font-size: 15px;
       font-weight: 600;
+      font-family: inherit;
       letter-spacing: 0.2px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
       transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease;
       user-select: none;
     }
+    .btn-primary:hover {
+      background: #E8E1D5;
+    }
     .btn-primary:active {
       transform: scale(0.975);
-      background: #E5E5E4;
+      background: #DCD4C6;
     }
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--bg-surface-elevated);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
       border-radius: 14px;
       padding: 14px;
       font-size: 14px;
       font-weight: 500;
+      font-family: inherit;
       cursor: pointer;
       width: 100%;
-      transition: transform 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(245, 241, 234, 0.1);
     }
     .btn-secondary:active {
       transform: scale(0.975);
+    }
+    .btn-ghost-danger {
+      background: transparent;
+      color: var(--ink-muted);
+      border: none;
+      font-size: 12.5px;
+      font-family: inherit;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-ghost-danger:hover {
+      color: #F87171;
     }
 
     /* Horizontal Category Segmented Scroller */
@@ -369,16 +484,20 @@ const htmlContent = `<!DOCTYPE html>
       display: none;
     }
     .pill-cat {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      color: #A8A29E;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
       border-radius: 999px;
-      padding: 8px 16px;
+      padding: 8px 14px;
       font-size: 13px;
       font-weight: 500;
+      font-family: inherit;
       white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       user-select: none;
     }
@@ -386,11 +505,22 @@ const htmlContent = `<!DOCTYPE html>
       transform: scale(0.96);
     }
     .pill-cat.active {
-      background: #FFFFFF;
-      color: #000000;
+      background: var(--ink-primary);
+      color: #0B0A09;
       font-weight: 600;
-      border-color: #FFFFFF;
-      box-shadow: 0 2px 10px rgba(255, 255, 255, 0.25);
+      border-color: var(--ink-primary);
+    }
+    .cat-count-dot {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+    .pill-cat.active .cat-count-dot {
+      background: rgba(11, 10, 9, 0.14);
+      color: #0B0A09;
     }
 
     /* Category Progress Stepper */
@@ -418,20 +548,28 @@ const htmlContent = `<!DOCTYPE html>
       margin-top: 5px;
     }
     .category-progress-text {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
-      color: #A8A29E;
+      color: var(--ink-secondary);
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
 
     /* Question Item Row with Checkbox */
-    .question-row {
+    .question-row,
+    .question-row-btn {
       display: flex;
       align-items: flex-start;
       gap: 13px;
       cursor: pointer;
       user-select: none;
+      background: transparent;
+      border: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+      padding: 0;
     }
     .checkbox {
       width: 22px;
@@ -475,13 +613,19 @@ const htmlContent = `<!DOCTYPE html>
     }
     .note-input {
       width: 100%;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(11, 10, 9, 0.55);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
-      padding: 8px 12px;
-      color: #FFFFFF;
+      padding: 9px 12px;
+      color: var(--ink-primary);
       font-size: 13px;
-      outline: none;
+      font-family: inherit;
+    }
+    .note-input::placeholder {
+      color: var(--ink-muted);
+    }
+    .note-input:focus {
+      border-color: var(--gold);
     }
     .quick-freq-row {
       display: flex;
@@ -490,17 +634,26 @@ const htmlContent = `<!DOCTYPE html>
       flex-wrap: wrap;
     }
     .quick-freq-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #A8A29E;
-      font-size: 11px;
-      padding: 4px 10px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-family: inherit;
+      padding: 5px 11px;
       border-radius: 8px;
       cursor: pointer;
     }
+    .quick-freq-pill.active,
     .quick-freq-pill:active {
-      background: #FFFFFF;
-      color: #000000;
+      background: var(--ink-primary);
+      color: #0B0A09;
+      border-color: var(--ink-primary);
+      font-weight: 600;
+    }
+    .category-step-nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
     }
 
     /* Floating Bottom Action Bar */
@@ -571,12 +724,12 @@ const htmlContent = `<!DOCTYPE html>
       transform: translateX(-50%);
       width: calc(100% - 32px);
       max-width: 440px;
-      background: rgba(18, 18, 22, 0.95);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 24px rgba(212, 175, 55, 0.12);
-      border-radius: 20px;
+      background: rgba(21, 19, 17, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--gold-border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+      border-radius: 16px;
       padding: 10px 14px;
       z-index: 85;
       animation: bannerSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -596,28 +749,33 @@ const htmlContent = `<!DOCTYPE html>
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      background: transparent;
+      border: none;
+      text-align: left;
+      font-family: inherit;
+      padding: 0;
     }
     .install-banner-icon {
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #1C1917, #000);
-      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #D4AF37;
+      color: var(--gold);
       font-size: 17px;
       flex-shrink: 0;
     }
     .install-banner-title {
       font-size: 13.5px;
       font-weight: 600;
-      color: #FFFFFF;
+      color: var(--ink-primary);
     }
     .install-banner-sub {
-      font-size: 11px;
-      color: #A8A29E;
+      font-size: 12px;
+      color: var(--ink-secondary);
     }
     .install-banner-actions {
       display: flex;
@@ -625,22 +783,28 @@ const htmlContent = `<!DOCTYPE html>
       gap: 8px;
     }
     .btn-install-cta {
-      background: #D4AF37;
-      color: #000;
+      background: var(--gold);
+      color: #0B0A09;
       border: none;
       border-radius: 999px;
-      padding: 6px 13px;
+      padding: 8px 14px;
       font-size: 12px;
       font-weight: 700;
+      font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
     }
     .btn-install-dismiss {
       background: transparent;
       border: none;
-      color: #78716C;
+      color: var(--ink-secondary);
       font-size: 15px;
-      padding: 4px;
+      min-width: 36px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
       cursor: pointer;
     }
 
@@ -648,9 +812,9 @@ const htmlContent = `<!DOCTYPE html>
     .privacy-shield {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.95);
-      backdrop-filter: blur(36px) saturate(140%);
-      -webkit-backdrop-filter: blur(36px) saturate(140%);
+      background: rgba(11, 10, 9, 0.96);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
       z-index: 250;
       display: none;
       align-items: center;
@@ -674,15 +838,14 @@ const htmlContent = `<!DOCTYPE html>
       width: 58px;
       height: 58px;
       border-radius: 29px;
-      background: rgba(212, 175, 55, 0.08);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #D4AF37;
+      color: var(--gold);
       font-size: 26px;
       margin-bottom: 16px;
-      box-shadow: 0 0 25px rgba(212, 175, 55, 0.15);
     }
 
     /* Discreet Paper Guide / Print Stylesheet */
@@ -749,15 +912,15 @@ const htmlContent = `<!DOCTYPE html>
   </div>
 
   <!-- Sacred Privacy Shield Overlay -->
-  <div id="privacy-shield" class="privacy-shield" onclick="togglePrivacyShield(false)">
+  <div id="privacy-shield" class="privacy-shield" role="dialog" aria-modal="true" aria-label="Tela em recolhimento" onclick="togglePrivacyShield(false)">
     <div class="privacy-shield-content" onclick="event.stopPropagation()">
       <div class="privacy-cross">✝</div>
       <div class="sacred-title" style="font-size: 19px; margin-bottom: 6px;">EM RECOLHIMENTO</div>
       <div class="sacred-motto" style="font-size: 14px; margin-bottom: 18px;">«Dominus custodiat te ab omni malo»</div>
-      <div style="font-size: 12.5px; color: #A8A29E; line-height: 1.5; margin-bottom: 22px;">
+      <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.5; margin-bottom: 22px;">
         Sua preparação sacramental está segura e oculta aos olhares ao redor.
       </div>
-      <button class="btn-primary" style="padding: 11px 24px;" onclick="togglePrivacyShield(false)">
+      <button type="button" class="btn-primary" style="padding: 11px 24px;" onclick="togglePrivacyShield(false)">
         Toque para Reabrir
       </button>
     </div>
@@ -766,22 +929,22 @@ const htmlContent = `<!DOCTYPE html>
   <!-- Smart PWA Install Banner -->
   <div id="install-banner" class="install-banner" style="display: none;">
     <div class="install-banner-inner">
-      <div class="install-banner-left" onclick="openInstallGuide()">
+      <button type="button" class="install-banner-left" onclick="openInstallGuide()">
         <div class="install-banner-icon">✝</div>
         <div>
           <div class="install-banner-title">Instalar Aplicativo</div>
-          <div class="install-banner-sub">100% offline & tela cheia</div>
+          <div class="install-banner-sub">100% offline e tela cheia</div>
         </div>
-      </div>
+      </button>
       <div class="install-banner-actions">
-        <button class="btn-install-cta" onclick="openInstallGuide()">Como Instalar</button>
-        <button class="btn-install-dismiss" onclick="dismissInstallBanner()" aria-label="Fechar">✕</button>
+        <button type="button" class="btn-install-cta" onclick="openInstallGuide()">Como Instalar</button>
+        <button type="button" class="btn-install-dismiss" onclick="dismissInstallBanner()" aria-label="Fechar">✕</button>
       </div>
     </div>
   </div>
 
-  <!-- Apple Sheet Modal -->
-  <div class="sheet-overlay" id="sheet-modal" onclick="closeSheet(event)">
+  <!-- Sheet Modal -->
+  <div class="sheet-overlay" id="sheet-modal" role="dialog" aria-modal="true" aria-label="Painel auxiliar" onclick="closeSheet(event)">
     <div class="sheet-card" onclick="event.stopPropagation()">
       <div class="sheet-grabber"></div>
       <div id="sheet-content"></div>
@@ -799,6 +962,34 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     const CATALOG = ${JSON.stringify(catalog)};
+
+    // Monochromatic SVG Icon System (Breviary Craft)
+    const ICONS = {
+      cross: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 8h10"/></svg>',
+      shield: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      candle: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.5 2 2 3.5 0 5-2-1.5-1.5-3 0-5z"/><rect x="9" y="10" width="6" height="11" rx="1"/><path d="M7 21h10"/></svg>',
+      search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+      scroll: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>',
+      book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+      phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
+      print: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+      lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+      share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
+      plusSquare: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>',
+      check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+      moreVert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>',
+      download: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+    };
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     // State Management
     let currentScreen = 'home'; // 'home' | 'exam' | 'confession' | 'peace'
@@ -848,6 +1039,7 @@ const htmlContent = `<!DOCTYPE html>
         if (parsed.selected) selectedQuestions = new Set(parsed.selected);
         if (parsed.notes) questionNotes = parsed.notes;
         if (parsed.custom) customSins = parsed.custom;
+        if (parsed.confessed) confessedQuestions = new Set(parsed.confessed);
       }
     } catch (e) {}
 
@@ -856,7 +1048,8 @@ const htmlContent = `<!DOCTYPE html>
         localStorage.setItem('confession_draft', JSON.stringify({
           selected: Array.from(selectedQuestions),
           notes: questionNotes,
-          custom: customSins
+          custom: customSins,
+          confessed: Array.from(confessedQuestions)
         }));
       } catch (e) {}
     }
@@ -883,12 +1076,16 @@ const htmlContent = `<!DOCTYPE html>
       localStorage.setItem('pwa_install_dismissed', 'true');
     }
 
+    function isStandaloneApp() {
+      return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    }
+
     function checkInstallBanner() {
-      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      const isStandalone = isStandaloneApp();
       const dismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
       const banner = document.getElementById('install-banner');
       if (banner) {
-        if (!isStandalone && !dismissed) {
+        if (currentScreen === 'home' && !isStandalone && !dismissed) {
           banner.style.display = 'block';
         } else {
           banner.style.display = 'none';
@@ -917,12 +1114,6 @@ const htmlContent = `<!DOCTYPE html>
     // Auto-Conceal on app switch or screen lock (App Switcher Protection)
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && (currentScreen === 'exam' || currentScreen === 'confession')) {
-        togglePrivacyShield(true);
-      }
-    });
-
-    window.addEventListener('blur', () => {
-      if (currentScreen === 'exam' || currentScreen === 'confession') {
         togglePrivacyShield(true);
       }
     });
@@ -1042,6 +1233,7 @@ const htmlContent = `<!DOCTYPE html>
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       render();
+      checkInstallBanner();
     }
 
     // Desktop Keyboard Shortcuts
@@ -1088,9 +1280,26 @@ const htmlContent = `<!DOCTYPE html>
 
     function setQuickFreq(qId, freq) {
       triggerHaptic('light');
-      const curr = questionNotes[qId] || '';
-      questionNotes[qId] = curr ? freq + ' — ' + curr : freq;
+      const curr = (questionNotes[qId] || '').trim();
+      const prefixPattern = /^(1x|2x|3x|Várias vezes)(\\s*—\\s*)?/;
+      const rest = curr.replace(prefixPattern, '').trim();
+      if (curr.startsWith(freq) && (!rest || curr === freq)) {
+        questionNotes[qId] = rest;
+      } else {
+        questionNotes[qId] = rest ? freq + ' — ' + rest : freq;
+      }
       saveSession();
+      render();
+    }
+
+    function clearExamDraft() {
+      triggerHaptic('medium');
+      selectedQuestions.clear();
+      questionNotes = {};
+      customSins = [];
+      confessedQuestions.clear();
+      localStorage.removeItem('confession_draft');
+      closeSheet();
       render();
     }
 
@@ -1140,6 +1349,7 @@ const htmlContent = `<!DOCTYPE html>
       } else {
         confessedQuestions.add(qId);
       }
+      saveSession();
       render();
     }
 
@@ -1196,15 +1406,15 @@ const htmlContent = `<!DOCTYPE html>
           <div style="text-align: center; margin-bottom: 16px;">
             <div class="rubric">REGISTRO SACRAMENTAL</div>
             <div style="font-family: 'Cinzel', serif; font-size: 17px; font-weight: 700;">Data da Última Confissão</div>
-            <div style="font-size: 13px; color: #A8A29E; margin-top: 4px;">Há quantos dias aproximadamente você se confessou?</div>
+            <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 4px;">Há quantos dias aproximadamente você se confessou?</div>
           </div>
           <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;">
-            \${[0, 7, 14, 30, 60, 90, 180].map(d => \`
-              <button class="pill-cat" onclick="saveManualDays(\${d})">\${d === 0 ? 'Hoje' : d + ' dias'}</button>
+            \${[0, 7, 30, 90].map(d => \`
+              <button type="button" class="pill-cat" onclick="saveManualDays(\${d})">\${d === 0 ? 'Hoje' : d + ' dias'}</button>
             \`).join('')}
           </div>
           <div style="margin-bottom: 16px;">
-            <div style="font-size: 12.5px; color: #A8A29E; margin-bottom: 8px; text-align: left;">Ou informe a quantidade exata de dias:</div>
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 8px; text-align: left;">Ou informe a quantidade exata de dias:</div>
             <div style="display: flex; gap: 8px;">
               <input
                 type="number"
@@ -1219,99 +1429,123 @@ const htmlContent = `<!DOCTYPE html>
                 value="\${currentDays}"
                 onkeydown="if(event.key==='Enter'){submitManualDays();}"
               />
-              <button class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
+              <button type="button" class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
             </div>
             <div id="manual-days-error" style="display: none; font-size: 12px; color: #EF4444; margin-top: 6px; text-align: left;">Informe um número inteiro de 0 a 36500 dias.</div>
           </div>
-          <button class="btn-secondary" onclick="clearConfessionDate()">Limpar registro</button>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="clearConfessionDate()">Limpar registro</button>
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="closeSheet()">Cancelar</button>
+          </div>
+        \`;
+      } else if (type === 'clear-draft') {
+        content.innerHTML = \`
+          <div style="text-align: center; margin-bottom: 18px;">
+            <div class="rubric">REINICIAR EXAME</div>
+            <div style="font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700; margin-bottom: 6px;">Limpar rascunho atual?</div>
+            <div style="font-size: 13.5px; color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
+              Isso apagará os pecados marcados e anotações deste preparo sem registrar uma nova confissão.
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="closeSheet()">Cancelar</button>
+            <button type="button" class="btn-primary" style="flex: 1;" onclick="clearExamDraft()">Limpar rascunho</button>
+          </div>
         \`;
       } else if (type === 'absolution') {
+        const totalMarked = selectedQuestions.size + customSins.length;
+        const unconfessedCount = Math.max(0, totalMarked - confessedQuestions.size);
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 18px;">
             <div class="rubric">SACRAMENTO DA PENITÊNCIA</div>
             <div style="font-family: 'Cinzel', serif; font-size: 19px; font-weight: 700; margin-bottom: 6px;">Receber a Absolvição?</div>
-            <div style="font-size: 13.5px; color: #A8A29E; line-height: 1.5; padding: 0 8px;">
+            <div style="font-size: 13.5px; color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
               O sacerdote concedeu a absolvição sacramental? Seus pecados e anotações serão destruídos da memória, preservando apenas a data de hoje.
             </div>
+            \${unconfessedCount > 0 ? \`
+              <div class="card" style="margin-top: 12px; margin-bottom: 0; padding: 10px 12px; border-color: var(--gold-border); background: var(--gold-soft); font-size: 12.5px; color: var(--ink-primary);">
+                Ainda há \${unconfessedCount} \${unconfessedCount === 1 ? 'item não riscado' : 'itens não riscados'} na sua lista. Confirme apenas se já concluiu a confissão.
+              </div>
+            \` : ''}
           </div>
           <div style="display: flex; gap: 10px;">
-            <button class="btn-secondary" style="flex: 1;" onclick="closeSheet()">Ainda não</button>
-            <button class="btn-primary" style="flex: 1;" onclick="confirmAbsolution()">Sim, Fui Absolvido</button>
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="closeSheet()">Ainda não</button>
+            <button type="button" class="btn-primary" style="flex: 1;" onclick="confirmAbsolution()">Sim, Fui Absolvido</button>
           </div>
         \`;
       } else if (type === 'install-guide') {
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">APLICATIVO NATIVO PWA</div>
+            <div class="rubric">TELA INICIAL & OFFLINE</div>
             <div style="font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700;">Instalar na Tela Inicial</div>
-            <div style="font-size: 12.5px; color: #A8A29E; margin-top: 3px;">Use em tela cheia, sem barra do navegador e 100% offline</div>
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 3px;">Use em tela cheia, sem barra do navegador e 100% offline</div>
           </div>
 
           <!-- Tabs iOS / Android -->
           <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 16px;">
-            <button class="pill-cat \${currentInstallOS === 'ios' ? 'active' : ''}" onclick="openInstallGuide('ios')">
-               iPhone (iOS Safari)
+            <button type="button" class="pill-cat \${currentInstallOS === 'ios' ? 'active' : ''}" onclick="openInstallGuide('ios')">
+              iPhone (Safari)
             </button>
-            <button class="pill-cat \${currentInstallOS === 'android' ? 'active' : ''}" onclick="openInstallGuide('android')">
-              🤖 Android (Chrome)
+            <button type="button" class="pill-cat \${currentInstallOS === 'android' ? 'active' : ''}" onclick="openInstallGuide('android')">
+              Android (Chrome)
             </button>
           </div>
 
           \${currentInstallOS === 'ios' ? \`
             <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
-              <div class="card" style="margin: 0; background: rgba(255,255,255,0.04); display: flex; gap: 12px; align-items: center;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #38BDF8; flex-shrink: 0;">⎋</div>
+              <div class="card" style="margin: 0; background: var(--bg-surface-elevated); display: flex; gap: 12px; align-items: center;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; color: var(--gold); flex-shrink: 0;">\${ICONS.share}</div>
                 <div>
-                  <div style="font-size: 13.5px; font-weight: 600; color: #FFF;">1. Toque em Compartilhar</div>
-                  <div style="font-size: 12px; color: #A8A29E;">No Safari do iPhone, toque no botão Compartilhar (o ícone de quadrado com seta para cima na barra inferior).</div>
+                  <div style="font-size: 13.5px; font-weight: 600; color: var(--ink-primary);">1. Toque em Compartilhar</div>
+                  <div style="font-size: 12px; color: var(--ink-secondary);">No Safari do iPhone, toque no botão Compartilhar na barra inferior.</div>
                 </div>
               </div>
 
-              <div class="card" style="margin: 0; background: rgba(255,255,255,0.04); display: flex; gap: 12px; align-items: center;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #F59E0B; flex-shrink: 0;">⊞</div>
+              <div class="card" style="margin: 0; background: var(--bg-surface-elevated); display: flex; gap: 12px; align-items: center;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; color: var(--gold); flex-shrink: 0;">\${ICONS.plusSquare}</div>
                 <div>
-                  <div style="font-size: 13.5px; font-weight: 600; color: #FFF;">2. Adicionar à Tela de Início</div>
-                  <div style="font-size: 12px; color: #A8A29E;">Role para baixo no menu e toque na opção "Adicionar à Tela de Início".</div>
+                  <div style="font-size: 13.5px; font-weight: 600; color: var(--ink-primary);">2. Adicionar à Tela de Início</div>
+                  <div style="font-size: 12px; color: var(--ink-secondary);">Role para baixo no menu e toque na opção "Adicionar à Tela de Início".</div>
                 </div>
               </div>
 
-              <div class="card" style="margin: 0; background: rgba(255,255,255,0.04); display: flex; gap: 12px; align-items: center;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #10B981; flex-shrink: 0;">✓</div>
+              <div class="card" style="margin: 0; background: var(--bg-surface-elevated); display: flex; gap: 12px; align-items: center;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; color: var(--gold); flex-shrink: 0;">\${ICONS.check}</div>
                 <div>
-                  <div style="font-size: 13.5px; font-weight: 600; color: #FFF;">3. Confirmar e Usar</div>
-                  <div style="font-size: 12px; color: #A8A29E;">Toque em "Adicionar" no topo direito. Pronto! O app abrirá como aplicativo nativo em tela cheia.</div>
+                  <div style="font-size: 13.5px; font-weight: 600; color: var(--ink-primary);">3. Confirmar e Usar</div>
+                  <div style="font-size: 12px; color: var(--ink-secondary);">Toque em "Adicionar" no topo direito. O app abrirá em tela cheia e offline.</div>
                 </div>
               </div>
             </div>
           \` : \`
             <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
-              <div class="card" style="margin: 0; background: rgba(255,255,255,0.04); display: flex; gap: 12px; align-items: center;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #38BDF8; flex-shrink: 0;">⋮</div>
+              <div class="card" style="margin: 0; background: var(--bg-surface-elevated); display: flex; gap: 12px; align-items: center;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; color: var(--gold); flex-shrink: 0;">\${ICONS.moreVert}</div>
                 <div>
-                  <div style="font-size: 13.5px; font-weight: 600; color: #FFF;">1. Menu do Navegador</div>
-                  <div style="font-size: 12px; color: #A8A29E;">No Google Chrome do Android, toque no menu de 3 pontinhos no canto superior.</div>
+                  <div style="font-size: 13.5px; font-weight: 600; color: var(--ink-primary);">1. Menu do Navegador</div>
+                  <div style="font-size: 12px; color: var(--ink-secondary);">No Google Chrome do Android, toque no menu de 3 pontinhos no canto superior.</div>
                 </div>
               </div>
 
-              <div class="card" style="margin: 0; background: rgba(255,255,255,0.04); display: flex; gap: 12px; align-items: center;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #F59E0B; flex-shrink: 0;">⬇</div>
+              <div class="card" style="margin: 0; background: var(--bg-surface-elevated); display: flex; gap: 12px; align-items: center;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; color: var(--gold); flex-shrink: 0;">\${ICONS.download}</div>
                 <div>
-                  <div style="font-size: 13.5px; font-weight: 600; color: #FFF;">2. Instalar Aplicativo</div>
-                  <div style="font-size: 12px; color: #A8A29E;">Toque em "Instalar aplicativo" ou "Adicionar à tela inicial".</div>
+                  <div style="font-size: 13.5px; font-weight: 600; color: var(--ink-primary);">2. Instalar Aplicativo</div>
+                  <div style="font-size: 12px; color: var(--ink-secondary);">Toque em "Instalar aplicativo" ou "Adicionar à tela inicial".</div>
                 </div>
               </div>
 
-              <div class="card" style="margin: 0; background: rgba(255,255,255,0.04); display: flex; gap: 12px; align-items: center;">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #10B981; flex-shrink: 0;">✓</div>
+              <div class="card" style="margin: 0; background: var(--bg-surface-elevated); display: flex; gap: 12px; align-items: center;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; color: var(--gold); flex-shrink: 0;">\${ICONS.check}</div>
                 <div>
-                  <div style="font-size: 13.5px; font-weight: 600; color: #FFF;">3. Confirmar</div>
-                  <div style="font-size: 12px; color: #A8A29E;">Confirme a instalação. O ícone aparecerá na sua tela inicial funcionando offline.</div>
+                  <div style="font-size: 13.5px; font-weight: 600; color: var(--ink-primary);">3. Confirmar</div>
+                  <div style="font-size: 12px; color: var(--ink-secondary);">Confirme a instalação. O ícone aparecerá na sua tela inicial funcionando offline.</div>
                 </div>
               </div>
             </div>
           \`}
 
-          <button class="btn-primary" onclick="closeSheet()">Compreendi</button>
+          <button type="button" class="btn-primary" onclick="closeSheet()">Compreendi</button>
         \`;
       }
 
@@ -1373,87 +1607,94 @@ const htmlContent = `<!DOCTYPE html>
 
       if (currentScreen === 'home') {
         const prayer = CATALOG.prayers.find(p => p.id === 'espirito-santo');
+        const isStandalone = isStandaloneApp();
         app.innerHTML = \`
           <div class="apple-nav">
-            <span class="rubric" style="font-size: 10.5px;">SACRAMENTO</span>
+            <span class="rubric" style="font-size: 12px; margin-bottom: 0;">SACRAMENTO</span>
             <span class="nav-title">EXAME DE CONSCIÊNCIA</span>
-            <span style="width: 24px;"></span>
+            <span style="width: 36px;"></span>
           </div>
 
           <div class="main-content">
-            <div class="cross-badge">†</div>
+            <div class="cross-badge">\${ICONS.cross}</div>
             <div class="sacred-title">EXAME DE CONSCIÊNCIA</div>
             <div class="sacred-motto">«Cor contritum et humiliatum, Deus, non despicies»</div>
 
             <!-- Card da Última Confissão -->
-            <div class="card card-interactive" onclick="openSheet('adjust-date')">
+            <button type="button" class="card card-interactive card-btn" onclick="openSheet('adjust-date')">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                 <span class="rubric">ÚLTIMA CONFISSÃO</span>
-                <span style="font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #FFF; font-weight: 600;">Ajustar</span>
+                <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--ink-primary); font-weight: 600;">Ajustar</span>
               </div>
-              <div style="font-size: 17px; font-weight: 600; color: #FFF; margin-bottom: 2px;">
+              <div style="font-size: 17px; font-weight: 600; color: var(--ink-primary); margin-bottom: 2px;">
                 \${formatDaysSince(lastConfessionDate)}
               </div>
-              <div style="font-size: 12px; color: #A8A29E;">
-                \${lastConfessionDate ? 'Tempo oportuno para recolhimento e reconciliação' : 'Toque em ajustar para informar a data aproximada'}
+              <div style="font-size: 12.5px; color: var(--ink-secondary);">
+                \${lastConfessionDate ? 'Tempo oportuno para recolhimento e reconciliação' : 'Toque para informar há quantos dias foi sua última confissão'}
               </div>
-            </div>
+            </button>
 
-            <!-- Os 5 Passos da Boa Confissão -->
-            <div class="card card-interactive" onclick="openSheet('steps')">
-              <div class="rubric">GUIA DO PENITENTE</div>
-              <div style="font-size: 15.5px; font-weight: 600; color: #FFF; margin-bottom: 4px;">Os 5 Passos da Boa Confissão</div>
-              <div style="font-size: 12.5px; color: #A8A29E; line-height: 1.45;">
-                1. Exame · 2. Dor / Contrição · 3. Propósito firme · 4. Confissão oral · 5. Penitência.
-              </div>
-            </div>
-
-            <!-- Como Instalar no Celular PWA -->
-            <div class="card card-interactive" onclick="openInstallGuide()" style="border-left: 3px solid #D4AF37;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <div class="rubric" style="margin-bottom: 2px;">TELA INICIAL & OFFLINE</div>
-                  <div style="font-weight: 600; font-size: 15px; color: #FFF;">Como Instalar no Celular</div>
-                  <div style="font-size: 12px; color: #A8A29E; margin-top: 2px;">Adicione ao iPhone ou Android para usar em tela cheia</div>
-                </div>
-                <span style="font-size: 22px; color: #D4AF37;">📲</span>
-              </div>
-            </div>
-
-            <!-- Oração ao Espírito Santo -->
-            <div class="card">
-              <div class="rubric">\${prayer.title.toUpperCase()}</div>
-              <div style="font-family: 'EB Garamond', serif; font-size: 14.5px; font-style: italic; color: #E7E5E4; line-height: 1.55;">
-                “\${prayer.body}”
-              </div>
-            </div>
-
-            <!-- Orações Tradicionais do Breviário -->
-            <div class="card card-interactive" onclick="openSheet('prayers')">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <div class="rubric" style="margin-bottom: 2px;">LITURGIA & RECOLHIMENTO</div>
-                  <div style="font-weight: 600; font-size: 15px; color: #FFF;">Orações Tradicionais</div>
-                  <div style="font-size: 12px; color: #A8A29E; margin-top: 2px;">Santo Tomás de Aquino, Salmo 50 (Miserere) e mais</div>
-                </div>
-                <span style="font-size: 20px; color: #D4AF37;">📜</span>
-              </div>
-            </div>
-
-            <!-- Ações -->
-            <button class="btn-primary" onclick="setScreen('exam')" style="margin-top: 14px;">
+            <!-- Ações Principais Acima da Dobra -->
+            <button type="button" class="btn-primary" onclick="setScreen('exam')" style="margin-top: 6px;">
               <span>\${totalSelected > 0 ? 'Continuar Exame de Consciência' : 'Iniciar Exame de Consciência'}</span>
               <span>→</span>
             </button>
 
             \${totalSelected > 0 ? \`
-              <button class="btn-secondary" onclick="setScreen('confession')" style="margin-top: 10px;">
+              <button type="button" class="btn-secondary" onclick="setScreen('confession')" style="margin-top: 10px;">
                 No Confessionário (\${totalSelected} \${totalSelected === 1 ? 'pecado apontado' : 'pecados apontados'})
+              </button>
+              <div style="text-align: center; margin-top: 4px;">
+                <button type="button" class="btn-ghost-danger" onclick="openSheet('clear-draft')">
+                  \${ICONS.trash}
+                  <span>Limpar rascunho atual</span>
+                </button>
+              </div>
+            \` : ''}
+
+            <!-- Grade Secundária: Guia & Orações -->
+            <div class="home-utility-grid">
+              <button type="button" class="card card-interactive card-btn home-utility-card" onclick="openSheet('steps')">
+                <span class="icon-inline">\${ICONS.book}</span>
+                <div>
+                  <div class="rubric">GUIA DO PENITENTE</div>
+                  <div style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">Os 5 Passos</div>
+                </div>
+              </button>
+
+              <button type="button" class="card card-interactive card-btn home-utility-card" onclick="openSheet('prayers')">
+                <span class="icon-inline">\${ICONS.scroll}</span>
+                <div>
+                  <div class="rubric">LITURGIA</div>
+                  <div style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">Orações Tradicionais</div>
+                </div>
+              </button>
+            </div>
+
+            \${!isStandalone ? \`
+              <button type="button" class="card card-interactive card-btn" onclick="openInstallGuide()">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                  <div>
+                    <div class="rubric">TELA INICIAL & OFFLINE</div>
+                    <div style="font-weight: 600; font-size: 14.5px; color: var(--ink-primary);">Como Instalar no Celular</div>
+                    <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px;">Use em tela cheia e sem internet</div>
+                  </div>
+                  <span class="icon-inline">\${ICONS.phone}</span>
+                </div>
               </button>
             \` : ''}
 
-            <div style="text-align: center; margin-top: 24px; font-size: 11.5px; color: #78716C; line-height: 1.5;">
-              🔒 100% offline e sigiloso. Seus apontamentos são destruídos assim que você recebe a absolvição.
+            <!-- Oração ao Espírito Santo -->
+            <div class="card">
+              <div class="rubric">\${prayer.title.toUpperCase()}</div>
+              <div class="prayer-text">
+                “\${prayer.body}”
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px; font-size: 12px; color: var(--ink-muted); line-height: 1.5; text-align: center;">
+              <span class="icon-inline" style="color: var(--ink-muted);">\${ICONS.lock}</span>
+              <span>100% offline e sigiloso. Seus apontamentos são destruídos após a absolvição.</span>
             </div>
           </div>
         \`;
@@ -1474,14 +1715,17 @@ const htmlContent = `<!DOCTYPE html>
           questionsToDisplay = cat.questions;
         }
 
+        const getCatCount = (c) => c.questions.reduce((acc, q) => acc + (selectedQuestions.has(q.id) ? 1 : 0), 0);
+
         app.innerHTML = \`
           <div class="apple-nav">
-            <button class="nav-btn" onclick="setScreen('home')">‹ Início</button>
+            <button type="button" class="nav-btn" onclick="setScreen('home')" aria-label="Voltar ao início">‹ Início</button>
             <span class="nav-title">\${searchQuery ? 'BUSCA DE FALTAS' : cat.title.toUpperCase()}</span>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <button class="nav-btn" onclick="adjustFontSize()" title="Tamanho do Texto" style="padding: 4px 7px; font-size: 13px; font-weight: 700;">A±</button>
-              <button class="nav-btn" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" style="padding: 4px 7px; font-size: 15px;">🛡</button>
-              <span class="nav-badge">\${totalSelected} Faltas</span>
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <button type="button" class="nav-btn" onclick="adjustFontSize()" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto" style="font-size: 13px; font-weight: 700;">A±</button>
+              <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" onclick="toggleLowLightMode()" title="Modo Penumbra" aria-label="Alternar modo penumbra" aria-pressed="\${isLowLightMode}">\${ICONS.candle}</button>
+              <button type="button" class="nav-btn" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">\${ICONS.shield}</button>
+              <span class="nav-badge">\${totalSelected} \${totalSelected === 1 ? 'Falta' : 'Faltas'}</span>
             </div>
           </div>
 
@@ -1490,27 +1734,31 @@ const htmlContent = `<!DOCTYPE html>
               <!-- Sidebar de Categorias no Desktop -->
               <div class="exam-sidebar-categories">
                 <div class="rubric" style="padding-left: 6px; margin-bottom: 6px;">EXAME (\${CATALOG.categories.length})</div>
-                \${CATALOG.categories.map((c, idx) => \`
-                  <button class="pill-cat \${idx === activeCategoryIndex && !searchQuery ? 'active' : ''}" onclick="setCategory(\${idx})">
-                    \${c.title}
-                  </button>
-                \`).join('')}
+                \${CATALOG.categories.map((c, idx) => {
+                  const cnt = getCatCount(c);
+                  return \`
+                    <button type="button" class="pill-cat \${idx === activeCategoryIndex && !searchQuery ? 'active' : ''}" onclick="setCategory(\${idx})" style="justify-content: space-between;">
+                      <span>\${c.title}</span>
+                      \${cnt > 0 ? \`<span class="cat-count-dot">\${cnt}</span>\` : ''}
+                    </button>
+                  \`;
+                }).join('')}
               </div>
 
               <!-- Coluna Principal de Perguntas -->
               <div style="flex: 1; min-width: 0;">
                 <!-- Barra de Busca Instantânea -->
                 <div class="search-bar-wrapper">
-              <span class="search-icon">🔍</span>
+              <span class="search-icon">\${ICONS.search}</span>
               <input 
                 type="text" 
                 id="exam-search" 
                 class="search-input" 
                 placeholder="Buscar falta ou mandamento..." 
-                value="\${searchQuery}" 
+                value="\${escapeHtml(searchQuery)}" 
                 oninput="filterQuestions(this.value)"
               />
-              \${searchQuery ? \`<button class="search-clear" onclick="filterQuestions('')">✕</button>\` : ''}
+              \${searchQuery ? \`<button type="button" class="search-clear" onclick="filterQuestions('')" aria-label="Limpar busca">✕</button>\` : ''}
             </div>
 
             <!-- Indicador de Progresso de Categorias -->
@@ -1521,39 +1769,43 @@ const htmlContent = `<!DOCTYPE html>
                 </div>
                 <div class="category-progress-meta">
                   <span class="category-progress-text">Etapa \${activeCategoryIndex + 1} de \${CATALOG.categories.length}</span>
-                  <span style="font-size: 11px; color: #78716C;">Deslize ‹ › para navegar</span>
+                  <span style="font-size: 12px; color: var(--ink-muted);">Deslize ‹ › para navegar</span>
                 </div>
               </div>
 
               <!-- Scroller de Categorias (oculto se buscando) -->
               <div class="category-scroll">
-                \${CATALOG.categories.map((c, idx) => \`
-                  <div class="pill-cat \${idx === activeCategoryIndex ? 'active' : ''}" onclick="setCategory(\${idx})">
-                    \${c.title}
-                  </div>
-                \`).join('')}
+                \${CATALOG.categories.map((c, idx) => {
+                  const cnt = getCatCount(c);
+                  return \`
+                    <button type="button" class="pill-cat \${idx === activeCategoryIndex ? 'active' : ''}" onclick="setCategory(\${idx})">
+                      <span>\${c.title}</span>
+                      \${cnt > 0 ? \`<span class="cat-count-dot">\${cnt}</span>\` : ''}
+                    </button>
+                  \`;
+                }).join('')}
               </div>
 
               <div style="margin-bottom: 16px;">
                 <div class="rubric">\${cat.title.toUpperCase()}</div>
-                <div style="font-size: 19px; font-weight: 700; color: #FFF; letter-spacing: -0.3px;">\${cat.subtitle}</div>
+                <div style="font-size: 19px; font-weight: 700; color: var(--ink-primary); letter-spacing: -0.3px;">\${cat.subtitle}</div>
                 \${cat.pastoralNote ? \`
-                  <div class="card" style="margin-top: 10px; margin-bottom: 0; padding: 12px 14px; border-left: 3px solid #D4AF37; background: rgba(212, 175, 55, 0.05);">
-                    <div style="font-size: 12.5px; color: #D6D3D1; line-height: 1.5;">\${cat.pastoralNote}</div>
+                  <div class="card" style="margin-top: 10px; margin-bottom: 0; padding: 12px 14px; border-color: var(--gold-border); background: var(--gold-soft);">
+                    <div style="font-size: 13px; color: var(--ink-primary); line-height: 1.5;">\${cat.pastoralNote}</div>
                   </div>
                 \` : ''}
               </div>
             \` : \`
               <div style="margin-bottom: 14px;">
                 <div class="rubric">RESULTADOS DA BUSCA (\${questionsToDisplay.length})</div>
-                <div style="font-size: 13.5px; color: #A8A29E;">Exibindo faltas encontradas para “\${searchQuery}”</div>
+                <div style="font-size: 13.5px; color: var(--ink-secondary);">Exibindo faltas encontradas para “\${escapeHtml(searchQuery)}”</div>
               </div>
             \`}
 
             \${searchQuery && questionsToDisplay.length === 0 ? \`
               <div class="card" style="text-align: center; padding: 28px 16px;">
-                <div style="font-size: 16px; font-weight: 600; color: #FFF; margin-bottom: 4px;">Nenhuma falta encontrada</div>
-                <div style="font-size: 13px; color: #A8A29E;">Tente outra palavra ou toque no ✕ para voltar às categorias.</div>
+                <div style="font-size: 16px; font-weight: 600; color: var(--ink-primary); margin-bottom: 4px;">Nenhuma falta encontrada</div>
+                <div style="font-size: 13px; color: var(--ink-secondary);">Tente outra palavra ou toque no ✕ para voltar às categorias.</div>
               </div>
             \` : ''}
 
@@ -1563,13 +1815,13 @@ const htmlContent = `<!DOCTYPE html>
               const note = questionNotes[q.id] || '';
               return \`
                 <div class="card \${isChecked ? 'card-highlighted' : ''}">
-                  \${q.categoryTitle ? \`<div class="rubric" style="color: #D4AF37; margin-bottom: 6px;">\${q.categoryTitle.toUpperCase()}</div>\` : ''}
-                  <div class="question-row" onclick="toggleQuestion('\${q.id}')">
-                    <div class="checkbox \${isChecked ? 'checked' : ''}"></div>
+                  \${q.categoryTitle ? \`<div class="rubric" style="color: var(--gold); margin-bottom: 6px;">\${q.categoryTitle.toUpperCase()}</div>\` : ''}
+                  <button type="button" class="question-row-btn" role="checkbox" aria-checked="\${isChecked}" onclick="toggleQuestion('\${q.id}')">
+                    <div class="checkbox \${isChecked ? 'checked' : ''}" aria-hidden="true"></div>
                     <div style="flex: 1;">
                       <div class="body-text">\${q.text}</div>
                     </div>
-                  </div>
+                  </button>
 
                   \${isChecked ? \`
                     <div class="note-box">
@@ -1577,13 +1829,13 @@ const htmlContent = `<!DOCTYPE html>
                         type="text" 
                         class="note-input" 
                         placeholder="Frequência aproximada ou nota (opcional)..." 
-                        value="\${note}"
-                        onchange="updateNote('\${q.id}', this.value)"
+                        value="\${escapeHtml(note)}"
+                        oninput="updateNote('\${q.id}', this.value)"
                       />
                       <div class="quick-freq-row">
-                        <span style="font-size: 11px; color: #A8A29E;">Atalho:</span>
+                        <span style="font-size: 12px; color: var(--ink-secondary);">Atalho:</span>
                         \${['1x', '2x', '3x', 'Várias vezes'].map(f => \`
-                          <button class="quick-freq-pill" onclick="setQuickFreq('\${q.id}', '\${f}')">\${f}</button>
+                          <button type="button" class="quick-freq-pill \${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('\${q.id}', '\${f}')">\${f}</button>
                         \`).join('')}
                       </div>
                     </div>
@@ -1592,10 +1844,21 @@ const htmlContent = `<!DOCTYPE html>
               \`;
             }).join('')}
 
+            \${!searchQuery ? \`
+              <div class="category-step-nav">
+                <button type="button" class="btn-secondary" style="flex: 1; \${activeCategoryIndex === 0 ? 'opacity: 0.4; pointer-events: none;' : ''}" onclick="prevCategory()" \${activeCategoryIndex === 0 ? 'disabled' : ''}>
+                  ← Anterior
+                </button>
+                <button type="button" class="btn-secondary" style="flex: 1; \${activeCategoryIndex >= CATALOG.categories.length - 1 ? 'opacity: 0.4; pointer-events: none;' : ''}" onclick="nextCategory()" \${activeCategoryIndex >= CATALOG.categories.length - 1 ? 'disabled' : ''}>
+                  Próxima etapa →
+                </button>
+              </div>
+            \` : ''}
+
             <!-- Adicionar Falta Pessoal / Personalizada -->
-            <div class="card" style="margin-top: 18px; border: 1px dashed rgba(212, 175, 55, 0.35); background: rgba(212, 175, 55, 0.03);">
-              <div class="rubric" style="color: #D4AF37;">FALTA PESSOAL / ESPECÍFICA</div>
-              <div style="font-size: 13px; color: #A8A29E; margin-bottom: 10px;">
+            <div class="card" style="margin-top: 18px; border: 1px dashed var(--gold-border); background: var(--gold-soft);">
+              <div class="rubric" style="color: var(--gold);">FALTA PESSOAL / ESPECÍFICA</div>
+              <div style="font-size: 13px; color: var(--ink-secondary); margin-bottom: 10px;">
                 Deseja acrescentar uma falta ou circunstância própria que não conste nas perguntas?
               </div>
               <div style="display: flex; gap: 8px;">
@@ -1607,7 +1870,7 @@ const htmlContent = `<!DOCTYPE html>
                   placeholder="Descreva a falta (ex: menti sobre...)"
                   onkeydown="if(event.key==='Enter'){addCustomSin(this.value); this.value='';}"
                 />
-                <button class="btn-primary" style="width: auto; padding: 0 16px; font-size: 13px; white-space: nowrap;" onclick="const el = document.getElementById('custom-sin-input'); if(el){addCustomSin(el.value); el.value='';}">
+                <button type="button" class="btn-primary" style="width: auto; padding: 0 16px; font-size: 13px; white-space: nowrap;" onclick="const el = document.getElementById('custom-sin-input'); if(el){addCustomSin(el.value); el.value='';}">
                   + Adicionar
                 </button>
               </div>
@@ -1615,24 +1878,24 @@ const htmlContent = `<!DOCTYPE html>
 
             \${customSins.length > 0 ? \`
               <div style="margin-top: 16px;">
-                <div class="rubric" style="color: #D4AF37;">SUAS FALTAS PESSOAIS ADICIONADAS (\${customSins.length})</div>
+                <div class="rubric" style="color: var(--gold);">SUAS FALTAS PESSOAIS ADICIONADAS (\${customSins.length})</div>
                 \${customSins.map(cs => {
                   const note = questionNotes[cs.id] || '';
                   return \`
                     <div class="card card-highlighted" style="margin-bottom: 8px;">
                       <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
                         <div style="flex: 1;">
-                          <div class="body-text" style="color: #FFF;">• \${cs.text}</div>
+                          <div class="body-text">• \${escapeHtml(cs.text)}</div>
                         </div>
-                        <button onclick="removeCustomSin('\${cs.id}')" style="background: none; border: none; color: #EF4444; font-size: 14px; cursor: pointer; padding: 2px 6px;">✕</button>
+                        <button type="button" onclick="removeCustomSin('\${cs.id}')" aria-label="Remover falta pessoal" style="background: none; border: none; color: #F87171; font-size: 15px; cursor: pointer; min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center;">✕</button>
                       </div>
                       <div class="note-box" style="margin-top: 8px;">
                         <input 
                           type="text" 
                           class="note-input" 
                           placeholder="Frequência ou nota (opcional)..." 
-                          value="\${note}"
-                          onchange="updateNote('\${cs.id}', this.value)"
+                          value="\${escapeHtml(note)}"
+                          oninput="updateNote('\${cs.id}', this.value)"
                         />
                       </div>
                     </div>
@@ -1646,7 +1909,7 @@ const htmlContent = `<!DOCTYPE html>
 
           \${totalSelected > 0 ? \`
             <div class="floating-bar">
-              <button class="btn-primary" onclick="setScreen('confession')">
+              <button type="button" class="btn-primary" onclick="setScreen('confession')">
                 <span>No Confessionário (\${totalSelected} \${totalSelected === 1 ? 'item' : 'itens'})</span>
                 <span>→</span>
               </button>
@@ -1666,16 +1929,19 @@ const htmlContent = `<!DOCTYPE html>
           markedList.push({ ...cs, note: questionNotes[cs.id] || '' });
         });
 
-        const actContrition = CATALOG.prayers.find(p => p.id === 'ato-contricao');
+        const openingTimeClause = lastConfessionDate
+          ? 'Minha última confissão foi ' + formatDaysSince(lastConfessionDate).toLowerCase() + '. '
+          : '';
 
         app.innerHTML = \`
           <div class="apple-nav">
-            <button class="nav-btn" onclick="setScreen('exam')">‹ Exame</button>
+            <button type="button" class="nav-btn" onclick="setScreen('exam')" aria-label="Voltar ao exame">‹ Exame</button>
             <span class="nav-title">NO CONFESSIONÁRIO</span>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <button class="nav-btn" onclick="toggleLowLightMode()" title="Modo Penumbra" style="padding: 4px 8px; font-size: 14px;">🕯️</button>
-              <button class="nav-btn" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" style="padding: 4px 8px; font-size: 15px;">🛡</button>
-              <button class="nav-btn" onclick="openSheet('absolution')" style="color: #D4AF37; font-weight: 600;">Concluir</button>
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <button type="button" class="nav-btn" onclick="adjustFontSize()" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto" style="font-size: 13px; font-weight: 700;">A±</button>
+              <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" onclick="toggleLowLightMode()" title="Modo Penumbra" aria-label="Alternar modo penumbra" aria-pressed="\${isLowLightMode}">\${ICONS.candle}</button>
+              <button type="button" class="nav-btn" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">\${ICONS.shield}</button>
+              <button type="button" class="nav-btn" onclick="openSheet('absolution')" style="color: var(--gold); font-weight: 600;">Absolvição</button>
             </div>
           </div>
 
@@ -1683,69 +1949,71 @@ const htmlContent = `<!DOCTYPE html>
             <!-- Fala de Entrada -->
             <div class="card">
               <div class="rubric">FALA DO PENITENTE COM O SACERDOTE</div>
-              <div style="font-family: 'EB Garamond', serif; font-size: 15px; font-style: italic; color: #FFF; line-height: 1.5;">
-                “Abençoai-me, Padre, porque pequei. Minha última confissão foi \${formatDaysSince(lastConfessionDate)}. Estes são os meus pecados:”
+              <div class="prayer-text">
+                “Abençoai-me, Padre, porque pequei. \${openingTimeClause}Estes são os meus pecados:”
               </div>
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 16px 4px 8px;">
               <span class="rubric">PECADOS A DECLARAR</span>
-              <span style="font-size: 11px; color: #A8A29E;">Toque no item após declará-lo</span>
+              <span style="font-size: 12px; color: var(--ink-secondary);">Toque no item após declará-lo</span>
             </div>
 
             \${markedList.length === 0 ? \`
               <div class="card" style="text-align: center; padding: 28px 16px;">
-                <div style="font-size: 16px; font-weight: 600; color: #FFF; margin-bottom: 4px;">Nenhum pecado apontado</div>
-                <div style="font-size: 13px; color: #A8A29E;">Volte ao exame para selecionar as faltas antes de se confessar.</div>
+                <div style="font-size: 16px; font-weight: 600; color: var(--ink-primary); margin-bottom: 4px;">Nenhum pecado apontado</div>
+                <div style="font-size: 13px; color: var(--ink-secondary); margin-bottom: 16px;">Volte ao exame para selecionar as faltas antes de se confessar.</div>
+                <button type="button" class="btn-primary" onclick="setScreen('exam')">Voltar ao Exame</button>
               </div>
             \` : ''}
 
             \${markedList.map(item => {
               const isConfessed = confessedQuestions.has(item.id);
               return \`
-                <div class="card card-interactive \${isConfessed ? 'dimmed' : ''}" onclick="toggleConfessed('\${item.id}')">
+                <button type="button" class="card card-interactive card-btn \${isConfessed ? 'dimmed' : ''}" role="checkbox" aria-checked="\${isConfessed}" onclick="toggleConfessed('\${item.id}')">
                   <div style="display: flex; gap: 12px; align-items: flex-start;">
-                    <div class="checkbox \${isConfessed ? 'checked' : ''}"></div>
+                    <div class="checkbox \${isConfessed ? 'checked' : ''}" aria-hidden="true"></div>
                     <div style="flex: 1;">
-                      <div class="rubric" style="font-size: 10px; margin-bottom: 2px;">\${item.categoryTitle.toUpperCase()}</div>
-                      <div style="font-size: 14.5px; color: #FFF; line-height: 1.45;">\${item.text}</div>
-                      \${item.note ? \`<div style="font-size: 12px; color: #D4AF37; margin-top: 4px; font-style: italic;">Nota: \${item.note}</div>\` : ''}
+                      <div class="rubric" style="margin-bottom: 2px;">\${escapeHtml(item.categoryTitle.toUpperCase())}</div>
+                      <div class="confession-text">\${escapeHtml(item.text)}</div>
+                      \${item.note ? \`<div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--gold); margin-top: 4px; font-style: italic;">Nota: \${escapeHtml(item.note)}</div>\` : ''}
                     </div>
                   </div>
-                </div>
+                </button>
               \`;
             }).join('')}
 
             <!-- Conclusão -->
             <div class="card" style="margin-top: 14px;">
               <div class="rubric">AO CONCLUIR A ACUSAÇÃO</div>
-              <div style="font-family: 'EB Garamond', serif; font-size: 14.5px; font-style: italic; color: #FFF; line-height: 1.5;">
+              <div class="prayer-text">
                 “Destes pecados e de todos os que por fraqueza não me lembro, peço a Deus perdão e a vós, Padre, a penitência e a absolvição.”
               </div>
             </div>
 
             <!-- Ato de Contrição -->
             <div class="card">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span class="rubric">ATO DE CONTRIÇÃO</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
+                <span class="rubric" style="margin-bottom: 0;">ATO DE CONTRIÇÃO</span>
                 <div style="display: flex; gap: 6px;">
-                  <button class="pill-cat \${contritionFormula === 'breve' ? 'active' : ''}" style="padding: 4px 10px; font-size: 11px;" onclick="setContritionFormula('breve')">Breve</button>
-                  <button class="pill-cat \${contritionFormula === 'tradicional' ? 'active' : ''}" style="padding: 4px 10px; font-size: 11px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
+                  <button type="button" class="pill-cat \${contritionFormula === 'breve' ? 'active' : ''}" style="padding: 5px 12px; font-size: 12px;" onclick="setContritionFormula('breve')">Breve</button>
+                  <button type="button" class="pill-cat \${contritionFormula === 'tradicional' ? 'active' : ''}" style="padding: 5px 12px; font-size: 12px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
                 </div>
               </div>
-              <div style="font-family: 'EB Garamond', serif; font-size: 14.5px; font-style: italic; color: #FFF; line-height: 1.55;">
+              <div class="prayer-text">
                 “\${CONTRITION_FORMULAS[contritionFormula] || CONTRITION_FORMULAS.breve}”
               </div>
             </div>
 
-            <button class="btn-primary" onclick="openSheet('absolution')" style="margin-top: 14px;">
+            <button type="button" class="btn-primary" onclick="openSheet('absolution')" style="margin-top: 14px;">
               <span>Recebi a Absolvição</span>
               <span>✝</span>
             </button>
 
             <div style="display: flex; gap: 8px; margin-top: 10px;" class="no-print">
-              <button class="btn-secondary" style="width: 100%; font-size: 13px;" onclick="window.print()">
-                📄 Imprimir / Guia em Papel (Discreto)
+              <button type="button" class="btn-secondary" style="width: 100%; font-size: 13px;" onclick="window.print()">
+                \${ICONS.print}
+                <span>Imprimir / Guia em Papel (Discreto)</span>
               </button>
             </div>
           </div>
@@ -1754,7 +2022,7 @@ const htmlContent = `<!DOCTYPE html>
         const thanks = CATALOG.prayers.find(p => p.id === 'acao-gracas');
         app.innerHTML = \`
           <div class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
-            <div class="cross-badge" style="width: 60px; height: 60px; border-radius: 30px; font-size: 30px; margin-bottom: 16px;">✝</div>
+            <div class="cross-badge" style="width: 60px; height: 60px; border-radius: 30px; margin-bottom: 16px;">\${ICONS.cross}</div>
             <div class="sacred-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</div>
             <div class="sacred-motto" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
               «Vai em paz, e que o Senhor perdoe todos os teus pecados.»
@@ -1762,16 +2030,16 @@ const htmlContent = `<!DOCTYPE html>
 
             <div class="card" style="text-align: left; margin-bottom: 24px;">
               <div class="rubric">\${thanks.title.toUpperCase()}</div>
-              <div style="font-family: 'EB Garamond', serif; font-size: 15px; font-style: italic; color: #FFF; line-height: 1.55;">
+              <div class="prayer-text">
                 “\${thanks.body}”
               </div>
             </div>
 
-            <div style="font-size: 12px; color: #A8A29E; margin-bottom: 24px; padding: 0 16px;">
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 24px; padding: 0 16px;">
               ✓ Todos os seus pecados e anotações foram permanentemente destruídos da memória deste aparelho.
             </div>
 
-            <button class="btn-primary" onclick="setScreen('home')">
+            <button type="button" class="btn-primary" onclick="setScreen('home')">
               Voltar à Paz de Cristo
             </button>
           </div>
