@@ -124,11 +124,42 @@ const htmlContent = `<!DOCTYPE html>
       .floating-bar {
         max-width: 860px;
       }
+      .desktop-only-hint {
+        display: inline;
+      }
+      .mobile-only-hint {
+        display: none;
+      }
     }
     @media (max-width: 767px) {
       .exam-sidebar-categories {
         display: none !important;
       }
+      .desktop-only-hint {
+        display: none;
+      }
+      .mobile-only-hint {
+        display: inline;
+      }
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .sidebar-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 10px 6px 4px;
     }
 
     /* Halo suave de oração e recolhimento */
@@ -171,6 +202,32 @@ const htmlContent = `<!DOCTYPE html>
     body.modo-cirio .rubric {
       color: #D9A74A !important;
     }
+    body.modo-cirio .sheet-card {
+      background: #110E0B !important;
+      border-top-color: rgba(212, 175, 55, 0.28) !important;
+    }
+    body.modo-cirio .btn-primary {
+      background: #2A2115 !important;
+      color: #E8C77B !important;
+      border-color: rgba(212, 175, 55, 0.45) !important;
+    }
+    body.modo-cirio .pill-cat.active {
+      background: #2A2115 !important;
+      color: #E8C77B !important;
+      border-color: rgba(212, 175, 55, 0.45) !important;
+    }
+    body.modo-cirio .pill-cat.active .cat-count-dot {
+      background: rgba(212, 175, 55, 0.2) !important;
+      color: #E8C77B !important;
+    }
+    body.modo-cirio .checkbox.checked {
+      background: #D9A74A !important;
+      border-color: #D9A74A !important;
+      color: #050403 !important;
+    }
+    body.modo-cirio .checkbox.checked::after {
+      color: #050403 !important;
+    }
 
     /* Sticky Translucent Navigation Bar */
     .apple-nav {
@@ -200,8 +257,8 @@ const htmlContent = `<!DOCTYPE html>
       align-items: center;
       justify-content: center;
       gap: 5px;
-      min-height: 36px;
-      min-width: 36px;
+      min-height: 44px;
+      min-width: 44px;
       padding: 6px 8px;
       border-radius: 10px;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -223,6 +280,10 @@ const htmlContent = `<!DOCTYPE html>
       letter-spacing: 1.5px;
       font-weight: 700;
       color: var(--ink-primary);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .nav-badge {
       font-size: 12px;
@@ -409,8 +470,8 @@ const htmlContent = `<!DOCTYPE html>
       background: rgba(245, 241, 234, 0.12);
       border: none;
       border-radius: 50%;
-      min-width: 28px;
-      min-height: 28px;
+      min-width: 36px;
+      min-height: 36px;
       font-size: 12px;
       color: var(--ink-primary);
       display: flex;
@@ -603,8 +664,8 @@ const htmlContent = `<!DOCTYPE html>
       width: 22px;
       height: 22px;
       border-radius: 7px;
-      border: 1.8px solid #52525B;
-      background: rgba(255, 255, 255, 0.05);
+      border: 1.8px solid var(--ink-muted);
+      background: rgba(245, 241, 234, 0.04);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -613,14 +674,14 @@ const htmlContent = `<!DOCTYPE html>
       transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .checkbox.checked {
-      background: #FFFFFF;
-      border-color: #FFFFFF;
-      color: #000000;
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #0B0A09;
       animation: checkBounce 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
     .checkbox.checked::after {
       content: '✓';
-      color: #000000;
+      color: #0B0A09;
       font-weight: 700;
       font-size: 13px;
     }
@@ -667,7 +728,8 @@ const htmlContent = `<!DOCTYPE html>
       color: var(--ink-secondary);
       font-size: 12px;
       font-family: inherit;
-      padding: 5px 11px;
+      min-height: 36px;
+      padding: 6px 12px;
       border-radius: 8px;
       cursor: pointer;
     }
@@ -700,12 +762,12 @@ const htmlContent = `<!DOCTYPE html>
 
     /* Confessional Veiled Dim */
     .dimmed {
-      opacity: 0.25 !important;
+      opacity: 0.5 !important;
       text-decoration: line-through;
       transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* Apple Bottom Sheet Modal */
+    /* Bottom Sheet Modal */
     .sheet-overlay {
       position: fixed;
       inset: 0;
@@ -726,8 +788,8 @@ const htmlContent = `<!DOCTYPE html>
     .sheet-card {
       width: 100%;
       max-width: 480px;
-      background: #141418;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
       border-radius: 28px 28px 0 0;
       padding: 14px 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
       transform: translateY(100%);
@@ -938,6 +1000,7 @@ const htmlContent = `<!DOCTYPE html>
   <div class="app-viewport" id="app">
     <!-- Screen View Injected Dynamically -->
   </div>
+  <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Sacred Privacy Shield Overlay -->
   <div id="privacy-shield" class="privacy-shield" role="dialog" aria-modal="true" aria-label="Tela em recolhimento" onclick="togglePrivacyShield(false)">
@@ -1122,21 +1185,53 @@ const htmlContent = `<!DOCTYPE html>
       }
     }
 
-    // Sacred Privacy Shield State & Event Listeners
+    // Sacred Privacy Shield & Overlay Accessibility State
     let isShieldActive = false;
+    let lastTriggerEl = null;
+
+    function announce(msg) {
+      const el = document.getElementById('sr-status');
+      if (el) el.textContent = msg || '';
+    }
+
+    function syncOverlayState() {
+      const appEl = document.getElementById('app');
+      const sheetOpen = document.getElementById('sheet-modal')?.classList.contains('active');
+      const shieldOpen = document.getElementById('privacy-shield')?.classList.contains('active');
+      const anyOpen = Boolean(sheetOpen || shieldOpen);
+      if (appEl) appEl.inert = anyOpen;
+      document.body.style.overflow = anyOpen ? 'hidden' : '';
+    }
+
+    function focusAfterRender(focusId) {
+      if (!focusId) return;
+      requestAnimationFrame(() => {
+        const target = document.querySelector('[data-focus-id="' + focusId + '"]');
+        if (target && typeof target.focus === 'function') {
+          target.focus({ preventScroll: true });
+        }
+      });
+    }
 
     function togglePrivacyShield(force) {
       const shield = document.getElementById('privacy-shield');
       if (!shield) return;
-      if (typeof force === 'boolean') {
-        isShieldActive = force;
-      } else {
-        isShieldActive = !isShieldActive;
-      }
+      const nextState = typeof force === 'boolean' ? force : !isShieldActive;
+      if (nextState === isShieldActive) return;
+      isShieldActive = nextState;
       if (isShieldActive) {
+        lastTriggerEl = document.activeElement;
         shield.classList.add('active');
+        syncOverlayState();
+        const reopenBtn = shield.querySelector('button');
+        if (reopenBtn) setTimeout(() => reopenBtn.focus(), 20);
       } else {
         shield.classList.remove('active');
+        syncOverlayState();
+        if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+          lastTriggerEl.focus();
+        }
+        lastTriggerEl = null;
       }
     }
 
@@ -1200,8 +1295,8 @@ const htmlContent = `<!DOCTYPE html>
       const deltaX = e.changedTouches[0].clientX - touchStartX;
       const deltaY = e.changedTouches[0].clientY - touchStartY;
 
-      // Minimum swipe distance of 45px and predominantly horizontal (deltaX > 1.4 * deltaY)
-      if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+      // Minimum swipe distance of 60px and predominantly horizontal (deltaX > 1.6 * deltaY)
+      if (Math.abs(deltaX) > 60 && Math.abs(deltaX) > Math.abs(deltaY) * 1.6) {
         if (deltaX < 0) {
           nextCategory();
         } else {
@@ -1293,13 +1388,17 @@ const htmlContent = `<!DOCTYPE html>
 
     function toggleQuestion(qId) {
       triggerHaptic('light');
-      if (selectedQuestions.has(qId)) {
-        selectedQuestions.delete(qId);
-      } else {
+      const willSelect = !selectedQuestions.has(qId);
+      if (willSelect) {
         selectedQuestions.add(qId);
+      } else {
+        selectedQuestions.delete(qId);
       }
       saveSession();
       render();
+      focusAfterRender('q-' + qId);
+      const total = selectedQuestions.size + customSins.length;
+      announce((willSelect ? 'Falta marcada. ' : 'Falta desmarcada. ') + total + (total === 1 ? ' falta selecionada.' : ' faltas selecionadas.'));
     }
 
     function updateNote(qId, text) {
@@ -1319,6 +1418,7 @@ const htmlContent = `<!DOCTYPE html>
       }
       saveSession();
       render();
+      focusAfterRender('freq-' + qId + '-' + freq);
     }
 
     function clearExamDraft() {
@@ -1373,18 +1473,24 @@ const htmlContent = `<!DOCTYPE html>
 
     function toggleConfessed(qId) {
       triggerHaptic('medium');
-      if (confessedQuestions.has(qId)) {
-        confessedQuestions.delete(qId);
-      } else {
+      const willConfess = !confessedQuestions.has(qId);
+      if (willConfess) {
         confessedQuestions.add(qId);
+      } else {
+        confessedQuestions.delete(qId);
       }
       saveSession();
       render();
+      focusAfterRender('conf-' + qId);
+      announce(willConfess ? 'Item marcado como declarado.' : 'Item desmarcado.');
     }
 
     function openSheet(type) {
       const overlay = document.getElementById('sheet-modal');
       const content = document.getElementById('sheet-content');
+      if (!overlay.classList.contains('active')) {
+        lastTriggerEl = document.activeElement;
+      }
 
       if (type === 'steps') {
         const rawSteps = CATALOG.confessionGuide;
@@ -1392,40 +1498,38 @@ const htmlContent = `<!DOCTYPE html>
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
             <div class="rubric">GUIA DO PENITENTE</div>
-            <div style="font-family: 'Cinzel', serif; font-size: 17px; font-weight: 700;">Os 5 Passos da Boa Confissão</div>
+            <div style="font-family: 'Cinzel', serif; font-size: 17px; font-weight: 700; color: var(--ink-primary);">Os 5 Passos da Boa Confissão</div>
           </div>
           <div style="max-height: 60vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;">
             \${steps.map(s => \`
               <div style="display: flex; gap: 12px; align-items: flex-start;">
-                <div style="width: 26px; height: 26px; border-radius: 13px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">\${s.number}</div>
+                <div style="width: 26px; height: 26px; border-radius: 13px; background: var(--gold-soft); border: 1px solid var(--gold-border); color: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">\${s.number}</div>
                 <div>
-                  <div style="font-size: 14.5px; font-weight: 600; color: #FFF; margin-bottom: 2px;">\${s.title}</div>
-                  <div style="font-size: 13px; color: #A8A29E; line-height: 1.45;">\${s.description}</div>
+                  <div style="font-size: 14.5px; font-weight: 600; color: var(--ink-primary); margin-bottom: 2px;">\${s.title}</div>
+                  <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.45;">\${s.description}</div>
                 </div>
               </div>
             \`).join('')}
           </div>
-          <button class="btn-primary" onclick="closeSheet()">Compreendi</button>
+          <button type="button" class="btn-primary" onclick="closeSheet()">Compreendi</button>
         \`;
       } else if (type === 'prayers') {
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
             <div class="rubric">LITURGIA TRADICIONAL</div>
-            <div style="font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700;">Orações do Breviário</div>
-            <div style="font-size: 12.5px; color: #A8A29E; margin-top: 3px;">Orações da Igreja para preparação e recolhimento</div>
+            <div style="font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700; color: var(--ink-primary);">Orações do Breviário</div>
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 3px;">Orações da Igreja para preparação e recolhimento</div>
           </div>
           <div style="max-height: 60vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 14px;">
             \${CATALOG.prayers.map(p => \`
-              <div class="card" style="margin: 0; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
-                <div class="rubric" style="color: #D4AF37;">\${p.title.toUpperCase()}</div>
-                \${p.subtitle ? \`<div style="font-size: 12px; color: #A8A29E; margin-bottom: 6px;">\${p.subtitle}</div>\` : ''}
-                <div style="font-family: 'EB Garamond', serif; font-size: 14.5px; font-style: italic; color: #FFF; line-height: 1.55; white-space: pre-line;">
-                  \${p.body}
-                </div>
+              <div class="card" style="margin: 0; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle);">
+                <div class="rubric" style="color: var(--gold);">\${p.title.toUpperCase()}</div>
+                \${p.subtitle ? \`<div style="font-size: 12px; color: var(--ink-secondary); margin-bottom: 6px;">\${p.subtitle}</div>\` : ''}
+                <div class="prayer-text">\${p.body}</div>
               </div>
             \`).join('')}
           </div>
-          <button class="btn-primary" onclick="closeSheet()">Fechar</button>
+          <button type="button" class="btn-primary" onclick="closeSheet()">Fechar</button>
         \`;
       } else if (type === 'adjust-date') {
         const currentDays = lastConfessionDate
@@ -1448,6 +1552,7 @@ const htmlContent = `<!DOCTYPE html>
               <input
                 type="number"
                 id="manual-days-input"
+                aria-label="Quantidade exata de dias desde a última confissão"
                 class="search-input"
                 style="padding-left: 14px; font-size: 14px;"
                 min="0"
@@ -1579,10 +1684,20 @@ const htmlContent = `<!DOCTYPE html>
       }
 
       overlay.classList.add('active');
+      syncOverlayState();
+      const firstFocusable = content.querySelector('input, button');
+      if (firstFocusable) setTimeout(() => firstFocusable.focus(), 20);
     }
 
     function closeSheet() {
-      document.getElementById('sheet-modal').classList.remove('active');
+      const modal = document.getElementById('sheet-modal');
+      if (!modal || !modal.classList.contains('active')) return;
+      modal.classList.remove('active');
+      syncOverlayState();
+      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+        lastTriggerEl.focus();
+      }
+      lastTriggerEl = null;
     }
 
     function saveManualDays(days) {
@@ -1638,12 +1753,14 @@ const htmlContent = `<!DOCTYPE html>
         const prayer = CATALOG.prayers.find(p => p.id === 'espirito-santo');
         const isStandalone = isStandaloneApp();
         const isInstallDismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
+        const daysText = formatDaysSince(lastConfessionDate);
+        const confessionSubtitle = !lastConfessionDate
+          ? 'Toque para informar há quantos dias foi sua última confissão'
+          : (daysText === 'Hoje'
+            ? 'Você se confessou hoje. Permaneça na paz e na graça de Deus.'
+            : 'Tempo oportuno para recolhimento e reconciliação');
         app.innerHTML = \`
-          <div class="apple-nav" style="justify-content: center;">
-            <span class="nav-title">EXAME DE CONSCIÊNCIA</span>
-          </div>
-
-          <div class="main-content">
+          <div class="main-content" style="padding-top: calc(env(safe-area-inset-top, 0px) + 24px);">
             <div class="reading-column">
               <div class="cross-badge">\${ICONS.cross}</div>
               <div class="sacred-title">EXAME DE CONSCIÊNCIA</div>
@@ -1656,10 +1773,10 @@ const htmlContent = `<!DOCTYPE html>
                 <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--ink-primary); font-weight: 600;">Ajustar</span>
               </div>
               <div style="font-size: 17px; font-weight: 600; color: var(--ink-primary); margin-bottom: 2px;">
-                \${formatDaysSince(lastConfessionDate)}
+                \${daysText}
               </div>
               <div style="font-size: 12.5px; color: var(--ink-secondary);">
-                \${lastConfessionDate ? 'Tempo oportuno para recolhimento e reconciliação' : 'Toque para informar há quantos dias foi sua última confissão'}
+                \${confessionSubtitle}
               </div>
             </button>
 
@@ -1761,8 +1878,19 @@ const htmlContent = `<!DOCTYPE html>
             <div class="exam-desktop-split">
               <!-- Sidebar de Categorias no Desktop -->
               <div class="exam-sidebar-categories">
-                <div class="rubric" style="padding-left: 6px; margin-bottom: 6px;">EXAME (\${CATALOG.categories.length})</div>
-                \${CATALOG.categories.map((c, idx) => {
+                <div class="sidebar-group-label" style="padding-top: 2px;">DECÁLOGO</div>
+                \${CATALOG.categories.slice(0, 10).map((c, idx) => {
+                  const cnt = getCatCount(c);
+                  return \`
+                    <button type="button" class="pill-cat \${idx === activeCategoryIndex && !searchQuery ? 'active' : ''}" onclick="setCategory(\${idx})" style="justify-content: space-between;">
+                      <span>\${c.title}</span>
+                      \${cnt > 0 ? \`<span class="cat-count-dot">\${cnt}</span>\` : ''}
+                    </button>
+                  \`;
+                }).join('')}
+                <div class="sidebar-group-label">VIDA CRISTÃ</div>
+                \${CATALOG.categories.slice(10).map((c, offset) => {
+                  const idx = offset + 10;
                   const cnt = getCatCount(c);
                   return \`
                     <button type="button" class="pill-cat \${idx === activeCategoryIndex && !searchQuery ? 'active' : ''}" onclick="setCategory(\${idx})" style="justify-content: space-between;">
@@ -1781,6 +1909,7 @@ const htmlContent = `<!DOCTYPE html>
               <input 
                 type="text" 
                 id="exam-search" 
+                aria-label="Buscar falta ou mandamento"
                 class="search-input" 
                 placeholder="Buscar falta ou mandamento..." 
                 value="\${escapeHtml(searchQuery)}" 
@@ -1797,7 +1926,10 @@ const htmlContent = `<!DOCTYPE html>
                 </div>
                 <div class="category-progress-meta">
                   <span class="category-progress-text">Etapa \${activeCategoryIndex + 1} de \${CATALOG.categories.length}</span>
-                  <span style="font-size: 12px; color: var(--ink-muted);">Deslize ‹ › para navegar</span>
+                  <span style="font-size: 12px; color: var(--ink-muted);">
+                    <span class="mobile-only-hint">Deslize ‹ › para navegar</span>
+                    <span class="desktop-only-hint">Atalhos: ← → · / buscar</span>
+                  </span>
                 </div>
               </div>
 
@@ -1844,7 +1976,7 @@ const htmlContent = `<!DOCTYPE html>
               return \`
                 <div class="card \${isChecked ? 'card-highlighted' : ''}">
                   \${q.categoryTitle ? \`<div class="rubric" style="color: var(--gold); margin-bottom: 6px;">\${q.categoryTitle.toUpperCase()}</div>\` : ''}
-                  <button type="button" class="question-row-btn" role="checkbox" aria-checked="\${isChecked}" onclick="toggleQuestion('\${q.id}')">
+                  <button type="button" class="question-row-btn" data-focus-id="q-\${q.id}" role="checkbox" aria-checked="\${isChecked}" onclick="toggleQuestion('\${q.id}')">
                     <div class="checkbox \${isChecked ? 'checked' : ''}" aria-hidden="true"></div>
                     <div style="flex: 1;">
                       <div class="body-text">\${q.text}</div>
@@ -1856,6 +1988,7 @@ const htmlContent = `<!DOCTYPE html>
                       <input 
                         type="text" 
                         class="note-input" 
+                        aria-label="Frequência aproximada ou nota"
                         placeholder="Frequência aproximada ou nota (opcional)..." 
                         value="\${escapeHtml(note)}"
                         oninput="updateNote('\${q.id}', this.value)"
@@ -1863,7 +1996,7 @@ const htmlContent = `<!DOCTYPE html>
                       <div class="quick-freq-row">
                         <span style="font-size: 12px; color: var(--ink-secondary);">Atalho:</span>
                         \${['1x', '2x', '3x', 'Várias vezes'].map(f => \`
-                          <button type="button" class="quick-freq-pill \${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('\${q.id}', '\${f}')">\${f}</button>
+                          <button type="button" data-focus-id="freq-\${q.id}-\${f}" class="quick-freq-pill \${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('\${q.id}', '\${f}')">\${f}</button>
                         \`).join('')}
                       </div>
                     </div>
@@ -1893,6 +2026,7 @@ const htmlContent = `<!DOCTYPE html>
                 <input 
                   type="text" 
                   id="custom-sin-input" 
+                  aria-label="Descreva uma falta pessoal ou específica"
                   class="search-input" 
                   style="padding-left: 14px; font-size: 13.5px;" 
                   placeholder="Descreva a falta (ex: menti sobre...)"
@@ -1921,10 +2055,17 @@ const htmlContent = `<!DOCTYPE html>
                         <input 
                           type="text" 
                           class="note-input" 
+                          aria-label="Frequência ou nota da falta pessoal"
                           placeholder="Frequência ou nota (opcional)..." 
                           value="\${escapeHtml(note)}"
                           oninput="updateNote('\${cs.id}', this.value)"
                         />
+                        <div class="quick-freq-row">
+                          <span style="font-size: 12px; color: var(--ink-secondary);">Atalho:</span>
+                          \${['1x', '2x', '3x', 'Várias vezes'].map(f => \`
+                            <button type="button" data-focus-id="freq-\${cs.id}-\${f}" class="quick-freq-pill \${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('\${cs.id}', '\${f}')">\${f}</button>
+                          \`).join('')}
+                        </div>
                       </div>
                     </div>
                   \`;
@@ -1969,7 +2110,6 @@ const htmlContent = `<!DOCTYPE html>
               <button type="button" class="nav-btn" onclick="adjustFontSize()" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto" style="font-size: 13px; font-weight: 700;">A±</button>
               <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" onclick="toggleLowLightMode()" title="Modo Penumbra" aria-label="Alternar modo penumbra" aria-pressed="\${isLowLightMode}">\${ICONS.candle}</button>
               <button type="button" class="nav-btn" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">\${ICONS.shield}</button>
-              <button type="button" class="nav-btn" onclick="openSheet('absolution')" style="color: var(--gold); font-weight: 600;">Absolvição</button>
             </div>
           </div>
 
@@ -1999,7 +2139,7 @@ const htmlContent = `<!DOCTYPE html>
             \${markedList.map(item => {
               const isConfessed = confessedQuestions.has(item.id);
               return \`
-                <button type="button" class="card card-interactive card-btn \${isConfessed ? 'dimmed' : ''}" role="checkbox" aria-checked="\${isConfessed}" onclick="toggleConfessed('\${item.id}')">
+                <button type="button" class="card card-interactive card-btn \${isConfessed ? 'dimmed' : ''}" data-focus-id="conf-\${item.id}" role="checkbox" aria-checked="\${isConfessed}" onclick="toggleConfessed('\${item.id}')">
                   <div style="display: flex; gap: 12px; align-items: flex-start;">
                     <div class="checkbox \${isConfessed ? 'checked' : ''}" aria-hidden="true"></div>
                     <div style="flex: 1;">

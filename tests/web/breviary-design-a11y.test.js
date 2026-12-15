@@ -29,7 +29,20 @@ test('Install banner is restricted to home screen so it never blocks exam floati
   assert.match(content, /currentScreen === 'home' && !isStandalone && !dismissed/);
 });
 
-test('Service worker uses cache version v4', () => {
+test('Service worker uses cache version v5', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'docs/sw.js'), 'utf8');
-  assert.match(sw, /exame-consciencia-v4/);
+  assert.match(sw, /exame-consciencia-v5/);
+});
+
+test('Overlays apply inert to background and include aria-live region', () => {
+  const content = html();
+  assert.match(content, /appEl\.inert = anyOpen/);
+  assert.match(content, /id="sr-status"[^>]*aria-live="polite"/);
+  assert.match(content, /function focusAfterRender\(/);
+});
+
+test('Modo Cirio styles primary buttons and desktop shows keyboard hints', () => {
+  const content = html();
+  assert.match(content, /body\.modo-cirio \.btn-primary/);
+  assert.match(content, /desktop-only-hint/);
 });
