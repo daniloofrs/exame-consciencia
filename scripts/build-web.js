@@ -371,11 +371,22 @@ const htmlContent = `<!DOCTYPE html>
     }
     .home-utility-card {
       margin-bottom: 0;
-      padding: 14px;
+      padding: 12px 14px;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      align-items: flex-start;
+      flex-direction: row;
+      gap: 10px;
+      align-items: center;
+    }
+    .editorial-passage {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 18px;
+      margin-top: 18px;
+    }
+    .editorial-passage-bottom {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 16px;
+      margin-top: 18px;
+      margin-bottom: 14px;
     }
     .icon-inline {
       display: inline-flex;
@@ -1768,16 +1779,16 @@ const htmlContent = `<!DOCTYPE html>
 
             <!-- Card da Última Confissão -->
             <button type="button" class="card card-interactive card-btn" onclick="openSheet('adjust-date')">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                <span class="rubric">ÚLTIMA CONFISSÃO</span>
-                <span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--ink-primary); font-weight: 600;">Ajustar</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                  <div class="rubric">ÚLTIMA CONFISSÃO</div>
+                  <div style="font-size: 16.5px; font-weight: 600; color: var(--ink-primary);">\${daysText}</div>
+                </div>
+                <span style="font-size: 12px; padding: 4px 11px; border-radius: 999px; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--ink-primary); font-weight: 600; flex-shrink: 0;">Ajustar</span>
               </div>
-              <div style="font-size: 17px; font-weight: 600; color: var(--ink-primary); margin-bottom: 2px;">
-                \${daysText}
-              </div>
-              <div style="font-size: 12.5px; color: var(--ink-secondary);">
-                \${confessionSubtitle}
-              </div>
+              \${daysText === 'Hoje' ? \`
+                <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 6px;">\${confessionSubtitle}</div>
+              \` : ''}
             </button>
 
             <!-- Ações Principais Acima da Dobra -->
@@ -1802,18 +1813,12 @@ const htmlContent = `<!DOCTYPE html>
             <div class="home-utility-grid">
               <button type="button" class="card card-interactive card-btn home-utility-card" onclick="openSheet('steps')">
                 <span class="icon-inline">\${ICONS.book}</span>
-                <div>
-                  <div class="rubric">GUIA DO PENITENTE</div>
-                  <div style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">Os 5 Passos</div>
-                </div>
+                <span style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">Os 5 Passos</span>
               </button>
 
               <button type="button" class="card card-interactive card-btn home-utility-card" onclick="openSheet('prayers')">
                 <span class="icon-inline">\${ICONS.scroll}</span>
-                <div>
-                  <div class="rubric">LITURGIA</div>
-                  <div style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">Orações Tradicionais</div>
-                </div>
+                <span style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">Orações</span>
               </button>
             </div>
 
@@ -1830,9 +1835,9 @@ const htmlContent = `<!DOCTYPE html>
               </button>
             \` : ''}
 
-            <!-- Oração ao Espírito Santo -->
-            <div class="card">
-              <div class="rubric">\${prayer.title.toUpperCase()}</div>
+            <!-- Oração ao Espírito Santo (Editorial aberta) -->
+            <div class="editorial-passage">
+              <div class="rubric" style="margin-bottom: 8px;">\${prayer.title.toUpperCase()}</div>
               <div class="prayer-text">“\${prayer.body}”</div>
             </div>
 
@@ -1947,7 +1952,6 @@ const htmlContent = `<!DOCTYPE html>
               </div>
 
               <div style="margin-bottom: 16px;">
-                <div class="rubric">\${cat.title.toUpperCase()}</div>
                 <div style="font-size: 19px; font-weight: 700; color: var(--ink-primary); letter-spacing: -0.3px;">\${cat.subtitle}</div>
                 \${cat.pastoralNote ? \`
                   <div class="card" style="margin-top: 10px; margin-bottom: 0; padding: 12px 14px; border-color: var(--gold-border); background: var(--gold-soft);">
@@ -2017,11 +2021,8 @@ const htmlContent = `<!DOCTYPE html>
             \` : ''}
 
             <!-- Adicionar Falta Pessoal / Personalizada -->
-            <div class="card" style="margin-top: 18px; border: 1px dashed var(--gold-border); background: var(--gold-soft);">
-              <div class="rubric" style="color: var(--gold);">FALTA PESSOAL / ESPECÍFICA</div>
-              <div style="font-size: 13px; color: var(--ink-secondary); margin-bottom: 10px;">
-                Deseja acrescentar uma falta ou circunstância própria que não conste nas perguntas?
-              </div>
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+              <div class="rubric" style="color: var(--gold); margin-bottom: 10px;">FALTA PESSOAL / ESPECÍFICA</div>
               <div style="display: flex; gap: 8px;">
                 <input 
                   type="text" 
@@ -2029,7 +2030,7 @@ const htmlContent = `<!DOCTYPE html>
                   aria-label="Descreva uma falta pessoal ou específica"
                   class="search-input" 
                   style="padding-left: 14px; font-size: 13.5px;" 
-                  placeholder="Descreva a falta (ex: menti sobre...)"
+                  placeholder="Adicionar falta pessoal (ex: menti sobre...)"
                   onkeydown="if(event.key==='Enter'){addCustomSin(this.value); this.value='';}"
                 />
                 <button type="button" class="btn-primary" style="width: auto; padding: 0 16px; font-size: 13px; white-space: nowrap;" onclick="const el = document.getElementById('custom-sin-input'); if(el){addCustomSin(el.value); el.value='';}">
@@ -2115,9 +2116,9 @@ const htmlContent = `<!DOCTYPE html>
 
           <div class="main-content">
             <div class="reading-column">
-            <!-- Fala de Entrada -->
-            <div class="card">
-              <div class="rubric">FALA DO PENITENTE COM O SACERDOTE</div>
+            <!-- Fala de Entrada (Editorial) -->
+            <div style="margin-bottom: 18px;">
+              <div class="rubric" style="margin-bottom: 6px;">FALA DO PENITENTE COM O SACERDOTE</div>
               <div class="prayer-text">
                 “Abençoai-me, Padre, porque pequei. \${openingTimeClause}Estes são os meus pecados:”
               </div>
@@ -2152,9 +2153,9 @@ const htmlContent = `<!DOCTYPE html>
               \`;
             }).join('')}
 
-            <!-- Conclusão -->
-            <div class="card" style="margin-top: 14px;">
-              <div class="rubric">AO CONCLUIR A ACUSAÇÃO</div>
+            <!-- Conclusão (Editorial) -->
+            <div class="editorial-passage-bottom">
+              <div class="rubric" style="margin-bottom: 6px;">AO CONCLUIR A ACUSAÇÃO</div>
               <div class="prayer-text">
                 “Destes pecados e de todos os que por fraqueza não me lembro, peço a Deus perdão e a vós, Padre, a penitência e a absolvição.”
               </div>
