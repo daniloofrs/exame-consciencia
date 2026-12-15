@@ -238,9 +238,36 @@ const htmlContent = `<!DOCTYPE html>
     /* Main Scrollable Content Area */
     .main-content {
       flex: 1;
-      padding: 18px 18px calc(env(safe-area-inset-bottom, 0px) + 90px);
+      padding: 18px 18px calc(env(safe-area-inset-bottom, 0px) + 108px);
       z-index: 10;
       position: relative;
+    }
+    .reading-column {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .exam-sidebar-categories,
+    .sheet-card * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(212, 175, 55, 0.25) transparent;
+    }
+    .exam-sidebar-categories::-webkit-scrollbar,
+    .sheet-card *::-webkit-scrollbar {
+      width: 5px;
+    }
+    .exam-sidebar-categories::-webkit-scrollbar-thumb,
+    .sheet-card *::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.25);
+      border-radius: 999px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
 
     /* Breviary Surface Cards */
@@ -339,6 +366,7 @@ const htmlContent = `<!DOCTYPE html>
       font-style: italic;
       color: var(--ink-primary);
       line-height: 1.6;
+      white-space: pre-line;
     }
 
     /* Search Bar */
@@ -914,7 +942,7 @@ const htmlContent = `<!DOCTYPE html>
   <!-- Sacred Privacy Shield Overlay -->
   <div id="privacy-shield" class="privacy-shield" role="dialog" aria-modal="true" aria-label="Tela em recolhimento" onclick="togglePrivacyShield(false)">
     <div class="privacy-shield-content" onclick="event.stopPropagation()">
-      <div class="privacy-cross">✝</div>
+      <div class="privacy-cross"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 8h10"/></svg></div>
       <div class="sacred-title" style="font-size: 19px; margin-bottom: 6px;">EM RECOLHIMENTO</div>
       <div class="sacred-motto" style="font-size: 14px; margin-bottom: 18px;">«Dominus custodiat te ab omni malo»</div>
       <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.5; margin-bottom: 22px;">
@@ -930,7 +958,7 @@ const htmlContent = `<!DOCTYPE html>
   <div id="install-banner" class="install-banner" style="display: none;">
     <div class="install-banner-inner">
       <button type="button" class="install-banner-left" onclick="openInstallGuide()">
-        <div class="install-banner-icon">✝</div>
+        <div class="install-banner-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 8h10"/></svg></div>
         <div>
           <div class="install-banner-title">Instalar Aplicativo</div>
           <div class="install-banner-sub">100% offline e tela cheia</div>
@@ -1074,6 +1102,7 @@ const htmlContent = `<!DOCTYPE html>
       const banner = document.getElementById('install-banner');
       if (banner) banner.style.display = 'none';
       localStorage.setItem('pwa_install_dismissed', 'true');
+      render();
     }
 
     function isStandaloneApp() {
@@ -1608,17 +1637,17 @@ const htmlContent = `<!DOCTYPE html>
       if (currentScreen === 'home') {
         const prayer = CATALOG.prayers.find(p => p.id === 'espirito-santo');
         const isStandalone = isStandaloneApp();
+        const isInstallDismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
         app.innerHTML = \`
-          <div class="apple-nav">
-            <span class="rubric" style="font-size: 12px; margin-bottom: 0;">SACRAMENTO</span>
+          <div class="apple-nav" style="justify-content: center;">
             <span class="nav-title">EXAME DE CONSCIÊNCIA</span>
-            <span style="width: 36px;"></span>
           </div>
 
           <div class="main-content">
-            <div class="cross-badge">\${ICONS.cross}</div>
-            <div class="sacred-title">EXAME DE CONSCIÊNCIA</div>
-            <div class="sacred-motto">«Cor contritum et humiliatum, Deus, non despicies»</div>
+            <div class="reading-column">
+              <div class="cross-badge">\${ICONS.cross}</div>
+              <div class="sacred-title">EXAME DE CONSCIÊNCIA</div>
+              <div class="sacred-motto">«Cor contritum et humiliatum, Deus, non despicies»</div>
 
             <!-- Card da Última Confissão -->
             <button type="button" class="card card-interactive card-btn" onclick="openSheet('adjust-date')">
@@ -1671,7 +1700,7 @@ const htmlContent = `<!DOCTYPE html>
               </button>
             </div>
 
-            \${!isStandalone ? \`
+            \${!isStandalone && isInstallDismissed ? \`
               <button type="button" class="card card-interactive card-btn" onclick="openInstallGuide()">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                   <div>
@@ -1687,14 +1716,13 @@ const htmlContent = `<!DOCTYPE html>
             <!-- Oração ao Espírito Santo -->
             <div class="card">
               <div class="rubric">\${prayer.title.toUpperCase()}</div>
-              <div class="prayer-text">
-                “\${prayer.body}”
-              </div>
+              <div class="prayer-text">“\${prayer.body}”</div>
             </div>
 
             <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px; font-size: 12px; color: var(--ink-muted); line-height: 1.5; text-align: center;">
               <span class="icon-inline" style="color: var(--ink-muted);">\${ICONS.lock}</span>
               <span>100% offline e sigiloso. Seus apontamentos são destruídos após a absolvição.</span>
+            </div>
             </div>
           </div>
         \`;
@@ -1946,6 +1974,7 @@ const htmlContent = `<!DOCTYPE html>
           </div>
 
           <div class="main-content">
+            <div class="reading-column">
             <!-- Fala de Entrada -->
             <div class="card">
               <div class="rubric">FALA DO PENITENTE COM O SACERDOTE</div>
@@ -2007,7 +2036,7 @@ const htmlContent = `<!DOCTYPE html>
 
             <button type="button" class="btn-primary" onclick="openSheet('absolution')" style="margin-top: 14px;">
               <span>Recebi a Absolvição</span>
-              <span>✝</span>
+              \${ICONS.cross}
             </button>
 
             <div style="display: flex; gap: 8px; margin-top: 10px;" class="no-print">
@@ -2016,12 +2045,14 @@ const htmlContent = `<!DOCTYPE html>
                 <span>Imprimir / Guia em Papel (Discreto)</span>
               </button>
             </div>
+            </div>
           </div>
         \`;
       } else if (currentScreen === 'peace') {
         const thanks = CATALOG.prayers.find(p => p.id === 'acao-gracas');
         app.innerHTML = \`
           <div class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
+            <div class="reading-column">
             <div class="cross-badge" style="width: 60px; height: 60px; border-radius: 30px; margin-bottom: 16px;">\${ICONS.cross}</div>
             <div class="sacred-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</div>
             <div class="sacred-motto" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
@@ -2030,9 +2061,7 @@ const htmlContent = `<!DOCTYPE html>
 
             <div class="card" style="text-align: left; margin-bottom: 24px;">
               <div class="rubric">\${thanks.title.toUpperCase()}</div>
-              <div class="prayer-text">
-                “\${thanks.body}”
-              </div>
+              <div class="prayer-text">“\${thanks.body}”</div>
             </div>
 
             <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 24px; padding: 0 16px;">
@@ -2042,6 +2071,7 @@ const htmlContent = `<!DOCTYPE html>
             <button type="button" class="btn-primary" onclick="setScreen('home')">
               Voltar à Paz de Cristo
             </button>
+            </div>
           </div>
         \`;
       }
