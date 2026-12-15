@@ -402,6 +402,75 @@
           "text": "Deixei de buscar formação na fé católica para melhor amar e servir a Deus?"
         }
       ]
+    },
+    {
+      "id": "veniais",
+      "title": "Pecados Veniais",
+      "subtitle": "Faltas leves do cotidiano e crescimento na virtude",
+      "symbolName": "leaf.fill",
+      "pastoralNote": "Embora a confissão dos pecados veniais não seja estritamente obrigatória, a Igreja a recomenda vivamente (CIC 1458): ajuda a formar a consciência, lutar contra as más inclinações e progredir na vida da graça.",
+      "questions": [
+        {
+          "id": "ven_q1",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Tive impaciência leve, irritação ou mau humor gratuito com familiares, colegas ou desconhecidos no dia a dia?"
+        },
+        {
+          "id": "ven_q2",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Reclamei constantemente, murmurei ou fui ingrato diante de pequenos contratempos cotidianos?"
+        },
+        {
+          "id": "ven_q3",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Contei pequenas mentiras, fiz exageros para impressionar ou omiti a verdade por conveniência, sem causar dano grave?"
+        },
+        {
+          "id": "ven_q4",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Usei palavras ásperas, ironias, sarcasmo ou tom de voz ríspido que magoaram levemente alguém em casa ou no trabalho?"
+        },
+        {
+          "id": "ven_q5",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Fiz críticas desnecessárias, queixas sobre defeitos alheios ou comentários pouco caridosos em conversas informais?"
+        },
+        {
+          "id": "ven_q6",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Alimentei julgamentos precipitados ou antipatia contra pessoas próximas sem buscar compreendê-las?"
+        },
+        {
+          "id": "ven_q7",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Consenti em distrações, pressa ou frieza nas orações diárias, deixando de dar atenção amorosa a Deus?"
+        },
+        {
+          "id": "ven_q8",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Perdi tempo de forma evitável, procrastinei ou usei em excesso o celular e redes sociais, prejudicando meus deveres ou a atenção à família?"
+        },
+        {
+          "id": "ven_q9",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Cedi à vaidade, à busca exagerada por elogios e aprovação ou à necessidade de ter sempre a última palavra em discussões?"
+        },
+        {
+          "id": "ven_q10",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Mostrei apego excessivo ao próprio conforto, comodismo ou resistência em ceder nos pequenos gostos em favor dos outros?"
+        },
+        {
+          "id": "ven_q11",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Cometi pequenas omissões de caridade cotidiana — deixar de ouvir com atenção, agradecer, pedir desculpas ou ajudar em tarefas simples?"
+        },
+        {
+          "id": "ven_q12",
+          "commandmentLabel": "Pecados Veniais",
+          "text": "Faltei com a pontualidade, fui desleixado em pequenos compromissos assumidos ou impaciente no trânsito e em filas?"
+        }
+      ]
     }
   ]
 }

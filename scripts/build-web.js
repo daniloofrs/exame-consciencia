@@ -1189,16 +1189,39 @@ const htmlContent = `<!DOCTYPE html>
           <button class="btn-primary" onclick="closeSheet()">Fechar</button>
         \`;
       } else if (type === 'adjust-date') {
+        const currentDays = lastConfessionDate
+          ? Math.max(0, Math.floor((Date.now() - new Date(lastConfessionDate).getTime()) / 86400000))
+          : '';
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
             <div class="rubric">REGISTRO SACRAMENTAL</div>
             <div style="font-family: 'Cinzel', serif; font-size: 17px; font-weight: 700;">Data da Última Confissão</div>
             <div style="font-size: 13px; color: #A8A29E; margin-top: 4px;">Há quantos dias aproximadamente você se confessou?</div>
           </div>
-          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
+          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;">
             \${[0, 7, 14, 30, 60, 90, 180].map(d => \`
               <button class="pill-cat" onclick="saveManualDays(\${d})">\${d === 0 ? 'Hoje' : d + ' dias'}</button>
             \`).join('')}
+          </div>
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 12.5px; color: #A8A29E; margin-bottom: 8px; text-align: left;">Ou informe a quantidade exata de dias:</div>
+            <div style="display: flex; gap: 8px;">
+              <input
+                type="number"
+                id="manual-days-input"
+                class="search-input"
+                style="padding-left: 14px; font-size: 14px;"
+                min="0"
+                max="36500"
+                step="1"
+                inputmode="numeric"
+                placeholder="Ex: 19"
+                value="\${currentDays}"
+                onkeydown="if(event.key==='Enter'){submitManualDays();}"
+              />
+              <button class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
+            </div>
+            <div id="manual-days-error" style="display: none; font-size: 12px; color: #EF4444; margin-top: 6px; text-align: left;">Informe um número inteiro de 0 a 36500 dias.</div>
           </div>
           <button class="btn-secondary" onclick="clearConfessionDate()">Limpar registro</button>
         \`;
@@ -1300,11 +1323,27 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     function saveManualDays(days) {
+      triggerHaptic('light');
       const targetDate = new Date(Date.now() - days * 86400000).toISOString();
       lastConfessionDate = targetDate;
       localStorage.setItem('last_confession_date', targetDate);
       closeSheet();
       render();
+    }
+
+    function submitManualDays() {
+      const input = document.getElementById('manual-days-input');
+      const err = document.getElementById('manual-days-error');
+      if (!input) return;
+      const raw = (input.value || '').trim();
+      const days = Number(raw);
+      if (!/^\\d+$/.test(raw) || days < 0 || days > 36500) {
+        if (err) err.style.display = 'block';
+        input.focus();
+        return;
+      }
+      if (err) err.style.display = 'none';
+      saveManualDays(days);
     }
 
     function clearConfessionDate() {
@@ -1450,7 +1489,7 @@ const htmlContent = `<!DOCTYPE html>
             <div class="exam-desktop-split">
               <!-- Sidebar de Categorias no Desktop -->
               <div class="exam-sidebar-categories">
-                <div class="rubric" style="padding-left: 6px; margin-bottom: 6px;">MANDAMENTOS (13)</div>
+                <div class="rubric" style="padding-left: 6px; margin-bottom: 6px;">EXAME (\${CATALOG.categories.length})</div>
                 \${CATALOG.categories.map((c, idx) => \`
                   <button class="pill-cat \${idx === activeCategoryIndex && !searchQuery ? 'active' : ''}" onclick="setCategory(\${idx})">
                     \${c.title}
@@ -1481,7 +1520,7 @@ const htmlContent = `<!DOCTYPE html>
                   <div class="category-progress-bar" style="width: \${((activeCategoryIndex + 1) / CATALOG.categories.length) * 100}%;"></div>
                 </div>
                 <div class="category-progress-meta">
-                  <span class="category-progress-text">Mandamento \${activeCategoryIndex + 1} de \${CATALOG.categories.length}</span>
+                  <span class="category-progress-text">Etapa \${activeCategoryIndex + 1} de \${CATALOG.categories.length}</span>
                   <span style="font-size: 11px; color: #78716C;">Deslize ‹ › para navegar</span>
                 </div>
               </div>
@@ -1498,6 +1537,11 @@ const htmlContent = `<!DOCTYPE html>
               <div style="margin-bottom: 16px;">
                 <div class="rubric">\${cat.title.toUpperCase()}</div>
                 <div style="font-size: 19px; font-weight: 700; color: #FFF; letter-spacing: -0.3px;">\${cat.subtitle}</div>
+                \${cat.pastoralNote ? \`
+                  <div class="card" style="margin-top: 10px; margin-bottom: 0; padding: 12px 14px; border-left: 3px solid #D4AF37; background: rgba(212, 175, 55, 0.05);">
+                    <div style="font-size: 12.5px; color: #D6D3D1; line-height: 1.5;">\${cat.pastoralNote}</div>
+                  </div>
+                \` : ''}
               </div>
             \` : \`
               <div style="margin-bottom: 14px;">
