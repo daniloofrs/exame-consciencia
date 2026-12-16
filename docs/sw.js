@@ -1,9 +1,10 @@
-const CACHE_NAME = 'exame-consciencia-v6';
+const CACHE_NAME = 'exame-consciencia-v7';
 const STATIC_ASSETS = [
   './',
   'index.html',
   'manifest.webmanifest',
   'favicon.ico',
+  'apple-touch-icon.png',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -51,6 +52,27 @@ self.addEventListener('fetch', (event) => {
           }).catch(() => cachedResponse);
         });
       })
+    );
+    return;
+  }
+
+  // Navigation, index.html, and manifest: Network-First with Cache fallback
+  if (
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/manifest.webmanifest') ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/')
+  ) {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+        }
+        return networkResponse;
+      }).catch(() => caches.match(event.request))
     );
     return;
   }

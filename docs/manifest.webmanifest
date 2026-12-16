@@ -1,6 +1,6 @@
 {
   "name": "Exame de Consciência — Breviário Católico",
-  "short_name": "Exame",
+  "short_name": "Exame de Consciência",
   "description": "Aplicativo católico de exame de consciência e preparação para o Sacramento da Confissão. 100% offline, confidencial e seguro.",
   "start_url": "./",
   "scope": "./",
@@ -10,12 +10,6 @@
   "theme_color": "#000000",
   "categories": ["lifestyle", "utilities"],
   "icons": [
-    {
-      "src": "icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",

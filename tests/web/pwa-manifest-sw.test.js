@@ -8,11 +8,23 @@ test('PWA manifest exists and is valid', () => {
   assert.ok(fs.existsSync(manifestPath), 'manifest.webmanifest must exist');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   assert.equal(manifest.name, 'Exame de Consciência — Breviário Católico');
-  assert.equal(manifest.short_name, 'Exame');
+  assert.equal(manifest.short_name, 'Exame de Consciência');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.theme_color, '#000000');
   assert.equal(manifest.background_color, '#000000');
   assert.ok(manifest.icons && manifest.icons.length > 0, 'Must have icons defined');
+  assert.ok(
+    manifest.icons.every((icon) => icon.type === 'image/png'),
+    'Manifest icons must be PNG for iOS Safari compatibility'
+  );
+  assert.ok(
+    fs.existsSync(path.join(__dirname, '../../docs/apple-touch-icon.png')),
+    'docs/apple-touch-icon.png fallback must exist'
+  );
+  assert.ok(
+    fs.existsSync(path.join(__dirname, '../../docs/icons/apple-touch-icon.png')),
+    'docs/icons/apple-touch-icon.png must exist'
+  );
 });
 
 test('Service worker exists and defines cache strategy', () => {
