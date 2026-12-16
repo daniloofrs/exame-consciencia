@@ -194,71 +194,71 @@
     },
     {
       "id": "cmd-6-9",
-      "title": "6º e 9º Mandamentos",
-      "subtitle": "Não pecar contra a castidade e guardar a pureza",
+      "title": "6º Mandamento",
+      "subtitle": "Não pecar contra a castidade",
       "icon": "water",
       "questions": [
         {
           "id": "cmd6_q1",
-          "commandmentLabel": "6º e 9º Mandamentos",
+          "commandmentLabel": "6º Mandamento",
           "text": "Consenti voluntariamente em pensamentos, imaginações ou desejos impuros?"
         },
         {
           "id": "cmd6_q2",
-          "commandmentLabel": "6º e 9º Mandamentos",
+          "commandmentLabel": "6º Mandamento",
           "text": "Procurei ou assisti a vídeos, imagens ou leituras pornográficas ou imorais?"
         },
         {
           "id": "cmd6_q3",
-          "commandmentLabel": "6º e 9º Mandamentos",
+          "commandmentLabel": "6º Mandamento",
           "text": "Pratiquei atos solitários contra a castidade (masturbação)?"
         },
         {
           "id": "cmd6_q4",
-          "commandmentLabel": "6º e 9º Mandamentos",
+          "commandmentLabel": "6º Mandamento",
           "text": "Mantive relações sexuais fora do matrimônio (fornicação) ou cometi adultério?"
         },
         {
           "id": "cmd6_q5",
-          "commandmentLabel": "6º e 9º Mandamentos",
+          "commandmentLabel": "6º Mandamento",
           "text": "Participei de conversas obscenas, piadas indecentes ou vesti-me de modo a provocar ocasião de pecado?"
         },
         {
           "id": "cmd6_q6",
-          "commandmentLabel": "6º e 9º Mandamentos",
+          "commandmentLabel": "6º Mandamento",
           "text": "Deixei de fugir das ocasiões próximas de pecado contra a pureza (redes sociais, ambientes, companhias)?"
         }
       ]
     },
     {
       "id": "cmd-7-10",
-      "title": "7º e 10º Mandamentos",
-      "subtitle": "Não furtar nem cobiçar as coisas alheias",
+      "title": "7º Mandamento",
+      "subtitle": "Não furtar e viver com justiça",
       "icon": "scale",
       "questions": [
         {
           "id": "cmd7_q1",
-          "commandmentLabel": "7º e 10º Mandamentos",
+          "commandmentLabel": "7º Mandamento",
           "text": "Roubei, furtei ou fiquei com algo que não me pertencia, mesmo de pequeno valor?"
         },
         {
           "id": "cmd7_q2",
-          "commandmentLabel": "7º e 10º Mandamentos",
+          "commandmentLabel": "7º Mandamento",
           "text": "Prejudiquei o próximo nos negócios por fraude, engano ou recusa em pagar dívidas justas?"
         },
         {
           "id": "cmd7_q3",
-          "commandmentLabel": "7º e 10º Mandamentos",
+          "commandmentLabel": "7º Mandamento",
           "text": "Desperdicei tempo no trabalho ou no estudo pelo qual sou remunerado ou responsável?"
         },
         {
           "id": "cmd7_q4",
-          "commandmentLabel": "7º e 10º Mandamentos",
+          "commandmentLabel": "7º Mandamento",
           "text": "Deixei de restituir o que tomei indevidamente ou de reparar um dano material que causei?"
         },
         {
           "id": "cmd7_q5",
-          "commandmentLabel": "7º e 10º Mandamentos",
+          "commandmentLabel": "7º Mandamento",
           "text": "Tive inveja dos bens alheios ou apeguei-me com avareza ao dinheiro, esquecendo a esmola e os pobres?"
         }
       ]

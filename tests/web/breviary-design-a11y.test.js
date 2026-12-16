@@ -62,4 +62,8 @@ test('Critique P0-P2 fixes: IME-safe search container, semantic h1, options/inde
   assert.match(content, /function undoRemoveCustomSin\(/);
   assert.match(content, /Math\.max\(0,/);
   assert.match(content, /bannerEl\.inert = anyOpen/);
+  assert.match(content, /function handleSheetTouchStart\(/);
+  assert.match(content, /id="wake-lock-status"/);
+  assert.match(content, /6º Mandamento/);
+  assert.match(content, /7º Mandamento/);
 });

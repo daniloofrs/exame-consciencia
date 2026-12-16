@@ -332,13 +332,8 @@ const htmlContent = `<!DOCTYPE html>
       border-color: var(--gold-border);
     }
     .nav-btn-label {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-    }
-    @media (max-width: 390px) {
-      .nav-btn-label {
-        display: none;
-      }
     }
     .nav-title {
       font-family: var(--font-display);
@@ -1124,6 +1119,7 @@ const htmlContent = `<!DOCTYPE html>
       .apple-nav,
       .floating-bar,
       #install-banner,
+      #undo-toast,
       #sheet-modal,
       #privacy-shield,
       .btn-primary,
@@ -1197,7 +1193,8 @@ const htmlContent = `<!DOCTYPE html>
     <div class="privacy-shield-content" onclick="event.stopPropagation()">
       <div class="privacy-cross"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 8h10"/></svg></div>
       <h2 class="sacred-title" style="font-size: 20px; margin-bottom: 8px;">Em Recolhimento</h2>
-      <div class="sacred-motto" style="font-size: 14px; margin-bottom: 18px;">«Dominus custodiat te ab omni malo»</div>
+      <div class="sacred-motto" style="font-size: 14px; margin-bottom: 4px;">«Dominus custodiat te ab omni malo»</div>
+      <div style="font-size: 12px; color: var(--ink-muted); margin-bottom: 18px;">“O Senhor te guarde de todo mal” (Sl 120,7)</div>
       <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.5; margin-bottom: 22px;">
         Sua preparação sacramental está segura e oculta aos olhares ao redor.
       </div>
@@ -1232,7 +1229,7 @@ const htmlContent = `<!DOCTYPE html>
 
   <!-- Sheet Modal -->
   <div class="sheet-overlay" id="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onclick="closeSheet(event)">
-    <div class="sheet-card" onclick="event.stopPropagation()">
+    <div class="sheet-card" ontouchstart="handleSheetTouchStart(event)" ontouchend="handleSheetTouchEnd(event)" onclick="event.stopPropagation()">
       <div class="sheet-grabber"></div>
       <div id="sheet-content"></div>
     </div>
@@ -1513,15 +1510,15 @@ const htmlContent = `<!DOCTYPE html>
       if (cat) announce(cat.title + ': ' + cat.subtitle);
     }
 
-    function nextCategory() {
+    function nextCategory(options) {
       if (activeCategoryIndex < CATALOG.categories.length - 1) {
-        setCategory(activeCategoryIndex + 1);
+        setCategory(activeCategoryIndex + 1, options);
       }
     }
 
-    function prevCategory() {
+    function prevCategory(options) {
       if (activeCategoryIndex > 0) {
-        setCategory(activeCategoryIndex - 1);
+        setCategory(activeCategoryIndex - 1, options);
       }
     }
 
@@ -1553,15 +1550,30 @@ const htmlContent = `<!DOCTYPE html>
 
     // Screen Wake Lock API for Confessional Screen
     let confessionWakeLock = null;
+    let wakeLockActive = false;
+
+    function updateWakeLockUI() {
+      const el = document.getElementById('wake-lock-status');
+      if (el) {
+        el.style.display = wakeLockActive ? 'inline-flex' : 'none';
+      }
+    }
 
     async function requestConfessionWakeLock() {
       if (typeof navigator !== 'undefined' && 'wakeLock' in navigator) {
         try {
           confessionWakeLock = await navigator.wakeLock.request('screen');
+          wakeLockActive = true;
+          updateWakeLockUI();
           confessionWakeLock.addEventListener('release', () => {
             confessionWakeLock = null;
+            wakeLockActive = false;
+            updateWakeLockUI();
           });
-        } catch (err) {}
+        } catch (err) {
+          wakeLockActive = false;
+          updateWakeLockUI();
+        }
       }
     }
 
@@ -1571,6 +1583,23 @@ const htmlContent = `<!DOCTYPE html>
           confessionWakeLock.release();
         } catch (e) {}
         confessionWakeLock = null;
+      }
+      wakeLockActive = false;
+      updateWakeLockUI();
+    }
+
+    let sheetTouchStartY = 0;
+    function handleSheetTouchStart(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      sheetTouchStartY = e.touches[0].clientY;
+    }
+    function handleSheetTouchEnd(e) {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const deltaY = e.changedTouches[0].clientY - sheetTouchStartY;
+      const scrollable = document.querySelector('#sheet-content [style*="overflow-y: auto"]');
+      const atTop = !scrollable || scrollable.scrollTop <= 0;
+      if (deltaY > 70 && atTop) {
+        closeSheet();
       }
     }
 
@@ -2216,10 +2245,10 @@ const htmlContent = `<!DOCTYPE html>
 
         \${!searchQuery ? \`
           <div class="category-step-nav">
-            <button type="button" class="btn-secondary" style="flex: 1;" onclick="prevCategory()" \${activeCategoryIndex === 0 ? 'disabled' : ''}>
+            <button type="button" data-focus-id="stage-prev" class="btn-secondary" style="flex: 1;" onclick="prevCategory({ focusId: 'stage-prev' })" \${activeCategoryIndex === 0 ? 'disabled' : ''}>
               ← Anterior
             </button>
-            <button type="button" class="btn-secondary" style="flex: 1;" onclick="nextCategory()" \${activeCategoryIndex >= CATALOG.categories.length - 1 ? 'disabled' : ''}>
+            <button type="button" data-focus-id="stage-next" class="btn-secondary" style="flex: 1;" onclick="nextCategory({ focusId: 'stage-next' })" \${activeCategoryIndex >= CATALOG.categories.length - 1 ? 'disabled' : ''}>
               Próxima etapa →
             </button>
           </div>
@@ -2303,7 +2332,8 @@ const htmlContent = `<!DOCTYPE html>
             <div class="reading-column">
               <div class="cross-badge">\${ICONS.cross}</div>
               <h1 class="sacred-title">EXAME DE CONSCIÊNCIA</h1>
-              <div class="sacred-motto">«Cor contritum et humiliatum, Deus, non despicies»</div>
+              <div class="sacred-motto" style="margin-bottom: 4px;">«Cor contritum et humiliatum, Deus, non despicies»</div>
+              <div style="font-size: 12px; color: var(--ink-muted); text-align: center; margin-bottom: 16px;">“Um coração contrito e humilhado, ó Deus, não desprezais” (Sl 50,19)</div>
 
             <!-- Card da Última Confissão -->
             <button type="button" class="card card-interactive card-btn" onclick="openSheet('adjust-date')">
@@ -2517,6 +2547,9 @@ const htmlContent = `<!DOCTYPE html>
           <div class="main-content">
             <div class="reading-column">
             <h1 class="sr-only">No Confessionário</h1>
+            <div style="text-align: center; margin-bottom: 12px;">
+              <span id="wake-lock-status" class="nav-badge" style="display: \${wakeLockActive ? 'inline-flex' : 'none'}; border-color: var(--gold-border); color: var(--gold);">Tela mantida acesa durante a confissão</span>
+            </div>
             <!-- Fala de Entrada (Editorial) -->
             <div style="margin-bottom: 18px;">
               <div class="rubric" style="margin-bottom: 6px;">FALA DO PENITENTE COM O SACERDOTE</div>
