@@ -256,11 +256,13 @@ const htmlContent = `<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       min-height: 44px;
-      min-width: 44px;
-      padding: 6px 8px;
+      min-width: 40px;
+      padding: 6px;
       border-radius: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     .nav-btn:hover {
@@ -1002,6 +1004,21 @@ const htmlContent = `<!DOCTYPE html>
         display: none !important;
       }
     }
+    @media (max-width: 400px) {
+      .apple-nav {
+        padding-left: 12px;
+        padding-right: 12px;
+        gap: 6px;
+      }
+      .nav-title {
+        font-size: 12.5px;
+        letter-spacing: 0.9px;
+      }
+      .nav-btn {
+        min-width: 36px;
+        padding: 6px 4px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1271,11 +1288,11 @@ const htmlContent = `<!DOCTYPE html>
       triggerHaptic('light');
       render();
       setTimeout(() => {
-        const activePill = document.querySelector('.pill-cat.active');
+        const activePill = document.querySelector('.category-scroll .pill-cat.active');
         if (activePill && typeof activePill.scrollIntoView === 'function') {
-          activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          activePill.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
         }
-      }, 20);
+      }, 10);
     }
 
     function nextCategory() {
@@ -1870,12 +1887,12 @@ const htmlContent = `<!DOCTYPE html>
         app.innerHTML = \`
           <div class="apple-nav">
             <button type="button" class="nav-btn" onclick="setScreen('home')" aria-label="Voltar ao início">‹ Início</button>
-            <span class="nav-title">\${searchQuery ? 'BUSCA DE FALTAS' : cat.title.toUpperCase()}</span>
-            <div style="display: flex; align-items: center; gap: 4px;">
+            <span class="nav-title">\${searchQuery ? 'BUSCA' : 'EXAME'}</span>
+            <div style="display: flex; align-items: center; gap: 2px; flex-shrink: 0;">
               <button type="button" class="nav-btn" onclick="adjustFontSize()" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto" style="font-size: 13px; font-weight: 700;">A±</button>
               <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" onclick="toggleLowLightMode()" title="Modo Penumbra" aria-label="Alternar modo penumbra" aria-pressed="\${isLowLightMode}">\${ICONS.candle}</button>
               <button type="button" class="nav-btn" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">\${ICONS.shield}</button>
-              <span class="nav-badge">\${totalSelected} \${totalSelected === 1 ? 'Falta' : 'Faltas'}</span>
+              <span class="nav-badge">\${totalSelected} \${totalSelected === 1 ? 'falta' : 'faltas'}</span>
             </div>
           </div>
 
@@ -1952,6 +1969,7 @@ const htmlContent = `<!DOCTYPE html>
               </div>
 
               <div style="margin-bottom: 16px;">
+                <div class="rubric" style="color: var(--gold);">\${cat.title.toUpperCase()}</div>
                 <div style="font-size: 19px; font-weight: 700; color: var(--ink-primary); letter-spacing: -0.3px;">\${cat.subtitle}</div>
                 \${cat.pastoralNote ? \`
                   <div class="card" style="margin-top: 10px; margin-bottom: 0; padding: 12px 14px; border-color: var(--gold-border); background: var(--gold-soft);">
@@ -2030,7 +2048,7 @@ const htmlContent = `<!DOCTYPE html>
                   aria-label="Descreva uma falta pessoal ou específica"
                   class="search-input" 
                   style="padding-left: 14px; font-size: 13.5px;" 
-                  placeholder="Adicionar falta pessoal (ex: menti sobre...)"
+                  placeholder="Descreva a falta pessoal..."
                   onkeydown="if(event.key==='Enter'){addCustomSin(this.value); this.value='';}"
                 />
                 <button type="button" class="btn-primary" style="width: auto; padding: 0 16px; font-size: 13px; white-space: nowrap;" onclick="const el = document.getElementById('custom-sin-input'); if(el){addCustomSin(el.value); el.value='';}">
@@ -2106,8 +2124,8 @@ const htmlContent = `<!DOCTYPE html>
         app.innerHTML = \`
           <div class="apple-nav">
             <button type="button" class="nav-btn" onclick="setScreen('exam')" aria-label="Voltar ao exame">‹ Exame</button>
-            <span class="nav-title">NO CONFESSIONÁRIO</span>
-            <div style="display: flex; align-items: center; gap: 4px;">
+            <span class="nav-title">CONFISSÃO</span>
+            <div style="display: flex; align-items: center; gap: 2px; flex-shrink: 0;">
               <button type="button" class="nav-btn" onclick="adjustFontSize()" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto" style="font-size: 13px; font-weight: 700;">A±</button>
               <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" onclick="toggleLowLightMode()" title="Modo Penumbra" aria-label="Alternar modo penumbra" aria-pressed="\${isLowLightMode}">\${ICONS.candle}</button>
               <button type="button" class="nav-btn" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">\${ICONS.shield}</button>
