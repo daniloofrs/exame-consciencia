@@ -29,9 +29,12 @@ test('Install banner is restricted to home screen so it never blocks exam floati
   assert.match(content, /currentScreen === 'home' && !isStandalone && !dismissed/);
 });
 
-test('Service worker uses cache version v5', () => {
+test('Service worker uses cache version v6 and HTML links new icon kit', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'docs/sw.js'), 'utf8');
-  assert.match(sw, /exame-consciencia-v5/);
+  assert.match(sw, /exame-consciencia-v[6-9]/);
+  const content = html();
+  assert.match(content, /icons\/apple-touch-icon\.png/);
+  assert.match(content, /icons\/favicon-32\.png/);
 });
 
 test('Overlays apply inert to background and include aria-live region', () => {
