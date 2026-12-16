@@ -31,15 +31,15 @@ const htmlContent = `<!DOCTYPE html>
   <meta property="og:url" content="https://daniloofrs.github.io/exame-consciencia/">
   <meta name="twitter:card" content="summary">
 
-  <!-- Tipografia Sacra & Apple SF -->
+  <!-- Tipografia Sacra -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 
   <style>
     :root {
       --text-scale: 1;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", Roboto, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       --font-serif: 'EB Garamond', Georgia, serif;
       --font-display: 'Cinzel', serif;
       --bg-canvas: #0B0A09;
@@ -75,6 +75,8 @@ const htmlContent = `<!DOCTYPE html>
       --gold-scroll: rgba(212, 175, 55, 0.25);
       --danger: #F87171;
       --danger-strong: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.45);
       --border-subtle: rgba(245, 241, 234, 0.09);
       --border-strong: rgba(245, 241, 234, 0.18);
       --border-note: rgba(255, 255, 255, 0.08);
@@ -329,6 +331,15 @@ const htmlContent = `<!DOCTYPE html>
       background: var(--gold-soft);
       border-color: var(--gold-border);
     }
+    .nav-btn-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    @media (max-width: 390px) {
+      .nav-btn-label {
+        display: none;
+      }
+    }
     .nav-title {
       font-family: var(--font-display);
       font-size: 13.5px;
@@ -537,8 +548,8 @@ const htmlContent = `<!DOCTYPE html>
       background: var(--bg-search-clear);
       border: none;
       border-radius: 50%;
-      min-width: 36px;
-      min-height: 36px;
+      min-width: 44px;
+      min-height: 44px;
       font-size: 12px;
       color: var(--ink-primary);
       display: flex;
@@ -624,10 +635,111 @@ const htmlContent = `<!DOCTYPE html>
     .btn-ghost-danger:hover {
       color: var(--danger);
     }
+    .exam-cat-heading {
+      font-size: calc(19px * var(--text-scale, 1));
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.3px;
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+    .stage-index-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-height: 44px;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: calc(13.5px * var(--text-scale, 1));
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 12px;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .stage-index-trigger:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-elevated);
+    }
+    @media (min-width: 768px) {
+      .stage-index-trigger {
+        display: none;
+      }
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.22);
+    }
+    .btn-danger:active {
+      transform: scale(0.975);
+    }
+    .undo-toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 440px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 8px 12px 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 90;
+      box-shadow: var(--shadow-banner);
+    }
+    .undo-toast-btn {
+      background: var(--gold);
+      color: var(--ink-on-light);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .storage-warning-banner {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--ink-primary);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
 
     /* Horizontal Category Segmented Scroller */
     .category-scroll {
-      display: flex;
+      display: none;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 12px;
@@ -744,18 +856,12 @@ const htmlContent = `<!DOCTYPE html>
       background: var(--btn-primary-bg);
       border-color: var(--btn-primary-border);
       color: var(--ink-on-light);
-      animation: checkBounce 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
     .checkbox.checked::after {
       content: '✓';
       color: var(--ink-on-light);
       font-weight: 700;
       font-size: 13px;
-    }
-    @keyframes checkBounce {
-      0% { transform: scale(0.7); }
-      50% { transform: scale(1.18); }
-      100% { transform: scale(1); }
     }
 
     /* Note Context Field */
@@ -774,7 +880,7 @@ const htmlContent = `<!DOCTYPE html>
       border-radius: 10px;
       padding: 8px 12px;
       color: var(--ink-primary);
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale, 1));
       font-family: inherit;
     }
     .note-input::placeholder {
@@ -793,9 +899,9 @@ const htmlContent = `<!DOCTYPE html>
       background: var(--bg-surface-elevated);
       border: 1px solid var(--border-strong);
       color: var(--ink-secondary);
-      font-size: 12px;
+      font-size: calc(12px * var(--text-scale, 1));
       font-family: inherit;
-      min-height: 36px;
+      min-height: 44px;
       padding: 8px 12px;
       border-radius: 8px;
       cursor: pointer;
@@ -830,8 +936,10 @@ const htmlContent = `<!DOCTYPE html>
     /* Confessional Veiled Dim */
     .dimmed {
       opacity: 0.5 !important;
-      text-decoration: line-through;
       transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .dimmed .confession-text {
+      text-decoration: line-through;
     }
 
     /* Bottom Sheet Modal */
@@ -948,7 +1056,7 @@ const htmlContent = `<!DOCTYPE html>
       font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
-      min-height: 36px;
+      min-height: 44px;
     }
     .btn-install-dismiss {
       background: transparent;
@@ -1068,9 +1176,9 @@ const htmlContent = `<!DOCTYPE html>
         letter-spacing: 0.9px;
       }
       .nav-btn {
-        min-width: 40px;
+        min-width: 44px;
         min-height: 44px;
-        padding: 8px 4px;
+        padding: 8px 6px;
       }
     }
   </style>
@@ -1116,8 +1224,14 @@ const htmlContent = `<!DOCTYPE html>
     </div>
   </div>
 
+  <!-- Undo Toast -->
+  <div id="undo-toast" class="undo-toast" style="display: none;" role="status" aria-live="polite">
+    <span style="font-size: 13px; color: var(--ink-primary);">Falta pessoal removida.</span>
+    <button type="button" class="undo-toast-btn" onclick="undoRemoveCustomSin()">Desfazer</button>
+  </div>
+
   <!-- Sheet Modal -->
-  <div class="sheet-overlay" id="sheet-modal" role="dialog" aria-modal="true" aria-label="Painel auxiliar" onclick="closeSheet(event)">
+  <div class="sheet-overlay" id="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onclick="closeSheet(event)">
     <div class="sheet-card" onclick="event.stopPropagation()">
       <div class="sheet-grabber"></div>
       <div id="sheet-content"></div>
@@ -1175,11 +1289,21 @@ const htmlContent = `<!DOCTYPE html>
     let textSizeMultiplier = parseFloat(localStorage.getItem('text_size_multiplier')) || 1.0;
     let searchQuery = '';
 
+    let activeSheetType = null;
+    let storageWarning = false;
+    let lastRemovedCustomSin = null;
+    let undoTimer = null;
+    let pwaVisitCount = 1;
+    try {
+      pwaVisitCount = (parseInt(localStorage.getItem('pwa_visit_count') || '0', 10) || 0) + 1;
+      localStorage.setItem('pwa_visit_count', String(pwaVisitCount));
+    } catch (e) {}
+
     function applyTextScale() {
       document.documentElement.style.setProperty('--text-scale', textSizeMultiplier.toString());
     }
 
-    function adjustFontSize(delta) {
+    function adjustFontSize(delta, options) {
       triggerHaptic('light');
       if (typeof delta === 'number') {
         textSizeMultiplier = Math.min(1.4, Math.max(0.85, textSizeMultiplier + delta));
@@ -1188,20 +1312,49 @@ const htmlContent = `<!DOCTYPE html>
         else if (textSizeMultiplier < 1.28) textSizeMultiplier = 1.35;
         else textSizeMultiplier = 1.0;
       }
-      localStorage.setItem('text_size_multiplier', textSizeMultiplier.toFixed(2));
+      try {
+        localStorage.setItem('text_size_multiplier', textSizeMultiplier.toFixed(2));
+      } catch (e) {}
       applyTextScale();
       render();
+      if (activeSheetType === 'exam-options') {
+        openSheet('exam-options');
+      }
+      if (options && options.focusId) {
+        focusAfterRender(options.focusId);
+      }
+      announce('Tamanho do texto: ' + Math.round(textSizeMultiplier * 100) + '%');
     }
 
     function filterQuestions(query) {
       searchQuery = query || '';
-      render();
+      const navTitleEl = document.querySelector('.apple-nav .nav-title');
+      if (navTitleEl) navTitleEl.textContent = searchQuery ? 'BUSCA' : 'EXAME';
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (clearBtn) clearBtn.style.display = searchQuery ? 'flex' : 'none';
+      const stageHeaderEl = document.getElementById('exam-stage-header');
+      if (stageHeaderEl) stageHeaderEl.style.display = searchQuery ? 'none' : 'block';
+      const listEl = document.getElementById('exam-list');
+      if (listEl) {
+        listEl.innerHTML = renderExamResultsHTML();
+      } else {
+        render();
+        const el = document.getElementById('exam-search');
+        if (el) {
+          el.focus();
+          const len = el.value.length;
+          el.setSelectionRange(len, len);
+        }
+      }
+    }
+
+    function clearSearchInput() {
       const el = document.getElementById('exam-search');
       if (el) {
+        el.value = '';
         el.focus();
-        const len = el.value.length;
-        el.setSelectionRange(len, len);
       }
+      filterQuestions('');
     }
 
     // Load saved session if exists
@@ -1224,12 +1377,16 @@ const htmlContent = `<!DOCTYPE html>
           custom: customSins,
           confessed: Array.from(confessedQuestions)
         }));
-      } catch (e) {}
+        storageWarning = false;
+      } catch (e) {
+        storageWarning = true;
+        announce('Aviso: modo privado ativo. O rascunho permanece apenas nesta aba.');
+      }
     }
 
     function formatDaysSince(dateStr) {
       if (!dateStr) return 'Nenhuma confissão registrada';
-      const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000);
+      const days = Math.max(0, Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000));
       if (days === 0) return 'Hoje';
       if (days === 1) return 'Ontem (há 1 dia)';
       return 'Há ' + days + ' dias';
@@ -1259,7 +1416,7 @@ const htmlContent = `<!DOCTYPE html>
       const dismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
       const banner = document.getElementById('install-banner');
       if (banner) {
-        if (currentScreen === 'home' && !isStandalone && !dismissed) {
+        if (currentScreen === 'home' && !isStandalone && !dismissed && pwaVisitCount >= 2) {
           banner.style.display = 'block';
         } else {
           banner.style.display = 'none';
@@ -1278,10 +1435,12 @@ const htmlContent = `<!DOCTYPE html>
 
     function syncOverlayState() {
       const appEl = document.getElementById('app');
+      const bannerEl = document.getElementById('install-banner');
       const sheetOpen = document.getElementById('sheet-modal')?.classList.contains('active');
       const shieldOpen = document.getElementById('privacy-shield')?.classList.contains('active');
       const anyOpen = Boolean(sheetOpen || shieldOpen);
       if (appEl) appEl.inert = anyOpen;
+      if (bannerEl) bannerEl.inert = anyOpen;
       document.body.style.overflow = anyOpen ? 'hidden' : '';
     }
 
@@ -1337,16 +1496,21 @@ const htmlContent = `<!DOCTYPE html>
       }
     }
 
-    function setCategory(idx) {
+    function setCategory(idx, options) {
       activeCategoryIndex = idx;
       triggerHaptic('light');
       render();
       setTimeout(() => {
-        const activePill = document.querySelector('.category-scroll .pill-cat.active');
-        if (activePill && typeof activePill.scrollIntoView === 'function') {
-          activePill.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+        const activeSidebar = document.querySelector('.exam-sidebar-categories .pill-cat.active');
+        if (activeSidebar && typeof activeSidebar.scrollIntoView === 'function') {
+          activeSidebar.scrollIntoView({ behavior: 'auto', block: 'nearest' });
         }
       }, 10);
+      if (options && options.focusId) {
+        focusAfterRender(options.focusId);
+      }
+      const cat = CATALOG.categories[idx];
+      if (cat) announce(cat.title + ': ' + cat.subtitle);
     }
 
     function nextCategory() {
@@ -1413,12 +1577,21 @@ const htmlContent = `<!DOCTYPE html>
     // Low-Light Candlelight Mode (Modo Círio)
     let isLowLightMode = localStorage.getItem('low_light_mode') === 'true';
 
-    function toggleLowLightMode() {
+    function toggleLowLightMode(options) {
       triggerHaptic('light');
       isLowLightMode = !isLowLightMode;
-      localStorage.setItem('low_light_mode', isLowLightMode.toString());
+      try {
+        localStorage.setItem('low_light_mode', isLowLightMode.toString());
+      } catch (e) {}
       applyLowLightMode();
       render();
+      if (activeSheetType === 'exam-options') {
+        openSheet('exam-options');
+      }
+      if (options && options.focusId) {
+        focusAfterRender(options.focusId);
+      }
+      announce(isLowLightMode ? 'Modo Círio ativado.' : 'Modo Círio desativado.');
     }
 
     function applyLowLightMode() {
@@ -1444,6 +1617,15 @@ const htmlContent = `<!DOCTYPE html>
 
     // Desktop Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
+      const sheetOpen = document.getElementById('sheet-modal')?.classList.contains('active');
+      if (sheetOpen || isShieldActive) {
+        if (e.key === 'Escape') {
+          closeSheet();
+          togglePrivacyShield(false);
+        }
+        return;
+      }
+
       // Don't trigger shortcuts if user is typing in an input
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
         if (e.key === 'Escape') {
@@ -1453,12 +1635,9 @@ const htmlContent = `<!DOCTYPE html>
       }
 
       if (e.key === 'ArrowRight') {
-        if (currentScreen === 'exam') nextCategory();
+        if (currentScreen === 'exam' && !searchQuery) nextCategory();
       } else if (e.key === 'ArrowLeft') {
-        if (currentScreen === 'exam') prevCategory();
-      } else if (e.key === 'Escape') {
-        closeSheet();
-        togglePrivacyShield(false);
+        if (currentScreen === 'exam' && !searchQuery) prevCategory();
       } else if (e.key === '/') {
         if (currentScreen === 'exam') {
           e.preventDefault();
@@ -1525,13 +1704,24 @@ const htmlContent = `<!DOCTYPE html>
     function setContritionFormula(formula) {
       triggerHaptic('light');
       contritionFormula = formula;
-      localStorage.setItem('contrition_formula', formula);
+      try {
+        localStorage.setItem('contrition_formula', formula);
+      } catch (e) {}
       render();
+      focusAfterRender('contrition-' + formula);
+      announce('Fórmula do Ato de Contrição: ' + (formula === 'breve' ? 'Breve' : 'Tradicional') + '.');
     }
 
     function addCustomSin(text) {
       const trimmed = (text || '').trim();
-      if (!trimmed) return;
+      if (!trimmed) {
+        const inputEl = document.getElementById('custom-sin-input');
+        const errEl = document.getElementById('custom-sin-error');
+        if (errEl) errEl.style.display = 'block';
+        if (inputEl) inputEl.focus();
+        announce('Descreva uma falta antes de adicionar.');
+        return false;
+      }
       triggerHaptic('medium');
       const newSin = {
         id: 'custom_' + Date.now(),
@@ -1542,15 +1732,54 @@ const htmlContent = `<!DOCTYPE html>
       customSins.push(newSin);
       saveSession();
       render();
+      focusAfterRender('custom-sin-input');
+      announce('Falta pessoal adicionada.');
+      return true;
+    }
+
+    function showUndoToast() {
+      const toast = document.getElementById('undo-toast');
+      if (!toast) return;
+      toast.style.display = 'flex';
+      if (undoTimer) clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        toast.style.display = 'none';
+        lastRemovedCustomSin = null;
+      }, 6000);
+    }
+
+    function undoRemoveCustomSin() {
+      if (!lastRemovedCustomSin) return;
+      triggerHaptic('light');
+      customSins.push(lastRemovedCustomSin.item);
+      if (lastRemovedCustomSin.note) {
+        questionNotes[lastRemovedCustomSin.item.id] = lastRemovedCustomSin.note;
+      }
+      lastRemovedCustomSin = null;
+      const toast = document.getElementById('undo-toast');
+      if (toast) toast.style.display = 'none';
+      if (undoTimer) clearTimeout(undoTimer);
+      saveSession();
+      render();
+      announce('Falta pessoal restaurada.');
     }
 
     function removeCustomSin(id) {
       triggerHaptic('light');
+      const removedItem = customSins.find(s => s.id === id);
+      if (removedItem) {
+        lastRemovedCustomSin = {
+          item: removedItem,
+          note: questionNotes[id] || ''
+        };
+      }
       customSins = customSins.filter(s => s.id !== id);
       delete questionNotes[id];
       confessedQuestions.delete(id);
       saveSession();
       render();
+      if (removedItem) showUndoToast();
+      announce('Falta pessoal removida. Toque em Desfazer para restaurar.');
     }
 
     function toggleConfessed(qId) {
@@ -1573,6 +1802,7 @@ const htmlContent = `<!DOCTYPE html>
       if (!overlay.classList.contains('active')) {
         lastTriggerEl = document.activeElement;
       }
+      activeSheetType = type;
 
       if (type === 'steps') {
         const rawSteps = CATALOG.confessionGuide;
@@ -1580,15 +1810,15 @@ const htmlContent = `<!DOCTYPE html>
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
             <div class="rubric">GUIA DO PENITENTE</div>
-            <div style="font-family: 'Cinzel', serif; font-size: 17px; font-weight: 700; color: var(--ink-primary);">Os 5 Passos da Boa Confissão</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Os 5 Passos da Boa Confissão</div>
           </div>
           <div style="max-height: 60vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;">
             \${steps.map(s => \`
               <div style="display: flex; gap: 12px; align-items: flex-start;">
                 <div style="width: 26px; height: 26px; border-radius: 13px; background: var(--gold-soft); border: 1px solid var(--gold-border); color: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">\${s.number}</div>
                 <div>
-                  <div style="font-size: 14.5px; font-weight: 600; color: var(--ink-primary); margin-bottom: 2px;">\${s.title}</div>
-                  <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.45;">\${s.description}</div>
+                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600; color: var(--ink-primary); margin-bottom: 2px;">\${s.title}</div>
+                  <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.45;">\${s.description}</div>
                 </div>
               </div>
             \`).join('')}
@@ -1599,8 +1829,8 @@ const htmlContent = `<!DOCTYPE html>
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
             <div class="rubric">LITURGIA TRADICIONAL</div>
-            <div style="font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700; color: var(--ink-primary);">Orações do Breviário</div>
-            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 3px;">Orações da Igreja para preparação e recolhimento</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Orações do Breviário</div>
+            <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 3px;">Orações da Igreja para preparação e recolhimento</div>
           </div>
           <div style="max-height: 60vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 14px;">
             \${CATALOG.prayers.map(p => \`
@@ -1613,6 +1843,81 @@ const htmlContent = `<!DOCTYPE html>
           </div>
           <button type="button" class="btn-primary" onclick="closeSheet()">Fechar</button>
         \`;
+      } else if (type === 'exam-options') {
+        const scalePct = Math.round(textSizeMultiplier * 100);
+        const scaleLabel = scalePct <= 105 ? 'Normal (100%)' : (scalePct <= 125 ? 'Grande (118%)' : 'Maior (135%)');
+        content.innerHTML = \`
+          <div style="text-align: center; margin-bottom: 16px;">
+            <div class="rubric">PREFERÊNCIAS & GUIA</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Opções de Leitura</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-font" onclick="adjustFontSize(undefined, { focusId: 'opt-font' })">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Tamanho do texto (A±)</div>
+                  <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Atual: \${scaleLabel}</div>
+                </div>
+                <span class="nav-badge">Alterar</span>
+              </div>
+            </button>
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-cirio" aria-pressed="\${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'opt-cirio' })">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Modo Círio (Penumbra)</div>
+                  <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Reduz o brilho para igrejas escuras</div>
+                </div>
+                <span class="nav-badge" style="\${isLowLightMode ? 'border-color: var(--gold-border); color: var(--gold);' : ''}">\${isLowLightMode ? 'Ativado' : 'Desativado'}</span>
+              </div>
+            </button>
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="closeSheet(); togglePrivacyShield(true);">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Escudo de Privacidade</div>
+                  <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Oculta a tela automaticamente ao trocar de app</div>
+                </div>
+                <span class="icon-inline">\${ICONS.shield}</span>
+              </div>
+            </button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <button type="button" class="btn-secondary" onclick="openSheet('steps')">Os 5 Passos</button>
+              <button type="button" class="btn-secondary" onclick="openSheet('prayers')">Orações</button>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="closeSheet()">Concluir</button>
+        \`;
+      } else if (type === 'category-index') {
+        const getCatCountLocal = (c) => c.questions.reduce((acc, q) => acc + (selectedQuestions.has(q.id) ? 1 : 0), 0);
+        content.innerHTML = \`
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div class="rubric">ÍNDICE DO EXAME</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Etapas e Mandamentos</div>
+          </div>
+          <div style="max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+            <div class="sidebar-group-label" style="padding-top: 0;">Decálogo</div>
+            \${CATALOG.categories.slice(0, 10).map((c, idx) => {
+              const cnt = getCatCountLocal(c);
+              return \`
+                <button type="button" class="pill-cat \${idx === activeCategoryIndex ? 'active' : ''}" style="width: 100%; justify-content: space-between; border-radius: 12px; min-height: 44px;" onclick="closeSheet(); setCategory(\${idx})">
+                  <span>\${c.title}</span>
+                  \${cnt > 0 ? \`<span class="cat-count-dot">\${cnt}</span>\` : ''}
+                </button>
+              \`;
+            }).join('')}
+            <div class="sidebar-group-label">Vida Cristã</div>
+            \${CATALOG.categories.slice(10).map((c, offset) => {
+              const idx = offset + 10;
+              const cnt = getCatCountLocal(c);
+              return \`
+                <button type="button" class="pill-cat \${idx === activeCategoryIndex ? 'active' : ''}" style="width: 100%; justify-content: space-between; border-radius: 12px; min-height: 44px;" onclick="closeSheet(); setCategory(\${idx})">
+                  <span>\${c.title}</span>
+                  \${cnt > 0 ? \`<span class="cat-count-dot">\${cnt}</span>\` : ''}
+                </button>
+              \`;
+            }).join('')}
+          </div>
+          <button type="button" class="btn-secondary" onclick="closeSheet()">Fechar</button>
+        \`;
       } else if (type === 'adjust-date') {
         const currentDays = lastConfessionDate
           ? Math.max(0, Math.floor((Date.now() - new Date(lastConfessionDate).getTime()) / 86400000))
@@ -1620,8 +1925,8 @@ const htmlContent = `<!DOCTYPE html>
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
             <div class="rubric">REGISTRO SACRAMENTAL</div>
-            <div style="font-family: 'Cinzel', serif; font-size: 17px; font-weight: 700;">Data da Última Confissão</div>
-            <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 4px;">Há quantos dias aproximadamente você se confessou?</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700;">Data da Última Confissão</div>
+            <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 4px;">Há quantos dias aproximadamente você se confessou?</div>
           </div>
           <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;">
             \${[0, 7, 30, 90].map(d => \`
@@ -1658,14 +1963,14 @@ const htmlContent = `<!DOCTYPE html>
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 18px;">
             <div class="rubric">REINICIAR EXAME</div>
-            <div style="font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700; margin-bottom: 6px;">Limpar rascunho atual?</div>
-            <div style="font-size: 13.5px; color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; margin-bottom: 6px;">Limpar rascunho atual?</div>
+            <div style="font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
               Isso apagará os pecados marcados e anotações deste preparo sem registrar uma nova confissão.
             </div>
           </div>
           <div style="display: flex; gap: 10px;">
             <button type="button" class="btn-secondary" style="flex: 1;" onclick="closeSheet()">Cancelar</button>
-            <button type="button" class="btn-primary" style="flex: 1;" onclick="clearExamDraft()">Limpar rascunho</button>
+            <button type="button" class="btn-danger" style="flex: 1;" onclick="clearExamDraft()">Limpar rascunho</button>
           </div>
         \`;
       } else if (type === 'absolution') {
@@ -1674,8 +1979,8 @@ const htmlContent = `<!DOCTYPE html>
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 18px;">
             <div class="rubric">SACRAMENTO DA PENITÊNCIA</div>
-            <div style="font-family: 'Cinzel', serif; font-size: 19px; font-weight: 700; margin-bottom: 6px;">Receber a Absolvição?</div>
-            <div style="font-size: 13.5px; color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(19px * var(--text-scale, 1)); font-weight: 700; margin-bottom: 6px;">Receber a Absolvição?</div>
+            <div style="font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
               O sacerdote concedeu a absolvição sacramental? Seus pecados e anotações serão destruídos da memória, preservando apenas a data de hoje.
             </div>
             \${unconfessedCount > 0 ? \`
@@ -1693,8 +1998,8 @@ const htmlContent = `<!DOCTYPE html>
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
             <div class="rubric">TELA INICIAL & OFFLINE</div>
-            <div style="font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700;">Instalar na Tela Inicial</div>
-            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 3px;">Use em tela cheia, sem barra do navegador e 100% offline</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700;">Instalar na Tela Inicial</div>
+            <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 3px;">Use em tela cheia, sem barra do navegador e 100% offline</div>
           </div>
 
           <!-- Tabs iOS / Android -->
@@ -1773,6 +2078,7 @@ const htmlContent = `<!DOCTYPE html>
 
     function closeSheet() {
       const modal = document.getElementById('sheet-modal');
+      activeSheetType = null;
       if (!modal || !modal.classList.contains('active')) return;
       modal.classList.remove('active');
       syncOverlayState();
@@ -1827,6 +2133,157 @@ const htmlContent = `<!DOCTYPE html>
       setScreen('peace');
     }
 
+    function renderExamResultsHTML() {
+      const cat = CATALOG.categories[activeCategoryIndex] || CATALOG.categories[0];
+      let questionsToDisplay = [];
+      let matchingCustomSins = [];
+
+      if (searchQuery) {
+        const qLower = searchQuery.toLowerCase();
+        CATALOG.categories.forEach(c => {
+          c.questions.forEach(q => {
+            if (q.text.toLowerCase().includes(qLower) || c.title.toLowerCase().includes(qLower)) {
+              questionsToDisplay.push({ ...q, categoryTitle: c.title });
+            }
+          });
+        });
+        matchingCustomSins = customSins.filter(cs => cs.text.toLowerCase().includes(qLower) || 'falta pessoal'.includes(qLower));
+      } else {
+        questionsToDisplay = cat.questions;
+      }
+
+      const totalFound = questionsToDisplay.length + matchingCustomSins.length;
+
+      return \`
+        \${searchQuery ? \`
+          <div style="margin-bottom: 14px;">
+            <div class="rubric">RESULTADOS DA BUSCA (\${totalFound})</div>
+            <div style="font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Exibindo faltas encontradas para “\${escapeHtml(searchQuery)}”</div>
+          </div>
+          \${totalFound === 0 ? \`
+            <div class="card" style="text-align: center; padding: 28px 16px;">
+              <div style="font-size: calc(16px * var(--text-scale, 1)); font-weight: 600; color: var(--ink-primary); margin-bottom: 4px;">Nenhuma falta encontrada</div>
+              <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-secondary);">Tente outra palavra ou toque no ✕ para voltar às categorias.</div>
+            </div>
+          \` : ''}
+          \${matchingCustomSins.map(cs => {
+            const note = questionNotes[cs.id] || '';
+            return \`
+              <div class="card card-highlighted">
+                <div class="rubric" style="color: var(--gold); margin-bottom: 6px;">FALTA PESSOAL</div>
+                <div class="body-text">• \${escapeHtml(cs.text)}</div>
+                \${note ? \`<div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--gold); margin-top: 6px; font-style: italic;">Nota: \${escapeHtml(note)}</div>\` : ''}
+              </div>
+            \`;
+          }).join('')}
+        \` : ''}
+
+        <!-- Lista de Perguntas -->
+        \${questionsToDisplay.map(q => {
+          const isChecked = selectedQuestions.has(q.id);
+          const note = questionNotes[q.id] || '';
+          return \`
+            <div class="card \${isChecked ? 'card-highlighted' : ''}">
+              \${q.categoryTitle ? \`<div class="rubric" style="color: var(--gold); margin-bottom: 6px;">\${q.categoryTitle.toUpperCase()}</div>\` : ''}
+              <button type="button" class="question-row-btn" data-focus-id="q-\${q.id}" role="checkbox" aria-checked="\${isChecked}" onclick="toggleQuestion('\${q.id}')">
+                <div class="checkbox \${isChecked ? 'checked' : ''}" aria-hidden="true"></div>
+                <div style="flex: 1;">
+                  <div class="body-text">\${q.text}</div>
+                </div>
+              </button>
+
+              \${isChecked ? \`
+                <div class="note-box">
+                  <input 
+                    type="text" 
+                    class="note-input" 
+                    aria-label="Frequência aproximada ou nota"
+                    placeholder="Frequência aproximada ou nota (opcional)..." 
+                    value="\${escapeHtml(note)}"
+                    oninput="updateNote('\${q.id}', this.value)"
+                  />
+                  <div class="quick-freq-row">
+                    <span style="font-size: 12px; color: var(--ink-secondary);">Atalho:</span>
+                    \${['1x', '2x', '3x', 'Várias vezes'].map(f => \`
+                      <button type="button" data-focus-id="freq-\${q.id}-\${f}" class="quick-freq-pill \${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('\${q.id}', '\${f}')">\${f}</button>
+                    \`).join('')}
+                  </div>
+                </div>
+              \` : ''}
+            </div>
+          \`;
+        }).join('')}
+
+        \${!searchQuery ? \`
+          <div class="category-step-nav">
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="prevCategory()" \${activeCategoryIndex === 0 ? 'disabled' : ''}>
+              ← Anterior
+            </button>
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="nextCategory()" \${activeCategoryIndex >= CATALOG.categories.length - 1 ? 'disabled' : ''}>
+              Próxima etapa →
+            </button>
+          </div>
+        \` : ''}
+
+        <!-- Adicionar Falta Pessoal / Personalizada -->
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+          <div class="rubric" style="color: var(--gold); margin-bottom: 10px;">FALTA PESSOAL / ESPECÍFICA</div>
+          <div style="display: flex; gap: 8px;">
+            <input 
+              type="text" 
+              id="custom-sin-input" 
+              data-focus-id="custom-sin-input"
+              aria-label="Descreva uma falta pessoal ou específica"
+              class="search-input" 
+              style="padding-left: 14px; font-size: calc(13.5px * var(--text-scale, 1));" 
+              placeholder="Descreva a falta pessoal..."
+              oninput="const err=document.getElementById('custom-sin-error'); if(err) err.style.display='none';"
+              onkeydown="if(event.key==='Enter'){if(addCustomSin(this.value)){this.value='';}}"
+            />
+            <button type="button" class="btn-primary" style="width: auto; padding: 0 16px; font-size: 13px; white-space: nowrap;" onclick="const el = document.getElementById('custom-sin-input'); if(el && addCustomSin(el.value)){el.value='';}">
+              + Adicionar
+            </button>
+          </div>
+          <div id="custom-sin-error" style="display: none; font-size: 12px; color: var(--danger); margin-top: 8px;">Descreva a falta pessoal antes de adicionar.</div>
+        </div>
+
+        \${customSins.length > 0 ? \`
+          <div style="margin-top: 16px;">
+            <div class="rubric" style="color: var(--gold);">SUAS FALTAS PESSOAIS ADICIONADAS (\${customSins.length})</div>
+            \${customSins.map(cs => {
+              const note = questionNotes[cs.id] || '';
+              return \`
+                <div class="card card-highlighted" style="margin-bottom: 8px;">
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                    <div style="flex: 1;">
+                      <div class="body-text">• \${escapeHtml(cs.text)}</div>
+                    </div>
+                    <button type="button" onclick="removeCustomSin('\${cs.id}')" aria-label="Remover falta pessoal" style="background: none; border: none; color: var(--danger); font-size: 15px; cursor: pointer; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">✕</button>
+                  </div>
+                  <div class="note-box" style="margin-top: 8px;">
+                    <input 
+                      type="text" 
+                      class="note-input" 
+                      aria-label="Frequência ou nota da falta pessoal"
+                      placeholder="Frequência ou nota (opcional)..." 
+                      value="\${escapeHtml(note)}"
+                      oninput="updateNote('\${cs.id}', this.value)"
+                    />
+                    <div class="quick-freq-row">
+                      <span style="font-size: 12px; color: var(--ink-secondary);">Atalho:</span>
+                      \${['1x', '2x', '3x', 'Várias vezes'].map(f => \`
+                        <button type="button" data-focus-id="freq-\${cs.id}-\${f}" class="quick-freq-pill \${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('\${cs.id}', '\${f}')">\${f}</button>
+                      \`).join('')}
+                    </div>
+                  </div>
+                </div>
+              \`;
+            }).join('')}
+          </div>
+        \` : ''}
+      \`;
+    }
+
     function render() {
       const app = document.getElementById('app');
       const totalSelected = selectedQuestions.size + customSins.length;
@@ -1845,7 +2302,7 @@ const htmlContent = `<!DOCTYPE html>
           <div class="main-content" style="padding-top: calc(env(safe-area-inset-top, 0px) + 24px);">
             <div class="reading-column">
               <div class="cross-badge">\${ICONS.cross}</div>
-              <div class="sacred-title">EXAME DE CONSCIÊNCIA</div>
+              <h1 class="sacred-title">EXAME DE CONSCIÊNCIA</h1>
               <div class="sacred-motto">«Cor contritum et humiliatum, Deus, non despicies»</div>
 
             <!-- Card da Última Confissão -->
@@ -1893,7 +2350,7 @@ const htmlContent = `<!DOCTYPE html>
               </button>
             </div>
 
-            \${!isStandalone && isInstallDismissed ? \`
+            \${!isStandalone && (isInstallDismissed || pwaVisitCount === 1) ? \`
               <button type="button" class="card card-interactive card-btn" onclick="openInstallGuide()">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                   <div>
@@ -1921,31 +2378,15 @@ const htmlContent = `<!DOCTYPE html>
         \`;
       } else if (currentScreen === 'exam') {
         const cat = CATALOG.categories[activeCategoryIndex] || CATALOG.categories[0];
-        
-        let questionsToDisplay = [];
-        if (searchQuery) {
-          const qLower = searchQuery.toLowerCase();
-          CATALOG.categories.forEach(c => {
-            c.questions.forEach(q => {
-              if (q.text.toLowerCase().includes(qLower) || c.title.toLowerCase().includes(qLower)) {
-                questionsToDisplay.push({ ...q, categoryTitle: c.title });
-              }
-            });
-          });
-        } else {
-          questionsToDisplay = cat.questions;
-        }
-
         const getCatCount = (c) => c.questions.reduce((acc, q) => acc + (selectedQuestions.has(q.id) ? 1 : 0), 0);
 
         app.innerHTML = \`
           <div class="apple-nav">
             <button type="button" class="nav-btn" onclick="setScreen('home')" aria-label="Voltar ao início">‹ Início</button>
             <span class="nav-title">\${searchQuery ? 'BUSCA' : 'EXAME'}</span>
-            <div style="display: flex; align-items: center; gap: 2px; flex-shrink: 0;">
-              <button type="button" class="nav-btn" onclick="adjustFontSize()" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto" style="font-size: 13px; font-weight: 700;">A±</button>
-              <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" onclick="toggleLowLightMode()" title="Modo Penumbra" aria-label="Alternar modo penumbra" aria-pressed="\${isLowLightMode}">\${ICONS.candle}</button>
-              <button type="button" class="nav-btn" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">\${ICONS.shield}</button>
+            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+              <button type="button" class="nav-btn" data-focus-id="nav-shield" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">\${ICONS.shield}<span class="nav-btn-label">Ocultar</span></button>
+              <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" data-focus-id="nav-options" onclick="openSheet('exam-options')" title="Opções de leitura e guia" aria-label="Opções de leitura e guia">\${ICONS.moreVert}</button>
               <span class="nav-badge">\${totalSelected} \${totalSelected === 1 ? 'falta' : 'faltas'}</span>
             </div>
           </div>
@@ -1979,172 +2420,60 @@ const htmlContent = `<!DOCTYPE html>
 
               <!-- Coluna Principal de Perguntas -->
               <div style="flex: 1; min-width: 0;">
-                <!-- Barra de Busca Instantânea -->
-                <div class="search-bar-wrapper">
-              <span class="search-icon">\${ICONS.search}</span>
-              <input 
-                type="text" 
-                id="exam-search" 
-                aria-label="Buscar falta ou mandamento"
-                class="search-input" 
-                placeholder="Buscar falta ou mandamento..." 
-                value="\${escapeHtml(searchQuery)}" 
-                oninput="filterQuestions(this.value)"
-              />
-              \${searchQuery ? \`<button type="button" class="search-clear" onclick="filterQuestions('')" aria-label="Limpar busca">✕</button>\` : ''}
-            </div>
-
-            <!-- Indicador de Progresso de Categorias -->
-            \${!searchQuery ? \`
-              <div class="category-progress-container">
-                <div class="category-progress-track">
-                  <div class="category-progress-bar" style="transform: scaleX(\${(activeCategoryIndex + 1) / CATALOG.categories.length});"></div>
-                </div>
-                <div class="category-progress-meta">
-                  <span class="category-progress-text">Etapa \${activeCategoryIndex + 1} de \${CATALOG.categories.length}</span>
-                  <span style="font-size: 12px; color: var(--ink-muted);">
-                    <span class="mobile-only-hint">Deslize ‹ › para navegar</span>
-                    <span class="desktop-only-hint">Atalhos: ← → · / buscar</span>
-                  </span>
-                </div>
-              </div>
-
-              <!-- Scroller de Categorias (oculto se buscando) -->
-              <div class="category-scroll">
-                \${CATALOG.categories.map((c, idx) => {
-                  const cnt = getCatCount(c);
-                  return \`
-                    <button type="button" class="pill-cat \${idx === activeCategoryIndex ? 'active' : ''}" onclick="setCategory(\${idx})">
-                      <span>\${c.title}</span>
-                      \${cnt > 0 ? \`<span class="cat-count-dot">\${cnt}</span>\` : ''}
-                    </button>
-                  \`;
-                }).join('')}
-              </div>
-
-              <div style="margin-bottom: 16px;">
-                <div class="rubric" style="color: var(--gold);">\${cat.title.toUpperCase()}</div>
-                <div style="font-size: 19px; font-weight: 700; color: var(--ink-primary); letter-spacing: -0.3px;">\${cat.subtitle}</div>
-                \${cat.pastoralNote ? \`
-                  <div class="card" style="margin-top: 10px; margin-bottom: 0; padding: 12px 14px; border-color: var(--gold-border); background: var(--gold-soft);">
-                    <div style="font-size: 13px; color: var(--ink-primary); line-height: 1.5;">\${cat.pastoralNote}</div>
+                \${storageWarning ? \`
+                  <div class="storage-warning-banner" role="alert">
+                    Modo privado detectado: suas seleções permanecem salvas apenas enquanto esta aba estiver aberta.
                   </div>
                 \` : ''}
-              </div>
-            \` : \`
-              <div style="margin-bottom: 14px;">
-                <div class="rubric">RESULTADOS DA BUSCA (\${questionsToDisplay.length})</div>
-                <div style="font-size: 13.5px; color: var(--ink-secondary);">Exibindo faltas encontradas para “\${escapeHtml(searchQuery)}”</div>
-              </div>
-            \`}
+                <!-- Barra de Busca Instantânea -->
+                <div class="search-bar-wrapper">
+                  <span class="search-icon">\${ICONS.search}</span>
+                  <input 
+                    type="text" 
+                    id="exam-search" 
+                    aria-label="Buscar falta ou mandamento"
+                    class="search-input" 
+                    placeholder="Buscar falta ou mandamento..." 
+                    value="\${escapeHtml(searchQuery)}" 
+                    oninput="filterQuestions(this.value)"
+                  />
+                  <button type="button" id="search-clear-btn" class="search-clear" style="display: \${searchQuery ? 'flex' : 'none'};" onclick="clearSearchInput()" aria-label="Limpar busca">✕</button>
+                </div>
 
-            \${searchQuery && questionsToDisplay.length === 0 ? \`
-              <div class="card" style="text-align: center; padding: 28px 16px;">
-                <div style="font-size: 16px; font-weight: 600; color: var(--ink-primary); margin-bottom: 4px;">Nenhuma falta encontrada</div>
-                <div style="font-size: 13px; color: var(--ink-secondary);">Tente outra palavra ou toque no ✕ para voltar às categorias.</div>
-              </div>
-            \` : ''}
-
-            <!-- Lista de Perguntas -->
-            \${questionsToDisplay.map(q => {
-              const isChecked = selectedQuestions.has(q.id);
-              const note = questionNotes[q.id] || '';
-              return \`
-                <div class="card \${isChecked ? 'card-highlighted' : ''}">
-                  \${q.categoryTitle ? \`<div class="rubric" style="color: var(--gold); margin-bottom: 6px;">\${q.categoryTitle.toUpperCase()}</div>\` : ''}
-                  <button type="button" class="question-row-btn" data-focus-id="q-\${q.id}" role="checkbox" aria-checked="\${isChecked}" onclick="toggleQuestion('\${q.id}')">
-                    <div class="checkbox \${isChecked ? 'checked' : ''}" aria-hidden="true"></div>
-                    <div style="flex: 1;">
-                      <div class="body-text">\${q.text}</div>
+                <!-- Cabeçalho da Etapa Atual (oculto durante busca) -->
+                <div id="exam-stage-header" style="display: \${searchQuery ? 'none' : 'block'};">
+                  <div class="category-progress-container">
+                    <div class="category-progress-track">
+                      <div class="category-progress-bar" style="transform: scaleX(\${(activeCategoryIndex + 1) / CATALOG.categories.length});"></div>
                     </div>
+                    <div class="category-progress-meta">
+                      <span class="category-progress-text">Etapa \${activeCategoryIndex + 1} de \${CATALOG.categories.length}</span>
+                      <span style="font-size: 12px; color: var(--ink-muted);">
+                        <span class="mobile-only-hint">Deslize ‹ › para navegar</span>
+                        <span class="desktop-only-hint">Atalhos: ← → · / buscar</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <button type="button" class="stage-index-trigger" onclick="openSheet('category-index')" aria-label="Abrir índice das 14 etapas do exame">
+                    <span>\${cat.title}</span>
+                    <span style="color: var(--gold); font-size: 12px;">Mudar etapa ▾</span>
                   </button>
 
-                  \${isChecked ? \`
-                    <div class="note-box">
-                      <input 
-                        type="text" 
-                        class="note-input" 
-                        aria-label="Frequência aproximada ou nota"
-                        placeholder="Frequência aproximada ou nota (opcional)..." 
-                        value="\${escapeHtml(note)}"
-                        oninput="updateNote('\${q.id}', this.value)"
-                      />
-                      <div class="quick-freq-row">
-                        <span style="font-size: 12px; color: var(--ink-secondary);">Atalho:</span>
-                        \${['1x', '2x', '3x', 'Várias vezes'].map(f => \`
-                          <button type="button" data-focus-id="freq-\${q.id}-\${f}" class="quick-freq-pill \${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('\${q.id}', '\${f}')">\${f}</button>
-                        \`).join('')}
+                  <div style="margin-bottom: 16px;">
+                    <h1 class="exam-cat-heading">\${cat.subtitle}</h1>
+                    \${cat.pastoralNote ? \`
+                      <div class="card" style="margin-top: 10px; margin-bottom: 0; padding: 12px 14px; border-color: var(--gold-border); background: var(--gold-soft);">
+                        <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-primary); line-height: 1.5;">\${cat.pastoralNote}</div>
                       </div>
-                    </div>
-                  \` : ''}
+                    \` : ''}
+                  </div>
                 </div>
-              \`;
-            }).join('')}
 
-            \${!searchQuery ? \`
-              <div class="category-step-nav">
-                <button type="button" class="btn-secondary" style="flex: 1; \${activeCategoryIndex === 0 ? 'opacity: 0.4; pointer-events: none;' : ''}" onclick="prevCategory()" \${activeCategoryIndex === 0 ? 'disabled' : ''}>
-                  ← Anterior
-                </button>
-                <button type="button" class="btn-secondary" style="flex: 1; \${activeCategoryIndex >= CATALOG.categories.length - 1 ? 'opacity: 0.4; pointer-events: none;' : ''}" onclick="nextCategory()" \${activeCategoryIndex >= CATALOG.categories.length - 1 ? 'disabled' : ''}>
-                  Próxima etapa →
-                </button>
-              </div>
-            \` : ''}
-
-            <!-- Adicionar Falta Pessoal / Personalizada -->
-            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
-              <div class="rubric" style="color: var(--gold); margin-bottom: 10px;">FALTA PESSOAL / ESPECÍFICA</div>
-              <div style="display: flex; gap: 8px;">
-                <input 
-                  type="text" 
-                  id="custom-sin-input" 
-                  aria-label="Descreva uma falta pessoal ou específica"
-                  class="search-input" 
-                  style="padding-left: 14px; font-size: 13.5px;" 
-                  placeholder="Descreva a falta pessoal..."
-                  onkeydown="if(event.key==='Enter'){addCustomSin(this.value); this.value='';}"
-                />
-                <button type="button" class="btn-primary" style="width: auto; padding: 0 16px; font-size: 13px; white-space: nowrap;" onclick="const el = document.getElementById('custom-sin-input'); if(el){addCustomSin(el.value); el.value='';}">
-                  + Adicionar
-                </button>
-              </div>
-            </div>
-
-            \${customSins.length > 0 ? \`
-              <div style="margin-top: 16px;">
-                <div class="rubric" style="color: var(--gold);">SUAS FALTAS PESSOAIS ADICIONADAS (\${customSins.length})</div>
-                \${customSins.map(cs => {
-                  const note = questionNotes[cs.id] || '';
-                  return \`
-                    <div class="card card-highlighted" style="margin-bottom: 8px;">
-                      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
-                        <div style="flex: 1;">
-                          <div class="body-text">• \${escapeHtml(cs.text)}</div>
-                        </div>
-                        <button type="button" onclick="removeCustomSin('\${cs.id}')" aria-label="Remover falta pessoal" style="background: none; border: none; color: var(--danger); font-size: 15px; cursor: pointer; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">✕</button>
-                      </div>
-                      <div class="note-box" style="margin-top: 8px;">
-                        <input 
-                          type="text" 
-                          class="note-input" 
-                          aria-label="Frequência ou nota da falta pessoal"
-                          placeholder="Frequência ou nota (opcional)..." 
-                          value="\${escapeHtml(note)}"
-                          oninput="updateNote('\${cs.id}', this.value)"
-                        />
-                        <div class="quick-freq-row">
-                          <span style="font-size: 12px; color: var(--ink-secondary);">Atalho:</span>
-                          \${['1x', '2x', '3x', 'Várias vezes'].map(f => \`
-                            <button type="button" data-focus-id="freq-\${cs.id}-\${f}" class="quick-freq-pill \${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('\${cs.id}', '\${f}')">\${f}</button>
-                          \`).join('')}
-                        </div>
-                      </div>
-                    </div>
-                  \`;
-                }).join('')}
-              </div>
-            \` : ''}
+                <!-- Lista Dinâmica (atualizada isoladamente na busca para preservar foco/IME) -->
+                <div id="exam-list">
+                  \${renderExamResultsHTML()}
+                </div>
               </div>
             </div>
           </div>
@@ -2179,15 +2508,15 @@ const htmlContent = `<!DOCTYPE html>
           <div class="apple-nav">
             <button type="button" class="nav-btn" onclick="setScreen('exam')" aria-label="Voltar ao exame">‹ Exame</button>
             <span class="nav-title">CONFISSÃO</span>
-            <div style="display: flex; align-items: center; gap: 2px; flex-shrink: 0;">
-              <button type="button" class="nav-btn" onclick="adjustFontSize()" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto" style="font-size: 13px; font-weight: 700;">A±</button>
-              <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" onclick="toggleLowLightMode()" title="Modo Penumbra" aria-label="Alternar modo penumbra" aria-pressed="\${isLowLightMode}">\${ICONS.candle}</button>
-              <button type="button" class="nav-btn" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">\${ICONS.shield}</button>
+            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+              <button type="button" class="nav-btn" data-focus-id="nav-shield" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">\${ICONS.shield}<span class="nav-btn-label">Ocultar</span></button>
+              <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" data-focus-id="nav-options" onclick="openSheet('exam-options')" title="Opções de leitura e guia" aria-label="Opções de leitura e guia">\${ICONS.moreVert}</button>
             </div>
           </div>
 
           <div class="main-content">
             <div class="reading-column">
+            <h1 class="sr-only">No Confessionário</h1>
             <!-- Fala de Entrada (Editorial) -->
             <div style="margin-bottom: 18px;">
               <div class="rubric" style="margin-bottom: 6px;">FALA DO PENITENTE COM O SACERDOTE</div>
@@ -2237,9 +2566,9 @@ const htmlContent = `<!DOCTYPE html>
             <div class="card">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
                 <span class="rubric" style="margin-bottom: 0;">ATO DE CONTRIÇÃO</span>
-                <div style="display: flex; gap: 6px;">
-                  <button type="button" class="pill-cat \${contritionFormula === 'breve' ? 'active' : ''}" style="padding: 5px 12px; font-size: 12px;" onclick="setContritionFormula('breve')">Breve</button>
-                  <button type="button" class="pill-cat \${contritionFormula === 'tradicional' ? 'active' : ''}" style="padding: 5px 12px; font-size: 12px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" data-focus-id="contrition-breve" class="pill-cat \${contritionFormula === 'breve' ? 'active' : ''}" style="min-height: 44px; padding: 8px 16px; font-size: 13px;" onclick="setContritionFormula('breve')">Breve</button>
+                  <button type="button" data-focus-id="contrition-tradicional" class="pill-cat \${contritionFormula === 'tradicional' ? 'active' : ''}" style="min-height: 44px; padding: 8px 16px; font-size: 13px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
                 </div>
               </div>
               <div class="prayer-text">
@@ -2267,7 +2596,7 @@ const htmlContent = `<!DOCTYPE html>
           <div class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
             <div class="reading-column">
             <div class="cross-badge" style="width: 60px; height: 60px; border-radius: 30px; margin-bottom: 16px;">\${ICONS.cross}</div>
-            <div class="sacred-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</div>
+            <h1 class="sacred-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</h1>
             <div class="sacred-motto" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
               «Vai em paz, e que o Senhor perdoe todos os teus pecados.»
             </div>

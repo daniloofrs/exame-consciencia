@@ -49,3 +49,17 @@ test('Modo Cirio styles primary buttons and desktop shows keyboard hints', () =>
   assert.match(content, /body\.modo-cirio \.btn-primary/);
   assert.match(content, /desktop-only-hint/);
 });
+
+test('Critique P0-P2 fixes: IME-safe search container, semantic h1, options/index drawers, undo, no checkBounce/Inter', () => {
+  const content = html();
+  assert.doesNotMatch(content, /checkBounce/);
+  assert.doesNotMatch(content, /family=.*Inter/);
+  assert.match(content, /<h1[\s>]/);
+  assert.match(content, /id="exam-list"/);
+  assert.match(content, /function renderExamResultsHTML\(/);
+  assert.match(content, /type === 'exam-options'/);
+  assert.match(content, /type === 'category-index'/);
+  assert.match(content, /function undoRemoveCustomSin\(/);
+  assert.match(content, /Math\.max\(0,/);
+  assert.match(content, /bannerEl\.inert = anyOpen/);
+});
