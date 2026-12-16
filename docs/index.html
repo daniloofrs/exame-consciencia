@@ -13,9 +13,9 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=7">
   <link rel="icon" href="favicon.ico?v=7" sizes="any">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Exame de Consciência">
-  <meta name="theme-color" content="#0B0A09">
+  <meta name="theme-color" content="#F8F3EB">
   <meta name="description" content="Aplicativo católico de exame de consciência e preparação para o Sacramento da Confissão. 100% offline e confidencial.">
 
   <!-- Open Graph & Social Preview -->
@@ -29,56 +29,56 @@
   <!-- Tipografia Sacra -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     :root {
       --text-scale: 1;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       --font-serif: 'EB Garamond', Georgia, serif;
       --font-display: 'Cinzel', serif;
-      --bg-canvas: #0B0A09;
-      --bg-surface: #151311;
-      --bg-surface-elevated: #1D1A17;
-      --bg-surface-selected: #241F19;
-      --bg-nav: rgba(11, 10, 9, 0.86);
-      --bg-banner: rgba(21, 19, 17, 0.96);
-      --bg-shield: rgba(11, 10, 9, 0.96);
-      --bg-overlay: rgba(0, 0, 0, 0.72);
-      --bg-input-dim: rgba(11, 10, 9, 0.55);
-      --bg-control-subtle: rgba(245, 241, 234, 0.04);
-      --bg-control-hover: rgba(245, 241, 234, 0.06);
-      --bg-badge: rgba(245, 241, 234, 0.08);
-      --bg-control-active-hover: rgba(245, 241, 234, 0.1);
-      --bg-search-clear: rgba(245, 241, 234, 0.12);
-      --bg-track: rgba(255, 255, 255, 0.08);
-      --bg-grabber: rgba(255, 255, 255, 0.35);
-      --bg-pill-dot-active: rgba(11, 10, 9, 0.14);
-      --ink-primary: #F5F1EA;
-      --ink-secondary: #B8B0A6;
-      --ink-muted: #9A9186;
-      --ink-on-light: #0B0A09;
-      --btn-primary-bg: #F5F1EA;
-      --btn-primary-hover: #E8E1D5;
-      --btn-primary-active: #DCD4C6;
-      --btn-primary-ink: #0B0A09;
-      --btn-primary-border: #F5F1EA;
-      --gold: #D4AF37;
-      --gold-amber: #F59E0B;
-      --gold-soft: rgba(212, 175, 55, 0.14);
-      --gold-border: rgba(212, 175, 55, 0.34);
-      --gold-scroll: rgba(212, 175, 55, 0.25);
-      --danger: #F87171;
-      --danger-strong: #EF4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --danger-border: rgba(248, 113, 113, 0.45);
-      --border-subtle: rgba(245, 241, 234, 0.09);
-      --border-strong: rgba(245, 241, 234, 0.18);
-      --border-note: rgba(255, 255, 255, 0.08);
-      --halo-top: rgba(245, 245, 244, 0.04);
-      --halo-mid: rgba(212, 175, 55, 0.015);
-      --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.7);
-      --shadow-banner: 0 14px 36px rgba(0, 0, 0, 0.78);
+      --bg-canvas: #F8F3EB;
+      --bg-surface: #EFE7DA;
+      --bg-surface-elevated: #E6DBCA;
+      --bg-surface-selected: #ECE0CD;
+      --bg-nav: rgba(248, 243, 235, 0.92);
+      --bg-banner: rgba(239, 231, 218, 0.98);
+      --bg-shield: rgba(248, 243, 235, 0.97);
+      --bg-overlay: rgba(28, 19, 12, 0.56);
+      --bg-input-dim: rgba(255, 252, 247, 0.78);
+      --bg-control-subtle: rgba(51, 34, 22, 0.05);
+      --bg-control-hover: rgba(51, 34, 22, 0.09);
+      --bg-badge: rgba(51, 34, 22, 0.08);
+      --bg-control-active-hover: rgba(51, 34, 22, 0.13);
+      --bg-search-clear: rgba(51, 34, 22, 0.14);
+      --bg-track: rgba(51, 34, 22, 0.1);
+      --bg-grabber: rgba(51, 34, 22, 0.28);
+      --bg-pill-dot-active: rgba(250, 246, 240, 0.22);
+      --ink-primary: #332216;
+      --ink-secondary: #543D2C;
+      --ink-muted: #705744;
+      --ink-on-light: #FAF6F0;
+      --btn-primary-bg: #332216;
+      --btn-primary-hover: #452F1F;
+      --btn-primary-active: #261910;
+      --btn-primary-ink: #FAF6F0;
+      --btn-primary-border: #332216;
+      --gold: #8C672A;
+      --gold-amber: #A6792E;
+      --gold-soft: rgba(158, 119, 54, 0.14);
+      --gold-border: rgba(158, 119, 54, 0.42);
+      --gold-scroll: rgba(158, 119, 54, 0.3);
+      --danger: #9B3A2E;
+      --danger-strong: #872E23;
+      --danger-soft: rgba(155, 58, 46, 0.12);
+      --danger-border: rgba(155, 58, 46, 0.4);
+      --border-subtle: rgba(51, 34, 22, 0.12);
+      --border-strong: rgba(51, 34, 22, 0.24);
+      --border-note: rgba(51, 34, 22, 0.14);
+      --halo-top: rgba(158, 119, 54, 0.08);
+      --halo-mid: rgba(158, 119, 54, 0.02);
+      --shadow-sheet: 0 -10px 36px rgba(28, 19, 12, 0.22);
+      --shadow-banner: 0 12px 32px rgba(28, 19, 12, 0.22);
       --print-paper: #FAF8F5;
       --print-ink: #171412;
       --print-border: #D6D3D1;
@@ -229,29 +229,50 @@
       z-index: 1;
     }
 
-    /* Low-Light Candlelight Mode (Modo Círio / Penumbra) */
+    /* Low-Light Candlelight Mode (Modo Círio / Hábito & Ouro Trigo) */
     body.modo-cirio {
-      --bg-canvas: #050403;
-      --bg-surface: #110E0B;
-      --bg-surface-elevated: #191410;
-      --bg-surface-selected: #201A13;
-      --bg-nav: rgba(5, 4, 3, 0.94);
-      --bg-banner: rgba(17, 14, 11, 0.96);
-      --bg-shield: rgba(5, 4, 3, 0.98);
-      --ink-primary: #E2D9CC;
-      --ink-secondary: #B8AE9F;
-      --ink-muted: #93897C;
-      --ink-on-light: #050403;
-      --gold: #D9A74A;
-      --gold-soft: rgba(212, 175, 55, 0.2);
-      --gold-border: rgba(212, 175, 55, 0.45);
-      --border-subtle: rgba(212, 175, 55, 0.16);
-      --border-strong: rgba(212, 175, 55, 0.28);
-      --btn-primary-bg: #2A2115;
-      --btn-primary-hover: #352A1B;
-      --btn-primary-active: #3F3321;
-      --btn-primary-ink: #E8C77B;
-      --btn-primary-border: rgba(212, 175, 55, 0.45);
+      --bg-canvas: #1C130C;
+      --bg-surface: #271B11;
+      --bg-surface-elevated: #332316;
+      --bg-surface-selected: #3B2819;
+      --bg-nav: rgba(28, 19, 12, 0.94);
+      --bg-banner: rgba(39, 27, 17, 0.97);
+      --bg-shield: rgba(28, 19, 12, 0.98);
+      --bg-overlay: rgba(12, 8, 5, 0.78);
+      --bg-input-dim: rgba(20, 13, 8, 0.65);
+      --bg-control-subtle: rgba(250, 246, 240, 0.05);
+      --bg-control-hover: rgba(250, 246, 240, 0.09);
+      --bg-badge: rgba(250, 246, 240, 0.09);
+      --bg-control-active-hover: rgba(250, 246, 240, 0.14);
+      --bg-search-clear: rgba(250, 246, 240, 0.14);
+      --bg-track: rgba(250, 246, 240, 0.1);
+      --bg-grabber: rgba(250, 246, 240, 0.32);
+      --bg-pill-dot-active: rgba(28, 19, 12, 0.22);
+      --ink-primary: #FAF6F0;
+      --ink-secondary: #D8CBB8;
+      --ink-muted: #B5A48E;
+      --ink-on-light: #1C130C;
+      --gold: #CFA968;
+      --gold-amber: #DFB977;
+      --gold-soft: rgba(207, 169, 104, 0.18);
+      --gold-border: rgba(207, 169, 104, 0.44);
+      --gold-scroll: rgba(207, 169, 104, 0.3);
+      --danger: #E88372;
+      --danger-strong: #DF6F5D;
+      --danger-soft: rgba(232, 131, 114, 0.16);
+      --danger-border: rgba(232, 131, 114, 0.45);
+      --border-subtle: rgba(207, 169, 104, 0.16);
+      --border-strong: rgba(207, 169, 104, 0.3);
+      --border-note: rgba(250, 246, 240, 0.1);
+      --halo-top: rgba(207, 169, 104, 0.09);
+      --halo-mid: rgba(207, 169, 104, 0.02);
+      --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.65);
+      --shadow-banner: 0 14px 36px rgba(0, 0, 0, 0.72);
+      --btn-primary-bg: #CFA968;
+      --btn-primary-hover: #DAB97E;
+      --btn-primary-active: #BE9655;
+      --btn-primary-ink: #1C130C;
+      --btn-primary-border: #CFA968;
     }
     body.modo-cirio .rubric {
       color: var(--gold);
@@ -1623,6 +1644,10 @@
         document.body.classList.add('modo-cirio');
       } else {
         document.body.classList.remove('modo-cirio');
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isLowLightMode ? '#1C130C' : '#F8F3EB');
       }
     }
 

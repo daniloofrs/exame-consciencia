@@ -10,8 +10,8 @@ test('PWA manifest exists and is valid', () => {
   assert.equal(manifest.name, 'Exame de Consciência — Breviário Católico');
   assert.equal(manifest.short_name, 'Exame de Consciência');
   assert.equal(manifest.display, 'standalone');
-  assert.equal(manifest.theme_color, '#000000');
-  assert.equal(manifest.background_color, '#000000');
+  assert.equal(manifest.theme_color, '#F8F3EB');
+  assert.equal(manifest.background_color, '#F8F3EB');
   assert.ok(manifest.icons && manifest.icons.length > 0, 'Must have icons defined');
   assert.ok(
     manifest.icons.every((icon) => icon.type === 'image/png'),
