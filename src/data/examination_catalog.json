@@ -20,15 +20,15 @@
     },
     {
       "id": "tomas-aquino",
-      "title": "Oração de Santo Tomás de Aquino",
-      "subtitle": "Antes do Exame e da Confissão",
+      "title": "Oração de Santo Tomás de Aquino (adaptação)",
+      "subtitle": "Adaptação da oração antes da Comunhão para a Confissão",
       "body": "Onipotente e eterno Deus, eis que me aproximo do sacramento do vosso Filho unigênito, Nosso Senhor Jesus Cristo. Chego como enfermo ao médico da vida, como imundo à fonte da misericórdia, como cego à luz da claridade eterna, como pobre e necessitado ao Senhor do céu e da terra. Suplico, pois, à vossa imensa generosidade que cureis minha enfermidade, laveis minha impureza, ilumineis minha cegueira e enriqueçais minha pobreza. Amém."
     },
     {
       "id": "salmo-50",
-      "title": "Salmo 50 (Miserere mei, Deus)",
+      "title": "Salmo 50 (51) — Miserere mei, Deus (seleção)",
       "subtitle": "Súplica Penitencial de Davi",
-      "body": "Tende piedade de mim, ó Deus, segundo a vossa grande misericórdia; e, pela multidão das vossas bondades, apagai a minha iniquidade. Lavai-me inteiramente da minha culpa e purificai-me do meu pecado. Pois eu reconheço a minha iniquidade, e o meu pecado está sempre diante de mim. Criai em mim, ó Deus, um coração puro, e renovai em meu íntimo um espírito reto. Não me repilais da vossa presença, nem retireis de mim o vosso santo espírito. Dai-me de novo a alegria da vossa salvação e sustentai-me com um espírito generoso. Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém."
+      "body": "Tende piedade de mim, ó Deus, segundo a vossa grande misericórdia; e, pela multidão das vossas bondades, apagai a minha iniquidade. Lavai-me inteiramente da minha culpa e purificai-me do meu pecado. Pois eu reconheço a minha iniquidade, e o meu pecado está sempre diante de mim. [...] Criai em mim, ó Deus, um coração puro, e renovai em meu íntimo um espírito reto. Não me repilais da vossa presença, nem retireis de mim o vosso santo espírito. Dai-me de novo a alegria da vossa salvação e sustentai-me com um espírito generoso. [...] Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém."
     }
   ],
   "categories": [
@@ -72,6 +72,11 @@
           "id": "cmd1_q7",
           "commandmentLabel": "1º Mandamento",
           "text": "Caí no desespero da misericórdia de Deus ou na presunção de me salvar sem conversão?"
+        },
+        {
+          "id": "cmd1_q8",
+          "commandmentLabel": "1º Mandamento",
+          "text": "Abandonei a fé católica (apostasia), neguei obstinadamente alguma verdade de fé (heresia) ou participei de ritos de outras religiões, seitas ou espiritismo?"
         }
       ]
     },
@@ -189,6 +194,16 @@
           "id": "cmd5_q5",
           "commandmentLabel": "5º Mandamento",
           "text": "Apoiei, aconselhei ou colaborei de alguma forma com o aborto ou a eutanásia?"
+        },
+        {
+          "id": "cmd5_q6",
+          "commandmentLabel": "5º Mandamento",
+          "text": "Pratiquei agressão física, violência ou maus-tratos contra outra pessoa?"
+        },
+        {
+          "id": "cmd5_q7",
+          "commandmentLabel": "5º Mandamento",
+          "text": "Pratiquei autoagressão, mutilei-me deliberadamente ou atentei contra a própria vida (tentativa de suicídio)?"
         }
       ]
     },
@@ -198,11 +213,6 @@
       "subtitle": "Não pecar contra a castidade",
       "icon": "water",
       "questions": [
-        {
-          "id": "cmd6_q1",
-          "commandmentLabel": "6º Mandamento",
-          "text": "Consenti voluntariamente em pensamentos, imaginações ou desejos impuros?"
-        },
         {
           "id": "cmd6_q2",
           "commandmentLabel": "6º Mandamento",
@@ -227,6 +237,21 @@
           "id": "cmd6_q6",
           "commandmentLabel": "6º Mandamento",
           "text": "Deixei de fugir das ocasiões próximas de pecado contra a pureza (redes sociais, ambientes, companhias)?"
+        },
+        {
+          "id": "cmd6_q7",
+          "commandmentLabel": "6º Mandamento",
+          "text": "Pratiquei atos impuros ou carícias desordenadas com outra pessoa no namoro ou fora do matrimônio?"
+        },
+        {
+          "id": "cmd6_q8",
+          "commandmentLabel": "6º Mandamento",
+          "text": "Vivo em coabitação ou união conjugal fora do sacramento do matrimônio?"
+        },
+        {
+          "id": "cmd6_q9",
+          "commandmentLabel": "6º Mandamento",
+          "text": "Utilizei métodos de contracepção artificial para impedir deliberadamente a procriação no ato conjugal?"
         }
       ]
     },
@@ -255,11 +280,6 @@
           "id": "cmd7_q4",
           "commandmentLabel": "7º Mandamento",
           "text": "Deixei de restituir o que tomei indevidamente ou de reparar um dano material que causei?"
-        },
-        {
-          "id": "cmd7_q5",
-          "commandmentLabel": "7º Mandamento",
-          "text": "Tive inveja dos bens alheios ou apeguei-me com avareza ao dinheiro, esquecendo a esmola e os pobres?"
         }
       ]
     },
@@ -299,9 +319,14 @@
     {
       "id": "cmd-9",
       "title": "9º Mandamento",
-      "subtitle": "Pureza do coração e dos afetos",
+      "subtitle": "Não desejar a mulher do próximo / Pureza nos pensamentos e desejos",
       "icon": "eye",
       "questions": [
+        {
+          "id": "cmd6_q1",
+          "commandmentLabel": "9º Mandamento",
+          "text": "Consenti voluntariamente em pensamentos, imaginações ou desejos impuros?"
+        },
         {
           "id": "cmd9_q1",
           "commandmentLabel": "9º Mandamento",
@@ -317,9 +342,14 @@
     {
       "id": "cmd-10",
       "title": "10º Mandamento",
-      "subtitle": "Desprendimento e gratidão",
+      "subtitle": "Não cobiçar as coisas alheias",
       "icon": "hand-left",
       "questions": [
+        {
+          "id": "cmd7_q5",
+          "commandmentLabel": "10º Mandamento",
+          "text": "Tive inveja dos bens alheios ou apeguei-me com avareza ao dinheiro, esquecendo a esmola e os pobres?"
+        },
         {
           "id": "cmd10_q1",
           "commandmentLabel": "10º Mandamento",
@@ -339,9 +369,14 @@
       "icon": "shield",
       "questions": [
         {
+          "id": "prec_q5",
+          "commandmentLabel": "Preceitos da Igreja",
+          "text": "Deixei de participar da Santa Missa inteira aos domingos e festas de guarda ou de guardar o descanso devido (1º Preceito, também examinado no 3º Mandamento)?"
+        },
+        {
           "id": "prec_q1",
           "commandmentLabel": "Preceitos da Igreja",
-          "text": "Passei mais de um ano sem me confessar ou sem comungar ao menos pela Páscoa da Ressurreição?"
+          "text": "Passei mais de um ano sem confessar pecados graves (2º Preceito — sendo a confissão frequente vivamente recomendada) ou sem comungar ao menos pela Páscoa da Ressurreição (3º Preceito)?"
         },
         {
           "id": "prec_q2",
@@ -351,7 +386,7 @@
         {
           "id": "prec_q3",
           "commandmentLabel": "Preceitos da Igreja",
-          "text": "Deixei de fazer abstinência de carne (ou outra penitência prescrita) nas sextas-feiras do ano?"
+          "text": "Deixei de fazer abstinência de carne (ou outra penitência prescrita) nas sextas-feiras do ano, exceto em solenidades?"
         },
         {
           "id": "prec_q4",
@@ -369,7 +404,7 @@
         {
           "id": "cap_q1",
           "commandmentLabel": "Soberba",
-          "text": "Agir por orgulho, vaidade, arrogância, desprezo pelos outros ou desejo excessivo de ser elogiado?"
+          "text": "Orgulho, vaidade, arrogância, desprezo pelos outros ou desejo excessivo de ser elogiado?"
         },
         {
           "id": "cap_q2",
@@ -395,6 +430,11 @@
           "id": "cap_q6",
           "commandmentLabel": "Preguiça / Acídia",
           "text": "Desleixo espiritual, adiamento das obrigações, perda de tempo excessiva em telas e entretenimento fútil?"
+        },
+        {
+          "id": "cap_q7",
+          "commandmentLabel": "Luxúria",
+          "text": "Busca desordenada do prazer sexual fora da ordem moral, impureza nos pensamentos, olhares ou atos?"
         }
       ]
     },
@@ -441,7 +481,7 @@
         {
           "id": "ven_q3",
           "commandmentLabel": "Pecados Veniais",
-          "text": "Contei pequenas mentiras, fiz exageros para impressionar ou omiti a verdade por conveniência, sem causar dano grave?"
+          "text": "Fiz pequenos exageros, meias-verdades ou desculpas impensadas em conversas cotidianas, sem intenção de enganar gravemente ou prejudicar alguém?"
         },
         {
           "id": "ven_q4",
@@ -456,17 +496,17 @@
         {
           "id": "ven_q6",
           "commandmentLabel": "Pecados Veniais",
-          "text": "Alimentei julgamentos precipitados ou antipatia contra pessoas próximas sem buscar compreendê-las?"
+          "text": "Deixei-me levar por antipatias leves, implicâncias ou impaciência interior diante dos defeitos cotidianos de pessoas próximas?"
         },
         {
           "id": "ven_q7",
           "commandmentLabel": "Pecados Veniais",
-          "text": "Consenti em distrações, pressa ou frieza nas orações diárias, deixando de dar atenção amorosa a Deus?"
+          "text": "Rezei com pressa ou falta de recolhimento em momentos pontuais do dia, sem contudo abandonar minha vida de oração?"
         },
         {
           "id": "ven_q8",
           "commandmentLabel": "Pecados Veniais",
-          "text": "Perdi tempo de forma evitável, procrastinei ou usei em excesso o celular e redes sociais, prejudicando meus deveres ou a atenção à família?"
+          "text": "Deixei-me dispersar em distrações passageiras ou uso desatento do celular nos momentos de descanso, perdendo oportunidades de convivência com a família?"
         },
         {
           "id": "ven_q9",
@@ -493,6 +533,7 @@
   ],
   "confessionGuide": {
     "title": "Guia do Penitente",
+    "mortalSinNote": "Distinção entre pecado mortal e venial (CIC 1859): para que um pecado seja mortal, requerem-se simultaneamente três condições — matéria grave, pleno conhecimento e pleno consentimento deliberado. Faltando alguma delas, trata-se de pecado venial.",
     "conditions": [
       {
         "number": 1,
@@ -525,6 +566,6 @@
     "opening": "Abençoai-me, Padre, porque pequei.",
     "timeTemplate": "A minha última confissão foi há...",
     "closing": "Destes pecados e de todos os que por fraqueza não me lembro, peço a Deus perdão e a vós, Padre, a penitência e a absolvição.",
-    "absolutionVerse": "Vai em paz, e que o Senhor perdoe todos os teus pecados."
+    "absolutionVerse": "O Senhor perdoou os teus pecados. Vai em paz."
   }
 }

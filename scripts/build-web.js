@@ -169,7 +169,7 @@ const htmlContent = `<!DOCTYPE html>
         display: flex;
         flex-direction: column;
         gap: 8px;
-        max-height: calc(100vh - 84px);
+        max-height: calc(100vh - 152px);
         overflow-y: auto;
         padding-right: 8px;
       }
@@ -184,7 +184,18 @@ const htmlContent = `<!DOCTYPE html>
         display: none !important;
       }
       .floating-bar {
-        max-width: 860px;
+        position: sticky;
+        bottom: 0;
+        left: auto;
+        transform: none;
+        width: 100%;
+        max-width: 100%;
+        padding: 12px 16px 16px 280px;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-subtle);
+        pointer-events: auto;
       }
       .desktop-only-hint {
         display: inline;
@@ -939,6 +950,8 @@ const htmlContent = `<!DOCTYPE html>
     .floating-bar {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      left: 50%;
+      transform: translateX(-50%);
       width: 100%;
       max-width: 480px;
       padding: 0 16px;
@@ -1876,6 +1889,11 @@ const htmlContent = `<!DOCTYPE html>
                 </div>
               </div>
             \`).join('')}
+            \${rawSteps.mortalSinNote ? \`
+              <div class="card" style="margin: 4px 0 0; padding: 12px 14px; border-color: var(--gold-border); background: var(--gold-soft);">
+                <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-primary); line-height: 1.5;">\${rawSteps.mortalSinNote}</div>
+              </div>
+            \` : ''}
           </div>
           <button type="button" class="btn-primary" onclick="closeSheet()">Compreendi</button>
         \`;
@@ -2656,7 +2674,7 @@ const htmlContent = `<!DOCTYPE html>
             <div class="cross-badge" style="width: 60px; height: 60px; border-radius: 30px; margin-bottom: 16px;">\${ICONS.cross}</div>
             <h1 class="sacred-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</h1>
             <div class="sacred-motto" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
-              «Vai em paz, e que o Senhor perdoe todos os teus pecados.»
+              «\${CATALOG.confessionalDialogue.absolutionVerse}»
             </div>
 
             <div class="card" style="text-align: left; margin-bottom: 24px;">

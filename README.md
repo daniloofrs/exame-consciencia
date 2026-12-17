@@ -1,7 +1,7 @@
 # 🕯️ Exame de Consciência
 
 [![Demo Online](https://img.shields.io/badge/Demo-GitHub%20Pages-gold?style=flat&logo=github)](https://daniloofrs.github.io/exame-consciencia/)
-[![Testes](https://img.shields.io/badge/Testes-22%20passing-brightgreen?style=flat)](tests/web/)
+[![Testes](https://img.shields.io/badge/Testes-35%20passing-brightgreen?style=flat)](tests/web/)
 [![PWA](https://img.shields.io/badge/PWA-100%25%20Offline-blue?style=flat)](docs/)
 [![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-green?style=flat)](LICENSE)
 
@@ -51,7 +51,7 @@ npm start
 
 ## Principais Funcionalidades
 
-- **Roteiro Litúrgico Completo:** exame dividido em 13 categorias com os Dez Mandamentos, os Cinco Preceitos da Igreja, os Pecados Capitais e os seus Deveres de Estado.
+- **Roteiro Litúrgico Completo:** exame dividido em 14 categorias com os Dez Mandamentos, os Cinco Preceitos da Igreja, os Pecados Capitais, os seus Deveres de Estado e os Pecados Veniais.
 - **Navegação Fluida por Gestos:** arraste pro lado (swipe horizontal) na sua tela pra trocar de mandamento, acompanhando a barra de progresso visual do seu exame.
 - **Modo Confessionário com Tela Ativa:** ao entrar na tela da confissão com o padre, o app usa a API de Screen Wake Lock pra manter a sua tela acesa sem apagar enquanto você fala. Conforme você for confessando cada item, basta tocar nele pra atenuar a linha.
 - **Faltas Livres Personalizadas:** campo rápido pra você acrescentar anotações avulsas que não estejam na lista padrão.
@@ -83,7 +83,7 @@ Se você estiver no computador ou usando teclado físico no seu iPad:
 ├── src/              # Implementação React Native / Expo e catálogo litúrgico JSON
 ├── ExameConsciencia/ # Implementação nativa para iOS em Swift 6 e SwiftUI
 ├── scripts/          # Compilador web do PWA (build-web.js) e scripts de validação
-├── tests/web/        # Suíte de 22 testes automatizados (node:test)
+├── tests/web/        # Suíte de 35 testes automatizados (node:test)
 └── .github/          # Workflows do GitHub Actions para compilação do .ipa nativo
 ```
 
