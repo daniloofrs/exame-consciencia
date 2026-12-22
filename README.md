@@ -1,157 +1,117 @@
-# Exame de Consciência
+<div align="center">
 
-[![Demo Online](https://img.shields.io/badge/Demo-GitHub%20Pages-B8965A?style=flat&logo=github)](https://daniloofrs.github.io/exame-consciencia/)
-[![Testes](https://img.shields.io/badge/Testes-35%20passing-brightgreen?style=flat)](tests/web/)
-[![PWA](https://img.shields.io/badge/PWA-100%25%20Offline-2F241A?style=flat)](docs/)
-[![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-green?style=flat)](LICENSE)
+<img width="60%" src="docs/screenshots/hero-emblem.png" alt="Logo e emblema Exame de Consciência" />
 
-Aplicativo web progressivo (PWA) católico para preparação prática e discreta do exame de consciência antes do sacramento da confissão. Roda direto no navegador do celular, instala como app na tela inicial e funciona 100% offline.
+### Um guia católico e 100% offline para o Exame de Consciência
 
-**[Abrir o aplicativo → daniloofrs.github.io/exame-consciencia](https://daniloofrs.github.io/exame-consciencia/)**
+Prepare-se para o sacramento da confissão direto no navegador do celular, instale como app (PWA) e mantenha sigilo absoluto — sem cadastro, servidor ou telemetria.
 
----
+**[Abrir o aplicativo →](https://daniloofrs.github.io/exame-consciencia/)** · [Instalar](#instalar) · [Funcionalidades](#funcionalidades) · [Privacidade](#privacidade)
 
-## Como o app se parece no celular
+</div>
 
-<p align="center">
-  <img src="docs/screenshots/demo-fluxo-wide.gif" width="100%" alt="Demonstração do fluxo completo no celular: Início, Exame, Modo Círio e Confessionário" /><br />
-  <sub><em>Fluxo completo: Início → Exame → Modo Círio → Confessionário</em></sub>
-</p>
+<img width="100%" src="docs/screenshots/banner-claro-escuro.png" alt="Contraste entre o tema claro Lírio & Hábito e o tema escuro Modo Círio (Penumbra)" />
 
-Capturas estáticas reais do PWA em viewport mobile (`393×851` @ 2x):
+| Exame, busca e notas | Modo Círio (Penumbra) |
+| :---: | :---: |
+| ![GIF marcando faltas e notas rápidas](docs/screenshots/zoom-exame-notas.gif) | ![GIF alternando tema claro e Modo Círio](docs/screenshots/zoom-modo-cirio.gif) |
+| **Modo Confessionário** | **Orações e 5 Passos** |
+| ![GIF riscando itens no Modo Confessionário](docs/screenshots/zoom-confessionario.gif) | ![GIF abrindo Orações do Breviário](docs/screenshots/zoom-oracoes.gif) |
 
-<table align="center">
-  <tr>
-    <td align="center">
-      <img src="docs/screenshots/01-inicio.png" width="210" alt="Tela inicial no tema Lírio & Hábito" /><br />
-      <sub><strong>Início (Lírio &amp; Hábito)</strong><br />Tempo desde a última confissão e atalhos rápidos</sub>
-    </td>
-    <td align="center">
-      <img src="docs/screenshots/02-exame.png" width="210" alt="Tela de exame com busca, progresso e itens marcados" /><br />
-      <sub><strong>Exame Guiado</strong><br />Busca, progresso, notas rápidas e <em>Salvo neste aparelho</em></sub>
-    </td>
-    <td align="center">
-      <img src="docs/screenshots/03-modo-cirio.png" width="210" alt="Exame no Modo Círio escuro" /><br />
-      <sub><strong>Modo Círio (Penumbra)</strong><br />Tema escuro <em>Hábito &amp; Ouro Trigo</em> para a igreja</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" colspan="3">
-      <table>
-        <tr>
-          <td align="center">
-            <img src="docs/screenshots/04-confessionario.png" width="210" alt="Tela de confissão com roteiro e Ato de Contrição" /><br />
-            <sub><strong>Modo Confessionário</strong><br />Diálogo litúrgico, itens a declarar e Ato de Contrição</sub>
-          </td>
-          <td align="center">
-            <img src="docs/screenshots/05-oracoes.png" width="210" alt="Painel de Orações do Breviário" /><br />
-            <sub><strong>Orações do Breviário</strong><br />Preparação, contrição, ação de graças e Salmo 50</sub>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>
+## Funcionalidades
 
----
-
-## Privacidade em primeiro lugar
-
-> [!IMPORTANT]
-> Não há cadastro, servidor próprio, banco de dados nem telemetria. Tudo acontece apenas no seu aparelho.
-
-- **100% offline:** o Service Worker (`exame-consciencia-v9`) mantém o app disponível mesmo em modo avião ou sem sinal dentro da igreja.
-- **Destruição pós-absolvição:** ao confirmar a absolvição, todas as faltas marcadas e anotações pessoais são apagadas imediatamente da memória local.
-- **Apenas a data permanece:** o app guarda somente o dia da sua última confissão (ex.: *"Há 14 dias"*).
-- **Botão Ocultar:** esconde instantaneamente a tela se alguém olhar por perto ou ao alternar de aplicativo.
-
----
-
-## Como instalar (PWA)
-
-Abra **[daniloofrs.github.io/exame-consciencia](https://daniloofrs.github.io/exame-consciencia/)** no celular:
-
-- **Android (Chrome):** toque no menu `⋮` → **Instalar aplicativo** (ou **Adicionar à tela inicial**).
-- **iPhone (Safari):** toque em **Compartilhar** → **Adicionar à Tela de Início**.
-
-Depois de instalado, abre em tela cheia como aplicativo nativo e funciona sem internet.
-
----
-
-## Principais funcionalidades
-
-- **Roteiro completo:** **14 categorias** e **77 perguntas** cobrindo os Dez Mandamentos, Preceitos da Igreja, Pecados Capitais, Deveres de Estado e Pecados Veniais.
-- **Navegação por gestos e índice:** deslize para os lados (`‹ ›`) para trocar de etapa ou toque em *Mudar etapa* para saltar direto.
-- **Busca instantânea:** filtre faltas e mandamentos em tempo real.
-- **Notas e atalhos de frequência:** ao marcar um item, use `1×`, `2×`, `3×` ou `Várias vezes` (ou escreva uma observação curta).
-- **Feedback de salvamento:** badge discreto `✓ Salvo neste aparelho` sempre que houver rascunho ativo.
-- **Modo Confessionário com tela ativa:** usa Screen Wake Lock para manter a tela acesa durante a confissão; toque em cada item após declará-lo.
+- **Roteiro litúrgico completo:** 14 categorias e 77 perguntas cobrindo os Dez Mandamentos, Preceitos da Igreja, Pecados Capitais, Deveres de Estado e Pecados Veniais.
+- **Busca e navegação rápida:** filtre faltas em tempo real, deslize (`‹ ›`) entre etapas ou toque em *Mudar etapa* para saltar direto.
+- **Notas com atalhos de frequência:** ao marcar um item, use `1×`, `2×`, `3×` ou `Várias vezes` (ou escreva uma observação curta).
+- **Feedback discreto de salvamento:** badge `✓ Salvo neste aparelho` sempre que houver rascunho ativo.
+- **Modo Confessionário com tela ativa:** usa Screen Wake Lock para impedir a tela de apagar durante a confissão; toque em cada item após declará-lo para riscá-lo.
 - **Ato de Contrição ajustável:** alterne com um toque entre as fórmulas **Breve** e **Tradicional**.
-- **Modo Círio (Penumbra):** paleta escura *Hábito & Ouro Trigo* para leitura discreta em ambientes com pouca luz.
-- **Guia do Penitente e 5 orações:** inclui os 5 passos da confissão, Oração antes do Exame, Ato de Contrição, Ação de Graças, Oração de Santo Tomás de Aquino e Salmo 50 (*Miserere*).
-- **Tamanho de texto rápido (`A±`):** ajuste e salve a escala de leitura direto na tela inicial ou no menu de opções.
-- **Modo Papel:** opção de imprimir ou salvar em PDF uma versão limpa em fundo branco.
+- **Modo Círio (Penumbra):** paleta escura *Hábito & Ouro Trigo* para leitura confortável e discreta dentro da igreja.
+- **Guia do Penitente e 5 orações:** os 5 passos da confissão, Oração antes do Exame, Ato de Contrição, Ação de Graças, Oração de Santo Tomás de Aquino e Salmo 50 (*Miserere*).
+- **Escala de leitura (`A±`) e Modo Papel:** ajuste o tamanho da fonte direto no início ou imprima/salve em PDF com fundo branco limpo.
 
----
+Ao confirmar a absolvição, todas as faltas marcadas e anotações pessoais são destruídas imediatamente da memória local — apenas a data da última confissão permanece.
 
-## Atalhos de teclado (Desktop e iPad)
+## Instalar
 
-| Tecla | Ação |
-| :--- | :--- |
-| <kbd>→</kbd> | Avançar para a próxima etapa |
-| <kbd>←</kbd> | Voltar para a etapa anterior |
-| <kbd>/</kbd> | Focar no campo de busca |
-| <kbd>Esc</kbd> | Fechar painéis flutuantes e orações |
+**[Abrir daniloofrs.github.io/exame-consciencia](https://daniloofrs.github.io/exame-consciencia/)** no celular (funciona em modo avião após o primeiro acesso):
 
----
+1. **Android (Chrome):** toque no menu `⋮` → **Instalar aplicativo** (ou **Adicionar à tela inicial**).
+2. **iPhone (Safari):** toque em **Compartilhar** → **Adicionar à Tela de Início**.
+3. Abra pelo ícone na tela inicial para usar em tela cheia, sem sinal de internet.
 
-## Desenvolvimento, build e testes
+## Rodar localmente
+
+### Pré-requisitos
+
+- Node.js (suíte de testes usa `node:test` nativo, sem dependências extras para o PWA).
+
+### Clonar e testar
 
 ```bash
 git clone https://github.com/daniloofrs/exame-consciencia.git
 cd exame-consciencia
-
-# Rodar a suíte de 35 testes (node:test)
 node --test tests/web/*.test.js
+```
 
-# Recompilar o PWA em docs/ após editar o catálogo
+### Recompilar o PWA
+
+Após editar o catálogo (`src/data/examination_catalog.json`) ou o gerador:
+
+```bash
 node scripts/build-web.js
 ```
 
-### Estrutura do repositório
-
-```text
-├── docs/              # PWA em produção no GitHub Pages (index.html, sw.js, manifest, screenshots/)
-├── src/               # App React Native / Expo e catálogo litúrgico JSON
-├── ExameConsciencia/  # App nativo iOS (Swift 6 e SwiftUI)
-├── scripts/           # Build do PWA (build-web.js) e validação do projeto
-├── tests/web/         # 35 testes automatizados com node:test
-└── .github/workflows/ # CI para compilação do .ipa nativo
-```
-
----
-
-<details>
-<summary><strong>Outras versões: React Native (Expo) e iOS nativo (SwiftUI)</strong></summary>
-
-<br>
-
-**React Native / Expo:**
+Para iniciar a versão React Native no Expo Go:
 
 ```bash
 npm install
 npm start
 ```
 
-**iOS nativo (`ExameConsciencia/`):**
+## Atalhos de teclado
 
-- Construído em Swift 6 e SwiftUI, com proteção de arquivo `FileProtectionType.complete`.
-- O workflow `.github/workflows/build-ios.yml` gera o projeto via XcodeGen, executa os testes unitários e produz o `.ipa` para instalação via AltStore, Sideloadly ou Xcode.
+No desktop ou iPad com teclado físico:
+
+| Tecla | Ação |
+| :---: | :--- |
+| <kbd>→</kbd> | Avançar para a próxima etapa |
+| <kbd>←</kbd> | Voltar para a etapa anterior |
+| <kbd>/</kbd> | Focar no campo de busca |
+| <kbd>Esc</kbd> | Fechar painéis flutuantes e orações |
+
+## Estrutura do projeto
+
+| Caminho | Finalidade |
+| :--- | :--- |
+| `docs/` | PWA publicado no GitHub Pages (`index.html`, `sw.js`, `manifest.webmanifest`, `screenshots/`) |
+| `src/` | Implementação React Native / Expo e catálogo litúrgico JSON |
+| `ExameConsciencia/` | App nativo para iOS em Swift 6 e SwiftUI |
+| `scripts/` | Compilador web (`build-web.js`) e scripts de validação |
+| `tests/web/` | 35 testes automatizados de regressão (`node:test`) |
+| `.github/workflows/` | CI para compilação do `.ipa` nativo |
+
+## Privacidade
+
+O aplicativo não coleta dados, não tem backend, não pede cadastro e não faz telemetria. Todo o funcionamento ocorre localmente no navegador do seu aparelho:
+
+- **Armazenamento offline:** o Service Worker (`exame-consciencia-v9`) mantém o app disponível em cache local. Nenhuma atualização limpa `localStorage`, `sessionStorage` ou `IndexedDB`.
+- **Chaves locais utilizadas:** `confession_draft` (itens marcados e notas), `last_confession_date` (data da última confissão), `text_size_multiplier`, `contrition_formula`, `low_light_mode` e `pwa_install_dismissed`.
+- **Destruição pós-absolvição:** confirmar a absolvição remove imediatamente os pecados marcados e anotações do aparelho, preservando apenas a data da última confissão.
+- **Botão Ocultar:** esconde instantaneamente o conteúdo da tela se alguém olhar por perto ou ao alternar de aplicativo.
+
+<details>
+<summary><strong>Versão nativa iOS (Swift 6 & SwiftUI)</strong></summary>
+
+<br>
+
+Além do PWA, o repositório mantém uma versão nativa em Swift 6 e SwiftUI em `ExameConsciencia/`:
+
+- Persistência temporária protegida por hardware (`FileProtectionType.complete`).
+- O workflow `.github/workflows/build-ios.yml` gera o projeto via XcodeGen, roda os testes unitários e produz o `.ipa` para instalação via AltStore, Sideloadly ou Xcode.
 
 </details>
 
 ---
 
-## Autor e licença
-
-Feito por [@danilo.code](https://instagram.com/danilo.code) · Distribuído sob a licença [MIT](LICENSE).
+Feito por [@danilo.code](https://instagram.com/danilo.code) · Licença [MIT](LICENSE)
