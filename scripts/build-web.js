@@ -21,15 +21,61 @@ const htmlContent = `<!DOCTYPE html>
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Exame de Consciência">
   <meta name="theme-color" content="#F8F3EB">
-  <meta name="description" content="Aplicativo católico de exame de consciência e preparação para o Sacramento da Confissão. 100% offline e confidencial.">
+  <meta name="description" content="Aplicativo católico gratuito de exame de consciência para o Sacramento da Confissão. 100% offline, sem login e com exclusão automática pós-absolvição.">
+  <link rel="canonical" href="https://daniloofrs.github.io/exame-consciencia/">
 
   <!-- Open Graph & Social Preview -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Exame de Consciência — Breviário Católico">
-  <meta property="og:description" content="Aplicativo católico de exame de consciência e preparação para o Sacramento da Confissão. 100% offline e confidencial.">
-  <meta property="og:image" content="https://daniloofrs.github.io/exame-consciencia/icons/icon-512.png">
+  <meta property="og:description" content="Aplicativo católico gratuito de exame de consciência para o Sacramento da Confissão. 100% offline, sem login e confidencial.">
+  <meta property="og:image" content="https://daniloofrs.github.io/exame-consciencia/icons/og-banner.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Exame de Consciência — Breviário Católico: 100% offline, sem login e apaga pós-absolvição">
   <meta property="og:url" content="https://daniloofrs.github.io/exame-consciencia/">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Exame de Consciência — Breviário Católico">
+  <meta name="twitter:description" content="Aplicativo católico gratuito de exame de consciência para a Confissão. 100% offline, sem login e apaga tudo pós-absolvição.">
+  <meta name="twitter:image" content="https://daniloofrs.github.io/exame-consciencia/icons/og-banner.png">
+
+  <!-- Structured Data (SEO & AI Search) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Exame de Consciência — Breviário Católico",
+    "url": "https://daniloofrs.github.io/exame-consciencia/",
+    "description": "Aplicativo web progressivo (PWA) católico, gratuito e de código aberto para preparação confidencial ao Sacramento da Confissão. 100% offline, sem cadastro e com exclusão automática dos itens após confirmar a absolvição.",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript. Installable as a PWA on iOS Safari and Android Chrome.",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "BRL"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Danilo",
+      "sameAs": [
+        "https://github.com/daniloofrs",
+        "https://instagram.com/danilo.code"
+      ]
+    },
+    "featureList": [
+      "100% offline (Service Worker)",
+      "Sem login, sem servidor e sem telemetria",
+      "Exclusão automática após confirmar absolvição",
+      "Modo Penumbra (OLED) para uso discreto na igreja",
+      "Modo Confessionário com Screen Wake Lock",
+      "Modo Papel para impressão e PDF",
+      "14 categorias: Dez Mandamentos, Cinco Preceitos da Igreja, Pecados Capitais, Deveres de Estado e Pecados Veniais"
+    ]
+  }
+  </script>
 
   <!-- Tipografia Sacra -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -1,0 +1,26 @@
+# Exame de Consciência — Breviário Católico
+
+> Aplicativo web progressivo (PWA) católico, gratuito e de código aberto (MIT), feito para preparação prática e confidencial para o Sacramento da Confissão. Funciona 100% offline, sem login, sem servidor e sem anúncios.
+
+- URL oficial: https://daniloofrs.github.io/exame-consciencia/
+- Repositório (código aberto MIT): https://github.com/daniloofrs/exame-consciencia
+- Idioma: Português (Brasil)
+- Preço: Gratuito (sem cadastro, sem compras internas, sem anúncios)
+- Autor: Danilo (@danilo.code)
+
+## Privacidade e segurança
+
+- Todo o processamento ocorre localmente no aparelho (Service Worker offline).
+- Nenhum dado, nota ou pecado marcado é enviado para servidores externos; não há banco de dados nem telemetria.
+- Ao confirmar a absolvição, todas as faltas marcadas e anotações pessoais são apagadas imediatamente. Apenas a data da última confissão fica salva localmente.
+- Quando o usuário troca de aplicativo, a tela é ocultada automaticamente para evitar leitura acidental.
+
+## Principais recursos
+
+- Roteiro católico completo com 14 categorias: Dez Mandamentos, Cinco Preceitos da Igreja, Pecados Capitais, Deveres de Estado e Pecados Veniais.
+- Modo Confessionário com Screen Wake Lock (mantém a tela acesa enquanto o penitente fala).
+- Modo Penumbra (OLED) em fundo escuro e dourado para uso discreto dentro da igreja.
+- Modo Papel para impressão minimalista ou geração de PDF de bolso.
+- Faltas personalizadas livres, busca rápida, ajuste de tamanho de fonte e alternância entre fórmulas breve e tradicional do Ato de Contrição.
+- Guia do Penitente (cinco condições para uma boa confissão), oração preparatória de São Tomás de Aquino e Salmo 50 (Miserere).
+- Pode ser instalado na tela inicial do iPhone (Safari) e Android (Chrome) como aplicativo offline.
