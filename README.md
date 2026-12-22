@@ -13,7 +13,12 @@ Aplicativo web progressivo (PWA) católico para preparação prática e discreta
 
 ## Como o app se parece no celular
 
-Capturas reais do PWA em viewport mobile (`393×851` @ 2x):
+<p align="center">
+  <img src="docs/screenshots/demo-fluxo.gif" width="260" alt="Demonstração do fluxo completo no celular: Início, Exame, Modo Círio e Confessionário" /><br />
+  <sub><em>Fluxo completo: Início → Exame → Modo Círio → Confessionário</em></sub>
+</p>
+
+Capturas estáticas reais do PWA em viewport mobile (`393×851` @ 2x):
 
 <table align="center">
   <tr>
