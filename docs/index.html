@@ -63,7 +63,7 @@
       --btn-primary-active: #261910;
       --btn-primary-ink: #FAF6F0;
       --btn-primary-border: #332216;
-      --gold: #8C672A;
+      --gold: #785720;
       --gold-amber: #A6792E;
       --gold-soft: rgba(158, 119, 54, 0.14);
       --gold-border: rgba(158, 119, 54, 0.42);
@@ -414,8 +414,11 @@
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+      }
+      * {
+        transition-property: opacity, color, background-color, border-color !important;
+        transition-duration: 0.12s !important;
       }
     }
 
@@ -461,6 +464,7 @@
     }
     .home-utility-card {
       margin-bottom: 0;
+      min-height: 44px;
       padding: 12px 16px;
       display: flex;
       flex-direction: row;
@@ -489,7 +493,7 @@
     /* Typography */
     .sacred-title {
       font-family: var(--font-display);
-      font-size: 21px;
+      font-size: calc(21px * min(var(--text-scale, 1), 1.2));
       font-weight: 700;
       letter-spacing: 2px;
       color: var(--ink-primary);
@@ -499,13 +503,13 @@
     .sacred-motto {
       font-family: var(--font-serif);
       font-style: italic;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale, 1));
       color: var(--ink-secondary);
       text-align: center;
       margin-bottom: 16px;
     }
     .rubric {
-      font-size: 12px;
+      font-size: calc(12px * min(var(--text-scale, 1), 1.18));
       font-weight: 600;
       letter-spacing: 0.04em;
       color: var(--ink-secondary);
@@ -540,6 +544,7 @@
     }
     .search-input {
       width: 100%;
+      min-height: 44px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 12px;
@@ -648,7 +653,8 @@
       border: none;
       font-size: 12.5px;
       font-family: inherit;
-      padding: 8px 12px;
+      min-height: 44px;
+      padding: 10px 14px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -897,6 +903,7 @@
     }
     .note-input {
       width: 100%;
+      min-height: 44px;
       background: var(--bg-input-dim);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
@@ -923,6 +930,7 @@
       color: var(--ink-secondary);
       font-size: calc(12px * var(--text-scale, 1));
       font-family: inherit;
+      min-width: 44px;
       min-height: 44px;
       padding: 8px 12px;
       border-radius: 8px;
@@ -1874,7 +1882,7 @@
             <div class="rubric">GUIA DO PENITENTE</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Os 5 Passos da Boa Confissão</div>
           </div>
-          <div style="max-height: 60vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="max-height: 68vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;">
             ${steps.map(s => `
               <div style="display: flex; gap: 12px; align-items: flex-start;">
                 <div style="width: 26px; height: 26px; border-radius: 13px; background: var(--gold-soft); border: 1px solid var(--gold-border); color: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">${s.number}</div>
@@ -2307,7 +2315,7 @@
               oninput="const err=document.getElementById('custom-sin-error'); if(err) err.style.display='none';"
               onkeydown="if(event.key==='Enter'){if(addCustomSin(this.value)){this.value='';}}"
             />
-            <button type="button" class="btn-primary" style="width: auto; padding: 0 16px; font-size: 13px; white-space: nowrap;" onclick="const el = document.getElementById('custom-sin-input'); if(el && addCustomSin(el.value)){el.value='';}">
+            <button type="button" class="btn-primary" style="width: auto; min-height: 44px; padding: 0 16px; font-size: 13px; white-space: nowrap;" onclick="const el = document.getElementById('custom-sin-input'); if(el && addCustomSin(el.value)){el.value='';}">
               + Adicionar
             </button>
           </div>
@@ -2366,24 +2374,33 @@
             ? 'Você se confessou hoje. Permaneça na paz e na graça de Deus.'
             : 'Tempo oportuno para recolhimento e reconciliação');
         app.innerHTML = `
-          <div class="main-content" style="padding-top: calc(env(safe-area-inset-top, 0px) + 24px);">
+          <main class="main-content" style="padding-top: calc(env(safe-area-inset-top, 0px) + 12px);">
             <div class="reading-column">
+              <div style="display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 4px;">
+                <button type="button" class="nav-btn" data-focus-id="home-font" onclick="adjustFontSize(undefined, { focusId: 'home-font' })" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto">
+                  <span style="font-size: 12.5px; font-weight: 600;">A±</span>
+                </button>
+                <button type="button" class="nav-btn ${isLowLightMode ? 'nav-btn-active' : ''}" data-focus-id="home-cirio" aria-pressed="${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'home-cirio' })" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
+                  ${ICONS.candle}
+                  <span style="font-size: 12.5px; font-weight: 500;">${isLowLightMode ? 'Claro' : 'Círio'}</span>
+                </button>
+              </div>
               <div class="cross-badge">${ICONS.cross}</div>
               <h1 class="sacred-title">EXAME DE CONSCIÊNCIA</h1>
               <div class="sacred-motto" style="margin-bottom: 4px;">«Cor contritum et humiliatum, Deus, non despicies»</div>
-              <div style="font-size: 12px; color: var(--ink-muted); text-align: center; margin-bottom: 16px;">“Um coração contrito e humilhado, ó Deus, não desprezais” (Sl 50,19)</div>
+              <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-muted); text-align: center; margin-bottom: 16px;">“Um coração contrito e humilhado, ó Deus, não desprezais” (Sl 50,19)</div>
 
             <!-- Card da Última Confissão -->
             <button type="button" class="card card-interactive card-btn" onclick="openSheet('adjust-date')">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
                   <div class="rubric">ÚLTIMA CONFISSÃO</div>
-                  <div style="font-size: 16.5px; font-weight: 600; color: var(--ink-primary);">${daysText}</div>
+                  <div style="font-size: calc(16.5px * var(--text-scale, 1)); font-weight: 600; color: var(--ink-primary);">${daysText}</div>
                 </div>
                 <span style="font-size: 12px; padding: 4px 11px; border-radius: 999px; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--ink-primary); font-weight: 600; flex-shrink: 0;">Ajustar</span>
               </div>
-              ${daysText === 'Hoje' ? `
-                <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 6px;">${confessionSubtitle}</div>
+              ${(!lastConfessionDate || daysText === 'Hoje') ? `
+                <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 6px;">${confessionSubtitle}</div>
               ` : ''}
             </button>
 
@@ -2409,12 +2426,12 @@
             <div class="home-utility-grid">
               <button type="button" class="card card-interactive card-btn home-utility-card" onclick="openSheet('steps')">
                 <span class="icon-inline">${ICONS.book}</span>
-                <span style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">Os 5 Passos</span>
+                <span style="font-size: calc(14px * min(var(--text-scale, 1), 1.2)); font-weight: 600; color: var(--ink-primary);">Os 5 Passos</span>
               </button>
 
               <button type="button" class="card card-interactive card-btn home-utility-card" onclick="openSheet('prayers')">
                 <span class="icon-inline">${ICONS.scroll}</span>
-                <span style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">Orações</span>
+                <span style="font-size: calc(14px * min(var(--text-scale, 1), 1.2)); font-weight: 600; color: var(--ink-primary);">Orações</span>
               </button>
             </div>
 
@@ -2437,12 +2454,15 @@
               <div class="prayer-text">“${prayer.body}”</div>
             </div>
 
-            <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px; font-size: 12px; color: var(--ink-muted); line-height: 1.5; text-align: center;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px; font-size: calc(12.5px * min(var(--text-scale, 1), 1.15)); color: var(--ink-muted); line-height: 1.5; text-align: center;">
               <span class="icon-inline" style="color: var(--ink-muted);">${ICONS.lock}</span>
               <span>100% offline e sigiloso. Seus apontamentos são destruídos após a absolvição.</span>
             </div>
+            <div style="text-align: center; margin-top: 10px; font-size: 12px; color: var(--ink-muted); opacity: 0.78;">
+              feito por <a href="https://github.com/daniloofrs" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-strong);">@daniloofrs</a>
             </div>
-          </div>
+            </div>
+          </main>
         `;
       } else if (currentScreen === 'exam') {
         const cat = CATALOG.categories[activeCategoryIndex] || CATALOG.categories[0];
@@ -2459,7 +2479,7 @@
             </div>
           </div>
 
-          <div class="main-content" ontouchstart="handleTouchStart(event)" ontouchend="handleTouchEnd(event)">
+          <main class="main-content" ontouchstart="handleTouchStart(event)" ontouchend="handleTouchEnd(event)">
             <div class="exam-desktop-split">
               <!-- Sidebar de Categorias no Desktop -->
               <div class="exam-sidebar-categories">
@@ -2517,8 +2537,7 @@
                     <div class="category-progress-meta">
                       <span class="category-progress-text">Etapa ${activeCategoryIndex + 1} de ${CATALOG.categories.length}</span>
                       <span style="font-size: 12px; color: var(--ink-muted);">
-                        <span class="mobile-only-hint">Deslize ‹ › para navegar</span>
-                        <span class="desktop-only-hint">Atalhos: ← → · / buscar</span>
+                        ${totalSelected > 0 ? `<span>✓ Salvo neste aparelho</span>` : `<span class="mobile-only-hint">Deslize ‹ › para navegar</span><span class="desktop-only-hint">Atalhos: ← → · / buscar</span>`}
                       </span>
                     </div>
                   </div>
@@ -2544,7 +2563,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </main>
 
           ${totalSelected > 0 ? `
             <div class="floating-bar">
@@ -2582,7 +2601,7 @@
             </div>
           </div>
 
-          <div class="main-content">
+          <main class="main-content">
             <div class="reading-column">
             <h1 class="sr-only">No Confessionário</h1>
             <div style="text-align: center; margin-bottom: 12px;">
@@ -2659,12 +2678,12 @@
               </button>
             </div>
             </div>
-          </div>
+          </main>
         `;
       } else if (currentScreen === 'peace') {
         const thanks = CATALOG.prayers.find(p => p.id === 'acao-gracas');
         app.innerHTML = `
-          <div class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
+          <main class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
             <div class="reading-column">
             <div class="cross-badge" style="width: 60px; height: 60px; border-radius: 30px; margin-bottom: 16px;">${ICONS.cross}</div>
             <h1 class="sacred-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</h1>
@@ -2685,7 +2704,7 @@
               Voltar à Paz de Cristo
             </button>
             </div>
-          </div>
+          </main>
         `;
       }
     }
