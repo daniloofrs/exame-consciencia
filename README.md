@@ -115,3 +115,5 @@ Além do PWA, o repositório mantém uma versão nativa em Swift 6 e SwiftUI em 
 ---
 
 Feito por [@danilo.code](https://instagram.com/danilo.code) · Licença [MIT](LICENSE)
+
+*Sob a intercessão de São Carlo Acutis.*

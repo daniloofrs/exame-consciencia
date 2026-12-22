@@ -1,4 +1,4 @@
-const CACHE_NAME = 'exame-consciencia-v9';
+const CACHE_NAME = 'exame-consciencia-v10';
 const STATIC_ASSETS = [
   './',
   'index.html',
@@ -10,7 +10,8 @@ const STATIC_ASSETS = [
   'icons/icon-512.png',
   'icons/maskable-512.png',
   'icons/apple-touch-icon.png',
-  'icons/favicon-32.png'
+  'icons/favicon-32.png',
+  'icons/carlo-acutis.png'
 ];
 
 // Pre-cache static shell on install

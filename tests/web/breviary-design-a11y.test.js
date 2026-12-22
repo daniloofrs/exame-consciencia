@@ -31,7 +31,7 @@ test('Install banner is restricted to home screen so it never blocks exam floati
 
 test('Service worker uses cache version v6 and HTML links new icon kit', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'docs/sw.js'), 'utf8');
-  assert.match(sw, /exame-consciencia-v[6-9]/);
+  assert.match(sw, /exame-consciencia-v(?:[6-9]|[1-9]\d+)/);
   const content = html();
   assert.match(content, /icons\/apple-touch-icon\.png/);
   assert.match(content, /icons\/favicon-32\.png/);
