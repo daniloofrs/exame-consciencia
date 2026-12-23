@@ -44,7 +44,20 @@ test('Confessional screen supports Resumo / Completa view mode toggle', () => {
   assert.match(html, /confession_view_mode/);
 });
 
-test('Service worker cache is bumped to v11+', () => {
+test('Service worker cache is bumped to v12+', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'docs/sw.js'), 'utf8');
-  assert.match(sw, /exame-consciencia-v(?:1[1-9]|[2-9]\d+)/);
+  assert.match(sw, /exame-consciencia-v(?:1[2-9]|[2-9]\d+)/);
+});
+
+test('P1/P2 parish polish fixes: no raw U+2715 glyph, stem search, banner padding, fade, declarative Completa, no-jump contrition', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'docs/index.html'), 'utf8');
+  assert.ok(!html.includes('\u2715'), 'docs/index.html must not contain raw U+2715 glyph (use inline SVG or &times;)');
+  assert.match(html, /function normalizeSearchText\(/);
+  assert.match(html, /const SEARCH_SYNONYMS =/);
+  assert.match(html, /body\.has-install-banner \.main-content/);
+  assert.match(html, /function toConfessionStatement\(/);
+  assert.match(html, /\.sheet-scroll-fade/);
+  assert.match(html, /id="contrition-text"/);
+  assert.match(html, /linear-gradient\(to top, var\(--bg-canvas\)/);
+  assert.match(html, /top: 88px;/);
 });

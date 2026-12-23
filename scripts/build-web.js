@@ -211,11 +211,11 @@ const htmlContent = `<!DOCTYPE html>
       }
       .exam-sidebar-categories {
         position: sticky;
-        top: 64px;
+        top: 88px;
         display: flex;
         flex-direction: column;
         gap: 8px;
-        max-height: calc(100vh - 152px);
+        max-height: calc(100vh - 176px);
         overflow-y: auto;
         padding-right: 8px;
       }
@@ -236,12 +236,10 @@ const htmlContent = `<!DOCTYPE html>
         transform: none;
         width: 100%;
         max-width: 100%;
-        padding: 12px 16px 16px 280px;
-        background: var(--bg-nav);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-top: 1px solid var(--border-subtle);
-        pointer-events: auto;
+        padding: 20px 16px 16px 280px;
+        background: linear-gradient(to top, var(--bg-canvas) 62%, transparent);
+        border-top: none;
+        pointer-events: none;
       }
       .desktop-only-hint {
         display: inline;
@@ -451,6 +449,15 @@ const htmlContent = `<!DOCTYPE html>
     .sheet-card * {
       scrollbar-width: thin;
       scrollbar-color: var(--gold-scroll) transparent;
+    }
+    .sheet-scroll-fade {
+      padding-right: 8px;
+      padding-bottom: 18px;
+      -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+    }
+    body.has-install-banner .main-content {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 196px);
     }
     .exam-sidebar-categories::-webkit-scrollbar,
     .sheet-card *::-webkit-scrollbar {
@@ -1304,7 +1311,7 @@ const htmlContent = `<!DOCTYPE html>
       </div>
       <div class="install-banner-actions">
         <button type="button" class="btn-install-cta" onclick="openInstallGuide()">Como Instalar</button>
-        <button type="button" class="btn-install-dismiss" onclick="dismissInstallBanner()" aria-label="Fechar">✕</button>
+        <button type="button" class="btn-install-dismiss" onclick="dismissInstallBanner()" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
     </div>
   </div>
@@ -1351,7 +1358,8 @@ const htmlContent = `<!DOCTYPE html>
       plusSquare: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>',
       check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
       moreVert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>',
-      download: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+      download: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+      close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
     };
 
     function escapeHtml(str) {
@@ -1535,6 +1543,7 @@ const htmlContent = `<!DOCTYPE html>
     function dismissInstallBanner() {
       const banner = document.getElementById('install-banner');
       if (banner) banner.style.display = 'none';
+      document.body.classList.remove('has-install-banner');
       localStorage.setItem('pwa_install_dismissed', 'true');
       render();
     }
@@ -1547,13 +1556,11 @@ const htmlContent = `<!DOCTYPE html>
       const isStandalone = isStandaloneApp();
       const dismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
       const banner = document.getElementById('install-banner');
+      const visible = Boolean(banner && currentScreen === 'home' && !isStandalone && !dismissed && pwaVisitCount >= 2);
       if (banner) {
-        if (currentScreen === 'home' && !isStandalone && !dismissed && pwaVisitCount >= 2) {
-          banner.style.display = 'block';
-        } else {
-          banner.style.display = 'none';
-        }
+        banner.style.display = visible ? 'block' : 'none';
       }
+      document.body.classList.toggle('has-install-banner', visible);
     }
 
     // Sacred Privacy Shield & Overlay Accessibility State
@@ -1875,8 +1882,19 @@ const htmlContent = `<!DOCTYPE html>
       try {
         localStorage.setItem('contrition_formula', formula);
       } catch (e) {}
-      render();
-      focusAfterRender('contrition-' + formula);
+      const textEl = document.getElementById('contrition-text');
+      const breveBtn = document.querySelector('[data-focus-id="contrition-breve"]');
+      const tradBtn = document.querySelector('[data-focus-id="contrition-tradicional"]');
+      if (textEl && breveBtn && tradBtn) {
+        textEl.textContent = '“' + (CONTRITION_FORMULAS[formula] || CONTRITION_FORMULAS.breve) + '”';
+        breveBtn.classList.toggle('active', formula === 'breve');
+        breveBtn.setAttribute('aria-pressed', String(formula === 'breve'));
+        tradBtn.classList.toggle('active', formula === 'tradicional');
+        tradBtn.setAttribute('aria-pressed', String(formula === 'tradicional'));
+      } else {
+        render();
+        focusAfterRender('contrition-' + formula);
+      }
       announce('Fórmula do Ato de Contrição: ' + (formula === 'breve' ? 'Breve' : 'Tradicional') + '.');
     }
 
@@ -2008,7 +2026,7 @@ const htmlContent = `<!DOCTYPE html>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Orações do Breviário</div>
             <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 3px;">Orações da Igreja para preparação e recolhimento</div>
           </div>
-          <div style="max-height: 60vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 14px;">
+          <div class="sheet-scroll-fade" style="max-height: 60vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 14px;">
             \${CATALOG.prayers.map(p => \`
               <div class="card" style="margin: 0; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle);">
                 <div class="rubric" style="color: var(--gold);">\${p.title.toUpperCase()}</div>
@@ -2133,7 +2151,7 @@ const htmlContent = `<!DOCTYPE html>
           </div>
           <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;">
             \${[0, 7, 30, 90].map(d => \`
-              <button type="button" class="pill-cat" onclick="saveManualDays(\${d})">\${d === 0 ? 'Hoje' : d + ' dias'}</button>
+              <button type="button" class="pill-cat \${currentDays === d ? 'active' : ''}" aria-pressed="\${currentDays === d}" onclick="saveManualDays(\${d})">\${d === 0 ? 'Hoje' : d + ' dias'}</button>
             \`).join('')}
           </div>
           <div style="margin-bottom: 16px;">
@@ -2336,21 +2354,64 @@ const htmlContent = `<!DOCTYPE html>
       setScreen('peace');
     }
 
+    function normalizeSearchText(str) {
+      return String(str || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+    }
+
+    const SEARCH_SYNONYMS = {
+      mentira: ['menti', 'falso', 'engano', 'caluni', 'exager'],
+      mentir: ['menti', 'falso', 'engano'],
+      fofoca: ['fofoca', 'maledicen', 'critic', 'defeit'],
+      raiva: ['ira', 'odio', 'rancor', 'impaci', 'gross', 'briga', 'violenc', 'irrit'],
+      odio: ['odio', 'rancor', 'vinganc', 'perdoar'],
+      preguica: ['preguic', 'acidia', 'procrastin', 'desleix', 'comodism'],
+      celular: ['celular', 'telas', 'redes', 'entretenimento'],
+      internet: ['telas', 'redes', 'pornog', 'celular'],
+      sexo: ['sexu', 'impureza', 'castidad', 'fornic', 'adulter', 'masturb', 'pornog', 'luxuri'],
+      roubo: ['roub', 'furt', 'restitu', 'fraude', 'divid'],
+      roubar: ['roub', 'furt'],
+      inveja: ['invej', 'cobic', 'bens alheios'],
+      orgulho: ['orgulh', 'soberb', 'vaidad', 'arroganc'],
+      vaidade: ['vaidad', 'orgulh', 'soberb', 'elogio'],
+      missa: ['missa', 'doming', 'santissimo'],
+      aborto: ['abort', 'eutanas'],
+      bebida: ['bebid', 'alcool', 'drogas', 'gula'],
+      briga: ['discuss', 'violenc', 'agress', 'ira', 'insult'],
+      traicao: ['adulter', 'fornic', 'segred'],
+      pecado: ['pecad', 'mortal', 'venial', 'falta']
+    };
+
+    function toConfessionStatement(text) {
+      return String(text || '').trim().replace(/\\?\\s*$/, '.');
+    }
+
     function renderExamResultsHTML() {
       const cat = CATALOG.categories[activeCategoryIndex] || CATALOG.categories[0];
       let questionsToDisplay = [];
       let matchingCustomSins = [];
 
       if (searchQuery) {
-        const qLower = searchQuery.toLowerCase();
+        const qNorm = normalizeSearchText(searchQuery.trim());
+        const terms = new Set([qNorm]);
+        Object.keys(SEARCH_SYNONYMS).forEach(key => {
+          if (qNorm === key || (qNorm.length >= 3 && key.startsWith(qNorm)) || qNorm.includes(key)) {
+            SEARCH_SYNONYMS[key].forEach(t => terms.add(t));
+          }
+        });
+        const termList = Array.from(terms).filter(Boolean);
         CATALOG.categories.forEach(c => {
+          const catNorm = normalizeSearchText(c.title + ' ' + (c.subtitle || ''));
           c.questions.forEach(q => {
-            if (q.text.toLowerCase().includes(qLower) || c.title.toLowerCase().includes(qLower)) {
+            const hay = normalizeSearchText(q.text + ' ' + (q.confessionText || '') + ' ' + q.commandmentLabel) + ' ' + catNorm;
+            if (termList.some(t => hay.includes(t))) {
               questionsToDisplay.push({ ...q, categoryTitle: c.title });
             }
           });
         });
-        matchingCustomSins = customSins.filter(cs => cs.text.toLowerCase().includes(qLower) || 'falta pessoal'.includes(qLower));
+        matchingCustomSins = customSins.filter(cs => {
+          const hay = normalizeSearchText(cs.text) + ' falta pessoal';
+          return termList.some(t => hay.includes(t));
+        });
       } else {
         questionsToDisplay = cat.questions;
       }
@@ -2366,7 +2427,7 @@ const htmlContent = `<!DOCTYPE html>
           \${totalFound === 0 ? \`
             <div class="card" style="text-align: center; padding: 28px 16px;">
               <div style="font-size: calc(16px * var(--text-scale, 1)); font-weight: 600; color: var(--ink-primary); margin-bottom: 4px;">Nenhuma falta encontrada</div>
-              <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-secondary);">Tente outra palavra ou toque no ✕ para voltar às categorias.</div>
+              <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-secondary);">Tente outra palavra ou toque no botão Limpar (&times;) para voltar às categorias.</div>
             </div>
           \` : ''}
           \${matchingCustomSins.map(cs => {
@@ -2461,7 +2522,7 @@ const htmlContent = `<!DOCTYPE html>
                     <div style="flex: 1;">
                       <div class="body-text">• \${escapeHtml(cs.text)}</div>
                     </div>
-                    <button type="button" onclick="removeCustomSin('\${cs.id}')" aria-label="Remover falta pessoal" style="background: none; border: none; color: var(--danger); font-size: 15px; cursor: pointer; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">✕</button>
+                    <button type="button" onclick="removeCustomSin('\${cs.id}')" aria-label="Remover falta pessoal" style="background: none; border: none; color: var(--danger); cursor: pointer; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;">\${ICONS.close}</button>
                   </div>
                   <div class="note-box" style="margin-top: 8px;">
                     <input 
@@ -2509,8 +2570,8 @@ const htmlContent = `<!DOCTYPE html>
                   \${ICONS.shield}
                   <span class="nav-btn-label" style="font-size: 12.5px; font-weight: 500;">Ocultar</span>
                 </button>
-                <button type="button" class="nav-btn" data-focus-id="home-font" onclick="adjustFontSize(undefined, { focusId: 'home-font' })" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto">
-                  <span style="font-size: 12.5px; font-weight: 600;">A±</span>
+                <button type="button" class="nav-btn \${textSizeMultiplier > 1.05 ? 'nav-btn-active' : ''}" data-focus-id="home-font" onclick="adjustFontSize(undefined, { focusId: 'home-font' })" title="Ajustar tamanho do texto (\${Math.round(textSizeMultiplier * 100)}%)" aria-label="Ajustar tamanho do texto, atual \${Math.round(textSizeMultiplier * 100)}%">
+                  <span style="font-size: 12.5px; font-weight: 600;">\${textSizeMultiplier >= 1.25 ? 'A++' : (textSizeMultiplier > 1.05 ? 'A+' : 'A±')}</span>
                 </button>
                 <button type="button" class="nav-btn \${isLowLightMode ? 'nav-btn-active' : ''}" data-focus-id="home-cirio" aria-pressed="\${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'home-cirio' })" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
                   \${ICONS.candle}
@@ -2591,8 +2652,8 @@ const htmlContent = `<!DOCTYPE html>
               <div class="prayer-text">“\${prayer.body}”</div>
             </div>
 
-            <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px; font-size: calc(12.5px * min(var(--text-scale, 1), 1.15)); color: var(--ink-muted); line-height: 1.5; text-align: center;">
-              <span class="icon-inline" style="color: var(--ink-muted);">\${ICONS.lock}</span>
+            <div style="display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin-top: 20px; font-size: calc(12.5px * min(var(--text-scale, 1), 1.15)); color: var(--ink-muted); line-height: 1.5; text-align: center;">
+              <span class="icon-inline" style="color: var(--ink-muted); margin-top: 2px;">\${ICONS.lock}</span>
               <span>100% offline e sigiloso. Toque no escudo para ocultar a tela a qualquer momento.</span>
             </div>
             <div style="text-align: center; margin-top: 10px; font-size: 12px; color: var(--ink-muted); opacity: 0.78; line-height: 1.6;">
@@ -2666,7 +2727,7 @@ const htmlContent = `<!DOCTYPE html>
                     value="\${escapeHtml(searchQuery)}" 
                     oninput="filterQuestions(this.value)"
                   />
-                  <button type="button" id="search-clear-btn" class="search-clear" style="display: \${searchQuery ? 'flex' : 'none'};" onclick="clearSearchInput()" aria-label="Limpar busca">✕</button>
+                  <button type="button" id="search-clear-btn" class="search-clear" style="display: \${searchQuery ? 'flex' : 'none'};" onclick="clearSearchInput()" aria-label="Limpar busca">\${ICONS.close}</button>
                 </div>
 
                 <!-- Cabeçalho da Etapa Atual (oculto durante busca) -->
@@ -2777,7 +2838,7 @@ const htmlContent = `<!DOCTYPE html>
 
             \${markedList.map(item => {
               const isConfessed = confessedQuestions.has(item.id);
-              const displayText = (confessionViewMode === 'resumo' && item.confessionText) ? item.confessionText : item.text;
+              const displayText = (confessionViewMode === 'resumo' && item.confessionText) ? item.confessionText : toConfessionStatement(item.text);
               return \`
                 <button type="button" class="card card-interactive card-btn \${isConfessed ? 'dimmed' : ''}" data-focus-id="conf-\${item.id}" role="checkbox" aria-checked="\${isConfessed}" onclick="toggleConfessed('\${item.id}')">
                   <div style="display: flex; gap: 12px; align-items: flex-start;">
@@ -2805,11 +2866,11 @@ const htmlContent = `<!DOCTYPE html>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
                 <span class="rubric" style="margin-bottom: 0;">ATO DE CONTRIÇÃO</span>
                 <div style="display: flex; gap: 8px;">
-                  <button type="button" data-focus-id="contrition-breve" class="pill-cat \${contritionFormula === 'breve' ? 'active' : ''}" style="min-height: 44px; padding: 8px 16px; font-size: 13px;" onclick="setContritionFormula('breve')">Breve</button>
-                  <button type="button" data-focus-id="contrition-tradicional" class="pill-cat \${contritionFormula === 'tradicional' ? 'active' : ''}" style="min-height: 44px; padding: 8px 16px; font-size: 13px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
+                  <button type="button" data-focus-id="contrition-breve" class="pill-cat \${contritionFormula === 'breve' ? 'active' : ''}" aria-pressed="\${contritionFormula === 'breve'}" style="min-height: 44px; padding: 8px 16px; font-size: 13px;" onclick="setContritionFormula('breve')">Breve</button>
+                  <button type="button" data-focus-id="contrition-tradicional" class="pill-cat \${contritionFormula === 'tradicional' ? 'active' : ''}" aria-pressed="\${contritionFormula === 'tradicional'}" style="min-height: 44px; padding: 8px 16px; font-size: 13px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
                 </div>
               </div>
-              <div class="prayer-text">
+              <div id="contrition-text" class="prayer-text">
                 “\${CONTRITION_FORMULAS[contritionFormula] || CONTRITION_FORMULAS.breve}”
               </div>
             </div>
