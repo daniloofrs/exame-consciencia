@@ -1,9 +1,9 @@
 # Exame de Consciência — Breviário Católico
 
-> Aplicativo web progressivo (PWA) católico, gratuito e de código aberto (MIT), feito para preparação prática e confidencial para o Sacramento da Confissão. Funciona 100% offline, sem login, sem servidor e sem anúncios.
+> Aplicativo web progressivo (PWA) católico, gratuito, feito para preparação prática e confidencial para o Sacramento da Confissão. Funciona 100% offline, sem login, sem servidor e sem anúncios.
 
 - URL oficial: https://daniloofrs.github.io/exame-consciencia/
-- Repositório (código aberto MIT): https://github.com/daniloofrs/exame-consciencia
+- Direitos: Todos os direitos reservados (Danilo / @danilo.code)
 - Idioma: Português (Brasil)
 - Preço: Gratuito (sem cadastro, sem compras internas, sem anúncios)
 - Autor: Danilo (@danilo.code)
