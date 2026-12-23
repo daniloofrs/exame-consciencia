@@ -13,6 +13,19 @@ test('HTML includes exact manual days input and preserves quick shortcuts', () =
   assert.match(content, /function saveManualDays\(/);
 });
 
+test('HTML uses native date picker with live days preview and collapsible manual days', () => {
+  const content = html();
+  assert.match(content, /id="confession-date-input"/);
+  assert.match(content, /type="date"/);
+  assert.match(content, /id="confession-date-preview"/);
+  assert.match(content, /id="toggle-manual-days-btn"/);
+  assert.match(content, /id="manual-days-section"/);
+  assert.match(content, /function onConfessionDateInput\(/);
+  assert.match(content, /function submitConfessionDate\(/);
+  assert.match(content, /function daysSinceDate\(/);
+  assert.match(content, /function formatConfessionHomeDisplay\(/);
+});
+
 test('Catalog defines Pecados Veniais category with 12 questions and CIC 1458 note', () => {
   const catalog = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'src/data/examination_catalog.json'), 'utf8')

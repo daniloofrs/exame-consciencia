@@ -1532,12 +1532,65 @@ const htmlContent = `<!DOCTYPE html>
       }
     }
 
+    function getLocalDateParts(date) {
+      return { y: date.getFullYear(), m: date.getMonth(), d: date.getDate() };
+    }
+
+    function toLocalDateInputValue(dateOrStr) {
+      const d = dateOrStr instanceof Date ? dateOrStr : new Date(dateOrStr);
+      if (isNaN(d.getTime())) return '';
+      const y = String(d.getFullYear()).padStart(4, '0');
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+
+    function parseLocalDateInput(value) {
+      if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
+      const parts = value.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+      if (d.getFullYear() !== parts[0] || d.getMonth() !== parts[1] - 1 || d.getDate() !== parts[2]) {
+        return null;
+      }
+      return d;
+    }
+
+    function daysSinceDate(dateOrStr) {
+      if (!dateOrStr) return null;
+      const targetDate = dateOrStr instanceof Date ? dateOrStr : new Date(dateOrStr);
+      if (isNaN(targetDate.getTime())) return null;
+      const today = getLocalDateParts(new Date());
+      const target = getLocalDateParts(targetDate);
+      const diffMs = Date.UTC(today.y, today.m, today.d) - Date.UTC(target.y, target.m, target.d);
+      return Math.max(0, Math.round(diffMs / 86400000));
+    }
+
+    function formatShortDate(dateOrStr) {
+      const d = dateOrStr instanceof Date ? dateOrStr : new Date(dateOrStr);
+      if (isNaN(d.getTime())) return '';
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const nowYear = new Date().getFullYear();
+      if (d.getFullYear() !== nowYear) {
+        return day + '/' + month + '/' + d.getFullYear();
+      }
+      return day + '/' + month;
+    }
+
     function formatDaysSince(dateStr) {
       if (!dateStr) return 'Nenhuma confissão registrada';
-      const days = Math.max(0, Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000));
+      const days = daysSinceDate(dateStr);
+      if (days === null) return 'Nenhuma confissão registrada';
       if (days === 0) return 'Hoje';
       if (days === 1) return 'Ontem (há 1 dia)';
       return 'Há ' + days + ' dias';
+    }
+
+    function formatConfessionHomeDisplay(dateStr) {
+      if (!dateStr) return 'Nenhuma confissão registrada';
+      const shortDate = formatShortDate(dateStr);
+      const label = formatDaysSince(dateStr);
+      return shortDate ? label + ' · ' + shortDate : label;
     }
 
     // PWA Installation Guide State & Handlers
@@ -2148,40 +2201,69 @@ const htmlContent = `<!DOCTYPE html>
           <button type="button" class="btn-secondary" onclick="closeSheet()">Fechar</button>
         \`;
       } else if (type === 'adjust-date') {
-        const currentDays = lastConfessionDate
-          ? Math.max(0, Math.floor((Date.now() - new Date(lastConfessionDate).getTime()) / 86400000))
-          : '';
+        const todayIso = toLocalDateInputValue(new Date());
+        const initialDateVal = lastConfessionDate
+          ? (toLocalDateInputValue(lastConfessionDate) || todayIso)
+          : todayIso;
+        const currentDays = lastConfessionDate ? daysSinceDate(lastConfessionDate) : null;
+        const initialPreview = currentDays === null
+          ? 'Hoje (0 dias)'
+          : formatDaysSince(lastConfessionDate);
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
             <div class="rubric">REGISTRO SACRAMENTAL</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700;">Data da Última Confissão</div>
-            <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 4px;">Há quantos dias aproximadamente você se confessou?</div>
+            <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 4px;">Escolha a data no calendário ou use um atalho</div>
           </div>
-          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;">
+          <div id="confession-quick-chips" style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;">
             \${[0, 7, 30, 90].map(d => \`
-              <button type="button" class="pill-cat \${currentDays === d ? 'active' : ''}" aria-pressed="\${currentDays === d}" onclick="saveManualDays(\${d})">\${d === 0 ? 'Hoje' : d + ' dias'}</button>
+              <button type="button" class="pill-cat \${currentDays === d ? 'active' : ''}" data-days="\${d}" aria-pressed="\${currentDays === d}" onclick="saveManualDays(\${d})">\${d === 0 ? 'Hoje' : d + ' dias'}</button>
             \`).join('')}
           </div>
-          <div style="margin-bottom: 16px;">
-            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 8px; text-align: left;">Ou informe a quantidade exata de dias:</div>
+          <div style="margin-bottom: 12px;">
+            <label for="confession-date-input" style="display: block; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 8px; text-align: left;">Data da última confissão:</label>
             <div style="display: flex; gap: 8px;">
               <input
-                type="number"
-                id="manual-days-input"
-                aria-label="Quantidade exata de dias desde a última confissão"
+                type="date"
+                id="confession-date-input"
+                aria-label="Data da última confissão"
                 class="search-input"
-                style="padding-left: 14px;"
-                min="0"
-                max="36500"
-                step="1"
-                inputmode="numeric"
-                placeholder="Ex: 19"
-                value="\${currentDays}"
-                onkeydown="if(event.key==='Enter'){submitManualDays();}"
+                style="padding: 0 14px; font-size: max(16px, calc(16px * var(--text-scale, 1))); color-scheme: inherit;"
+                max="\${todayIso}"
+                value="\${initialDateVal}"
+                oninput="onConfessionDateInput()"
+                onchange="onConfessionDateInput()"
+                onkeydown="if(event.key==='Enter'){submitConfessionDate();}"
               />
-              <button type="button" class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
+              <button type="button" class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitConfessionDate()">Salvar</button>
             </div>
-            <div id="manual-days-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 8px; text-align: left;">Informe um número inteiro de 0 a 36500 dias.</div>
+            <div id="confession-date-preview" aria-live="polite" style="font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; color: var(--gold); margin-top: 8px; text-align: left;">\${initialPreview}</div>
+            <div id="confession-date-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 6px; text-align: left;">Escolha uma data válida até hoje.</div>
+          </div>
+          <div style="text-align: left; margin-bottom: 14px;">
+            <button type="button" id="toggle-manual-days-btn" aria-expanded="false" aria-controls="manual-days-section" onclick="toggleManualDaysInput()" style="background: none; border: none; padding: 6px 0; min-height: 44px; font-size: 12.5px; color: var(--ink-secondary); text-decoration: underline; cursor: pointer; font-family: inherit;">Ou informar em dias</button>
+            <div id="manual-days-section" style="display: none; margin-top: 6px;">
+              <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 8px;">Quantidade exata de dias:</div>
+              <div style="display: flex; gap: 8px;">
+                <input
+                  type="number"
+                  id="manual-days-input"
+                  aria-label="Quantidade exata de dias desde a última confissão"
+                  class="search-input"
+                  style="padding-left: 14px;"
+                  min="0"
+                  max="36500"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="Ex: 19"
+                  value="\${currentDays === null ? '' : currentDays}"
+                  oninput="onManualDaysInput()"
+                  onkeydown="if(event.key==='Enter'){submitManualDays();}"
+                />
+                <button type="button" class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
+              </div>
+              <div id="manual-days-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 8px; text-align: left;">Informe um número inteiro de 0 a 36500 dias.</div>
+            </div>
           </div>
           <div style="display: flex; gap: 10px;">
             <button type="button" class="btn-secondary" style="flex: 1;" onclick="clearConfessionDate()">Limpar registro</button>
@@ -2317,13 +2399,108 @@ const htmlContent = `<!DOCTYPE html>
       lastTriggerEl = null;
     }
 
-    function saveManualDays(days) {
+    function updateConfessionChipsHighlight(activeDays) {
+      const container = document.getElementById('confession-quick-chips');
+      if (!container) return;
+      container.querySelectorAll('.pill-cat').forEach(btn => {
+        const isMatch = activeDays !== null && Number(btn.getAttribute('data-days')) === activeDays;
+        btn.classList.toggle('active', isMatch);
+        btn.setAttribute('aria-pressed', String(isMatch));
+      });
+    }
+
+    function onConfessionDateInput() {
+      const dateInput = document.getElementById('confession-date-input');
+      const preview = document.getElementById('confession-date-preview');
+      const err = document.getElementById('confession-date-error');
+      const daysInput = document.getElementById('manual-days-input');
+      if (!dateInput) return;
+      const parsed = parseLocalDateInput(dateInput.value);
+      const todayParts = getLocalDateParts(new Date());
+      const todayNoon = new Date(todayParts.y, todayParts.m, todayParts.d, 12, 0, 0, 0);
+      if (!parsed || parsed.getTime() > todayNoon.getTime()) {
+        if (err) err.style.display = 'block';
+        if (preview) preview.textContent = '';
+        updateConfessionChipsHighlight(null);
+        return;
+      }
+      if (err) err.style.display = 'none';
+      const days = daysSinceDate(parsed);
+      if (preview) {
+        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(parsed.toISOString());
+      }
+      if (daysInput) daysInput.value = String(days);
+      updateConfessionChipsHighlight(days);
+    }
+
+    function onManualDaysInput() {
+      const daysInput = document.getElementById('manual-days-input');
+      const dateInput = document.getElementById('confession-date-input');
+      const preview = document.getElementById('confession-date-preview');
+      const err = document.getElementById('manual-days-error');
+      if (!daysInput) return;
+      const raw = (daysInput.value || '').trim();
+      if (!/^\\d+$/.test(raw)) return;
+      const days = Number(raw);
+      if (days < 0 || days > 36500) return;
+      if (err) err.style.display = 'none';
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, 12, 0, 0, 0);
+      if (dateInput) dateInput.value = toLocalDateInputValue(target);
+      if (preview) {
+        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(target.toISOString());
+      }
+      updateConfessionChipsHighlight(days);
+    }
+
+    function toggleManualDaysInput() {
+      const section = document.getElementById('manual-days-section');
+      const btn = document.getElementById('toggle-manual-days-btn');
+      if (!section || !btn) return;
+      const isOpen = section.style.display !== 'none';
+      section.style.display = isOpen ? 'none' : 'block';
+      btn.setAttribute('aria-expanded', String(!isOpen));
+      btn.textContent = isOpen ? 'Ou informar em dias' : 'Ocultar campo de dias';
+      if (!isOpen) {
+        const input = document.getElementById('manual-days-input');
+        if (input) input.focus();
+      }
+    }
+
+    function saveConfessionDateObj(localDate) {
       triggerHaptic('light');
-      const targetDate = new Date(Date.now() - days * 86400000).toISOString();
-      lastConfessionDate = targetDate;
-      localStorage.setItem('last_confession_date', targetDate);
+      const iso = new Date(
+        localDate.getFullYear(),
+        localDate.getMonth(),
+        localDate.getDate(),
+        12, 0, 0, 0
+      ).toISOString();
+      lastConfessionDate = iso;
+      localStorage.setItem('last_confession_date', iso);
       closeSheet();
       render();
+    }
+
+    function submitConfessionDate() {
+      const input = document.getElementById('confession-date-input');
+      const err = document.getElementById('confession-date-error');
+      if (!input) return;
+      const parsed = parseLocalDateInput(input.value);
+      const todayParts = getLocalDateParts(new Date());
+      const todayNoon = new Date(todayParts.y, todayParts.m, todayParts.d, 12, 0, 0, 0);
+      if (!parsed || parsed.getTime() > todayNoon.getTime()) {
+        if (err) err.style.display = 'block';
+        input.focus();
+        return;
+      }
+      if (err) err.style.display = 'none';
+      saveConfessionDateObj(parsed);
+    }
+
+    function saveManualDays(days) {
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, 12, 0, 0, 0);
+      saveConfessionDateObj(target);
     }
 
     function submitManualDays() {
@@ -2565,8 +2742,9 @@ const htmlContent = `<!DOCTYPE html>
         const isStandalone = isStandaloneApp();
         const isInstallDismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
         const daysText = formatDaysSince(lastConfessionDate);
+        const confessionDisplay = formatConfessionHomeDisplay(lastConfessionDate);
         const confessionSubtitle = !lastConfessionDate
-          ? 'Toque para informar há quantos dias foi sua última confissão'
+          ? 'Toque para escolher a data da sua última confissão'
           : (daysText === 'Hoje'
             ? 'Você se confessou hoje. Permaneça na paz e na graça de Deus.'
             : 'Tempo oportuno para recolhimento e reconciliação');
@@ -2596,7 +2774,7 @@ const htmlContent = `<!DOCTYPE html>
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
                   <div class="rubric">ÚLTIMA CONFISSÃO</div>
-                  <div style="font-size: calc(16.5px * var(--text-scale, 1)); font-weight: 600; color: var(--ink-primary);">\${daysText}</div>
+                  <div style="font-size: calc(16.5px * var(--text-scale, 1)); font-weight: 600; color: var(--ink-primary);">\${confessionDisplay}</div>
                 </div>
                 <span style="font-size: 12px; padding: 4px 11px; border-radius: 999px; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--ink-primary); font-weight: 600; flex-shrink: 0;">Ajustar</span>
               </div>
