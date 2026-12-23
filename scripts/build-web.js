@@ -1363,6 +1363,8 @@ const htmlContent = `<!DOCTYPE html>
         .replace(/'/g, '&#39;');
     }
 
+    const APP_SHARE_URL = 'https://daniloofrs.github.io/exame-consciencia/';
+
     // State Management
     let currentScreen = 'home'; // 'home' | 'exam' | 'confession' | 'peace'
     let selectedQuestions = new Set();
@@ -1372,7 +1374,52 @@ const htmlContent = `<!DOCTYPE html>
     let activeCategoryIndex = 0;
     let lastConfessionDate = localStorage.getItem('last_confession_date') || null;
     let textSizeMultiplier = parseFloat(localStorage.getItem('text_size_multiplier')) || 1.0;
+    let confessionViewMode = localStorage.getItem('confession_view_mode') || 'resumo';
+    if (confessionViewMode !== 'resumo' && confessionViewMode !== 'completa') {
+      confessionViewMode = 'resumo';
+    }
     let searchQuery = '';
+
+    function setConfessionViewMode(mode) {
+      confessionViewMode = mode === 'completa' ? 'completa' : 'resumo';
+      try { localStorage.setItem('confession_view_mode', confessionViewMode); } catch (e) {}
+      triggerHaptic('light');
+      render();
+      focusAfterRender('conf-mode-' + confessionViewMode);
+      announce(confessionViewMode === 'resumo' ? 'Exibindo resumo em primeira pessoa.' : 'Exibindo texto completo.');
+    }
+
+    async function shareApp() {
+      triggerHaptic('light');
+      const shareData = {
+        title: 'Exame de Consciência',
+        text: 'Guia católico de exame de consciência, 100% offline e sigiloso.',
+        url: APP_SHARE_URL
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          announce('Link compartilhado.');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      openSheet('share');
+    }
+
+    function copyShareLink() {
+      triggerHaptic('light');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(APP_SHARE_URL)
+          .then(() => {
+            announce('Link copiado para a área de transferência.');
+            const btn = document.getElementById('copy-share-btn');
+            if (btn) btn.textContent = '✓ Link copiado';
+          })
+          .catch(() => {});
+      }
+    }
 
     let activeSheetType = null;
     let storageWarning = false;
@@ -1948,6 +1995,9 @@ const htmlContent = `<!DOCTYPE html>
                 <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-primary); line-height: 1.5;">\${rawSteps.mortalSinNote}</div>
               </div>
             \` : ''}
+            <div style="font-size: calc(12px * var(--text-scale, 1)); color: var(--ink-muted); line-height: 1.45; padding: 2px 4px;">
+              Discrição na igreja: ative o <strong>Modo Círio</strong> para reduzir o brilho e toque no botão <strong>Ocultar</strong> (escudo) no topo para esconder a tela a qualquer momento.
+            </div>
           </div>
           <button type="button" class="btn-primary" onclick="closeSheet()">Compreendi</button>
         \`;
@@ -2009,8 +2059,35 @@ const htmlContent = `<!DOCTYPE html>
               <button type="button" class="btn-secondary" onclick="openSheet('steps')">Os 5 Passos</button>
               <button type="button" class="btn-secondary" onclick="openSheet('prayers')">Orações</button>
             </div>
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="shareApp()">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Compartilhar aplicativo</div>
+                  <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Envie o link para a paróquia ou amigos</div>
+                </div>
+                <span class="icon-inline">\${ICONS.share}</span>
+              </div>
+            </button>
           </div>
           <button type="button" class="btn-primary" onclick="closeSheet()">Concluir</button>
+        \`;
+      } else if (type === 'share') {
+        const waText = encodeURIComponent('Guia católico de exame de consciência, 100% offline e sigiloso: ' + APP_SHARE_URL);
+        content.innerHTML = \`
+          <div style="text-align: center; margin-bottom: 16px;">
+            <div class="rubric">COMPARTILHAR</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Enviar o Aplicativo</div>
+            <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 4px;">Gratuito, sem anúncios e 100% offline</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+            <input type="text" readonly class="search-input" style="padding-left: 14px; padding-right: 14px; font-size: 13px;" aria-label="Link do aplicativo" value="\${APP_SHARE_URL}" onclick="this.select()" />
+            <button type="button" id="copy-share-btn" class="btn-primary" onclick="copyShareLink()">Copiar link</button>
+            <a href="https://wa.me/?text=\${waText}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration: none; min-height: 44px;">
+              \${ICONS.share}
+              <span>Enviar no WhatsApp</span>
+            </a>
+          </div>
+          <button type="button" class="btn-secondary" onclick="closeSheet()">Fechar</button>
         \`;
       } else if (type === 'category-index') {
         const getCatCountLocal = (c) => c.questions.reduce((acc, q) => acc + (selectedQuestions.has(q.id) ? 1 : 0), 0);
@@ -2428,6 +2505,10 @@ const htmlContent = `<!DOCTYPE html>
           <main class="main-content" style="padding-top: calc(env(safe-area-inset-top, 0px) + 12px);">
             <div class="reading-column">
               <div style="display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 4px;">
+                <button type="button" class="nav-btn" data-focus-id="home-shield" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
+                  \${ICONS.shield}
+                  <span class="nav-btn-label" style="font-size: 12.5px; font-weight: 500;">Ocultar</span>
+                </button>
                 <button type="button" class="nav-btn" data-focus-id="home-font" onclick="adjustFontSize(undefined, { focusId: 'home-font' })" title="Ajustar tamanho do texto" aria-label="Ajustar tamanho do texto">
                   <span style="font-size: 12.5px; font-weight: 600;">A±</span>
                 </button>
@@ -2499,6 +2580,11 @@ const htmlContent = `<!DOCTYPE html>
               </button>
             \` : ''}
 
+            <button type="button" class="btn-secondary" style="margin-top: 4px; min-height: 44px; font-size: 13.5px;" onclick="shareApp()">
+              \${ICONS.share}
+              <span>Compartilhar com a paróquia ou amigos</span>
+            </button>
+
             <!-- Oração ao Espírito Santo (Editorial aberta) -->
             <div class="editorial-passage">
               <div class="rubric" style="margin-bottom: 8px;">\${prayer.title.toUpperCase()}</div>
@@ -2507,7 +2593,7 @@ const htmlContent = `<!DOCTYPE html>
 
             <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px; font-size: calc(12.5px * min(var(--text-scale, 1), 1.15)); color: var(--ink-muted); line-height: 1.5; text-align: center;">
               <span class="icon-inline" style="color: var(--ink-muted);">\${ICONS.lock}</span>
-              <span>100% offline e sigiloso. Seus apontamentos são destruídos após a absolvição.</span>
+              <span>100% offline e sigiloso. Toque no escudo para ocultar a tela a qualquer momento.</span>
             </div>
             <div style="text-align: center; margin-top: 10px; font-size: 12px; color: var(--ink-muted); opacity: 0.78; line-height: 1.6;">
               <div>feito por <a href="https://instagram.com/danilo.code" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-strong);">@danilo.code</a></div>
@@ -2670,9 +2756,15 @@ const htmlContent = `<!DOCTYPE html>
               </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 16px 4px 8px;">
-              <span class="rubric">PECADOS A DECLARAR</span>
-              <span style="font-size: 12px; color: var(--ink-secondary);">Toque no item após declará-lo</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 4px 10px; gap: 8px; flex-wrap: wrap;">
+              <div>
+                <div class="rubric" style="margin-bottom: 2px;">PECADOS A DECLARAR</div>
+                <div style="font-size: 12px; color: var(--ink-secondary);">Toque no item após declará-lo</div>
+              </div>
+              <div style="display: flex; gap: 6px;" role="group" aria-label="Formato da lista no confessionário">
+                <button type="button" data-focus-id="conf-mode-resumo" class="pill-cat \${confessionViewMode === 'resumo' ? 'active' : ''}" aria-pressed="\${confessionViewMode === 'resumo'}" style="min-height: 44px; padding: 8px 14px; font-size: 12.5px;" onclick="setConfessionViewMode('resumo')">Resumo</button>
+                <button type="button" data-focus-id="conf-mode-completa" class="pill-cat \${confessionViewMode === 'completa' ? 'active' : ''}" aria-pressed="\${confessionViewMode === 'completa'}" style="min-height: 44px; padding: 8px 14px; font-size: 12.5px;" onclick="setConfessionViewMode('completa')">Completa</button>
+              </div>
             </div>
 
             \${markedList.length === 0 ? \`
@@ -2685,13 +2777,14 @@ const htmlContent = `<!DOCTYPE html>
 
             \${markedList.map(item => {
               const isConfessed = confessedQuestions.has(item.id);
+              const displayText = (confessionViewMode === 'resumo' && item.confessionText) ? item.confessionText : item.text;
               return \`
                 <button type="button" class="card card-interactive card-btn \${isConfessed ? 'dimmed' : ''}" data-focus-id="conf-\${item.id}" role="checkbox" aria-checked="\${isConfessed}" onclick="toggleConfessed('\${item.id}')">
                   <div style="display: flex; gap: 12px; align-items: flex-start;">
                     <div class="checkbox \${isConfessed ? 'checked' : ''}" aria-hidden="true"></div>
                     <div style="flex: 1;">
                       <div class="rubric" style="margin-bottom: 2px;">\${escapeHtml(item.categoryTitle.toUpperCase())}</div>
-                      <div class="confession-text">\${escapeHtml(item.text)}</div>
+                      <div class="confession-text">\${escapeHtml(displayText)}</div>
                       \${item.note ? \`<div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--gold); margin-top: 4px; font-style: italic;">Nota: \${escapeHtml(item.note)}</div>\` : ''}
                     </div>
                   </div>
