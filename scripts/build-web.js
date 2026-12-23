@@ -607,7 +607,7 @@ const htmlContent = `<!DOCTYPE html>
       border: 1px solid var(--border-strong);
       border-radius: 12px;
       padding: 12px 40px 12px 36px;
-      font-size: calc(14px * var(--text-scale, 1));
+      font-size: max(16px, calc(16px * var(--text-scale, 1)));
       color: var(--ink-primary);
       transition: border-color 0.2s ease, background-color 0.2s ease;
       font-family: inherit;
@@ -842,6 +842,8 @@ const htmlContent = `<!DOCTYPE html>
       border: 1px solid var(--border-subtle);
       color: var(--ink-secondary);
       border-radius: 999px;
+      min-height: 44px;
+      min-width: 44px;
       padding: 8px 16px;
       font-size: 13px;
       font-weight: 500;
@@ -851,6 +853,7 @@ const htmlContent = `<!DOCTYPE html>
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       user-select: none;
@@ -967,7 +970,7 @@ const htmlContent = `<!DOCTYPE html>
       border-radius: 10px;
       padding: 8px 12px;
       color: var(--ink-primary);
-      font-size: calc(13px * var(--text-scale, 1));
+      font-size: max(16px, calc(14px * var(--text-scale, 1)));
       font-family: inherit;
     }
     .note-input::placeholder {
@@ -1254,6 +1257,11 @@ const htmlContent = `<!DOCTYPE html>
     @media screen {
       .print-only {
         display: none !important;
+      }
+    }
+    @media (max-width: 420px) {
+      .apple-nav .nav-btn-label {
+        display: none;
       }
     }
     @media (max-width: 400px) {
@@ -2162,7 +2170,7 @@ const htmlContent = `<!DOCTYPE html>
                 id="manual-days-input"
                 aria-label="Quantidade exata de dias desde a última confissão"
                 class="search-input"
-                style="padding-left: 14px; font-size: 14px;"
+                style="padding-left: 14px;"
                 min="0"
                 max="36500"
                 step="1"
@@ -2499,7 +2507,7 @@ const htmlContent = `<!DOCTYPE html>
               data-focus-id="custom-sin-input"
               aria-label="Descreva uma falta pessoal ou específica"
               class="search-input" 
-              style="padding-left: 14px; font-size: calc(13.5px * var(--text-scale, 1));" 
+              style="padding-left: 14px;" 
               placeholder="Descreva a falta pessoal..."
               oninput="const err=document.getElementById('custom-sin-error'); if(err) err.style.display='none';"
               onkeydown="if(event.key==='Enter'){if(addCustomSin(this.value)){this.value='';}}"
@@ -2657,7 +2665,7 @@ const htmlContent = `<!DOCTYPE html>
               <span>100% offline e sigiloso. Toque no escudo para ocultar a tela a qualquer momento.</span>
             </div>
             <div style="text-align: center; margin-top: 10px; font-size: 12px; color: var(--ink-muted); opacity: 0.78; line-height: 1.6;">
-              <div>feito por <a href="https://instagram.com/danilo.code" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none; border-bottom: 1px solid var(--border-strong);">@danilo.code</a></div>
+              <div>feito por <a href="https://instagram.com/danilo.code" target="_blank" rel="noopener noreferrer" style="color: inherit; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 10px 8px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong);">@danilo.code</a></div>
               <div style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; font-size: 11px; opacity: 0.9;">
                 <span aria-hidden="true" style="display: inline-block; width: 24px; height: 24px; flex-shrink: 0; background-color: var(--gold); -webkit-mask: url('icons/carlo-acutis.png') center / contain no-repeat; mask: url('icons/carlo-acutis.png') center / contain no-repeat;"></span>
                 <span>Sob a intercessão de São Carlo Acutis.</span>
@@ -2817,14 +2825,14 @@ const htmlContent = `<!DOCTYPE html>
               </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 4px 10px; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; flex-direction: column; margin: 16px 4px 10px; gap: 10px;">
               <div>
                 <div class="rubric" style="margin-bottom: 2px;">PECADOS A DECLARAR</div>
                 <div style="font-size: 12px; color: var(--ink-secondary);">Toque no item após declará-lo</div>
               </div>
-              <div style="display: flex; gap: 6px;" role="group" aria-label="Formato da lista no confessionário">
-                <button type="button" data-focus-id="conf-mode-resumo" class="pill-cat \${confessionViewMode === 'resumo' ? 'active' : ''}" aria-pressed="\${confessionViewMode === 'resumo'}" style="min-height: 44px; padding: 8px 14px; font-size: 12.5px;" onclick="setConfessionViewMode('resumo')">Resumo</button>
-                <button type="button" data-focus-id="conf-mode-completa" class="pill-cat \${confessionViewMode === 'completa' ? 'active' : ''}" aria-pressed="\${confessionViewMode === 'completa'}" style="min-height: 44px; padding: 8px 14px; font-size: 12.5px;" onclick="setConfessionViewMode('completa')">Completa</button>
+              <div style="display: flex; gap: 8px;" role="group" aria-label="Formato da lista no confessionário">
+                <button type="button" data-focus-id="conf-mode-resumo" class="pill-cat \${confessionViewMode === 'resumo' ? 'active' : ''}" aria-pressed="\${confessionViewMode === 'resumo'}" style="min-height: 44px; padding: 8px 16px; font-size: 12.5px;" onclick="setConfessionViewMode('resumo')">Resumo</button>
+                <button type="button" data-focus-id="conf-mode-completa" class="pill-cat \${confessionViewMode === 'completa' ? 'active' : ''}" aria-pressed="\${confessionViewMode === 'completa'}" style="min-height: 44px; padding: 8px 16px; font-size: 12.5px;" onclick="setConfessionViewMode('completa')">Completa</button>
               </div>
             </div>
 
@@ -2863,7 +2871,7 @@ const htmlContent = `<!DOCTYPE html>
 
             <!-- Ato de Contrição -->
             <div class="card">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
+              <div style="display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 10px; gap: 8px;">
                 <span class="rubric" style="margin-bottom: 0;">ATO DE CONTRIÇÃO</span>
                 <div style="display: flex; gap: 8px;">
                   <button type="button" data-focus-id="contrition-breve" class="pill-cat \${contritionFormula === 'breve' ? 'active' : ''}" aria-pressed="\${contritionFormula === 'breve'}" style="min-height: 44px; padding: 8px 16px; font-size: 13px;" onclick="setContritionFormula('breve')">Breve</button>

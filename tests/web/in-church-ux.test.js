@@ -44,9 +44,19 @@ test('Confessional screen supports Resumo / Completa view mode toggle', () => {
   assert.match(html, /confession_view_mode/);
 });
 
-test('Service worker cache is bumped to v12+', () => {
+test('Service worker cache is bumped to v13+', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'docs/sw.js'), 'utf8');
-  assert.match(sw, /exame-consciencia-v(?:1[2-9]|[2-9]\d+)/);
+  assert.match(sw, /exame-consciencia-v(?:1[3-9]|[2-9]\d+)/);
+});
+
+test('iOS auto-zoom prevention, >=44px chips/author link, and narrow topbar breathing room', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'docs/index.html'), 'utf8');
+  assert.match(html, /\.search-input\s*\{[\s\S]*?font-size:\s*max\(16px,/);
+  assert.match(html, /\.note-input\s*\{[\s\S]*?font-size:\s*max\(16px,/);
+  assert.doesNotMatch(html, /id="custom-sin-input"[^>]*font-size:\s*calc\(13\.5px/);
+  assert.doesNotMatch(html, /id="manual-days-input"[^>]*font-size:\s*14px/);
+  assert.match(html, /\.pill-cat\s*\{[\s\S]*?min-height:\s*44px;/);
+  assert.match(html, /@media\s*\(max-width:\s*420px\)\s*\{\s*\.apple-nav\s+\.nav-btn-label\s*\{\s*display:\s*none;/);
 });
 
 test('P1/P2 parish polish fixes: no raw U+2715 glyph, stem search, banner padding, fade, declarative Completa, no-jump contrition', () => {
