@@ -126,6 +126,16 @@
       --halo-mid: rgba(158, 119, 54, 0.02);
       --shadow-sheet: 0 -10px 36px rgba(28, 19, 12, 0.22);
       --shadow-banner: 0 12px 32px rgba(28, 19, 12, 0.22);
+      --shadow-card: 0 1px 2px rgba(28, 19, 12, 0.05), 0 4px 12px rgba(28, 19, 12, 0.04);
+      --shadow-nav-scrolled: 0 4px 16px rgba(28, 19, 12, 0.08);
+      --surface-inset: rgba(51, 34, 22, 0.05);
+      --edge-highlight: rgba(255, 255, 255, 0.55);
+      --ease-ios-enter: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-ios-exit: cubic-bezier(0.4, 0, 1, 1);
+      --dur-press: 100ms;
+      --dur-fast: 180ms;
+      --dur-base: 280ms;
+      --dur-slow: 420ms;
       --print-paper: #FAF8F5;
       --print-ink: #171412;
       --print-border: #D6D3D1;
@@ -221,6 +231,10 @@
         border-radius: 12px;
         padding: 8px 12px;
         font-size: 13px;
+        box-shadow: none;
+      }
+      .exam-sidebar-categories .pill-cat.active {
+        box-shadow: inset 3px 0 0 var(--gold-amber);
       }
       .category-scroll {
         display: none !important;
@@ -324,6 +338,10 @@
       --halo-mid: rgba(207, 169, 104, 0.02);
       --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.65);
       --shadow-banner: 0 14px 36px rgba(0, 0, 0, 0.72);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24), 0 6px 16px rgba(0, 0, 0, 0.22);
+      --shadow-nav-scrolled: 0 4px 18px rgba(0, 0, 0, 0.42);
+      --surface-inset: rgba(250, 246, 240, 0.06);
+      --edge-highlight: rgba(250, 246, 240, 0.12);
       --btn-primary-bg: #CFA968;
       --btn-primary-hover: #DAB97E;
       --btn-primary-active: #BE9655;
@@ -352,9 +370,6 @@
       border-color: var(--gold);
       color: var(--ink-on-light);
     }
-    body.modo-cirio .checkbox.checked::after {
-      color: var(--ink-on-light);
-    }
 
     /* Sticky Translucent Navigation Bar */
     .apple-nav {
@@ -365,12 +380,18 @@
       backdrop-filter: blur(20px) saturate(160%);
       -webkit-backdrop-filter: blur(20px) saturate(160%);
       z-index: 50;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid transparent;
+      box-shadow: none;
       padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      transition: border-color var(--dur-base) var(--ease-ios-enter), box-shadow var(--dur-base) var(--ease-ios-enter);
+    }
+    .apple-nav.is-scrolled {
+      border-bottom-color: var(--border-subtle);
+      box-shadow: var(--shadow-nav-scrolled);
     }
     .nav-btn {
       background: transparent;
@@ -476,6 +497,88 @@
       }
     }
 
+    /* Directional iOS Screen & Stage Transitions (compositor-only) */
+    @keyframes screenPushIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes screenPopIn {
+      from { opacity: 0; transform: translateX(-14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes stageSlideRightIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes stageSlideLeftIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes floatBarSpringIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    @keyframes floatBarDesktopIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes noteReveal {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes checkStrokeDraw {
+      from { stroke-dashoffset: 22; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes peaceStagger {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .anim-screen-push {
+      animation: screenPushIn var(--dur-base) var(--ease-ios-enter) both;
+    }
+    .anim-screen-pop {
+      animation: screenPopIn var(--dur-base) var(--ease-ios-enter) both;
+    }
+    .anim-stage-forward {
+      animation: stageSlideRightIn var(--dur-base) var(--ease-ios-enter) both;
+    }
+    .anim-stage-back {
+      animation: stageSlideLeftIn var(--dur-base) var(--ease-ios-enter) both;
+    }
+    .anim-float-bar-in {
+      animation: floatBarSpringIn var(--dur-base) var(--ease-ios-enter) both;
+    }
+    @media (min-width: 768px) {
+      .anim-float-bar-in {
+        animation: floatBarDesktopIn var(--dur-base) var(--ease-ios-enter) both;
+      }
+    }
+    .peace-reveal {
+      animation: peaceStagger var(--dur-slow) var(--ease-ios-enter) both;
+    }
+    .peace-delay-1 { animation-delay: 55ms; }
+    .peace-delay-2 { animation-delay: 110ms; }
+    .peace-delay-3 { animation-delay: 175ms; }
+    .peace-delay-4 { animation-delay: 240ms; }
+    .checkbox-svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+    .checkbox-svg path {
+      stroke-dasharray: 22;
+      stroke-dashoffset: 0;
+    }
+    .checkbox.just-checked .checkbox-svg path {
+      animation: checkStrokeDraw 240ms var(--ease-ios-enter) both;
+    }
+
     /* Breviary Surface Cards */
     .card {
       background: var(--bg-surface);
@@ -484,7 +587,8 @@
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 12px;
-      transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--dur-press) var(--ease-ios-enter), border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
     }
     .card-btn {
       width: 100%;
@@ -526,15 +630,56 @@
       align-items: center;
     }
     .editorial-passage {
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 16px;
-      margin-top: 16px;
+      border-top: none;
+      padding-top: 20px;
+      margin-top: 20px;
+      position: relative;
+    }
+    .editorial-passage::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
     }
     .editorial-passage-bottom {
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 16px;
-      margin-top: 16px;
+      border-top: none;
+      padding-top: 20px;
+      margin-top: 20px;
       margin-bottom: 16px;
+      position: relative;
+    }
+    .editorial-passage-bottom::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+    }
+    .segmented-track {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      width: fit-content;
+    }
+    .segmented-track .pill-cat {
+      background: transparent;
+      border-color: transparent;
+      min-height: 44px;
+      padding: 8px 16px;
+      box-shadow: none;
+    }
+    .segmented-track .pill-cat.active {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-border);
+      box-shadow: var(--shadow-card);
     }
     .icon-inline {
       display: inline-flex;
@@ -584,7 +729,7 @@
       font-size: calc(15.5px * var(--text-scale, 1));
       font-style: italic;
       color: var(--ink-primary);
-      line-height: 1.6;
+      line-height: 1.65;
       white-space: pre-line;
     }
 
@@ -668,14 +813,14 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease;
+      transition: transform var(--dur-press) var(--ease-ios-enter), background-color var(--dur-fast) ease;
       user-select: none;
     }
     .btn-primary:hover {
       background: var(--btn-primary-hover);
     }
     .btn-primary:active {
-      transform: scale(0.975);
+      transform: scale(0.97);
       background: var(--btn-primary-active);
     }
     .btn-secondary {
@@ -781,7 +926,9 @@
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      pointer-events: none;
       width: calc(100% - 32px);
       max-width: 440px;
       background: var(--bg-surface-elevated);
@@ -794,6 +941,13 @@
       gap: 12px;
       z-index: 90;
       box-shadow: var(--shadow-banner);
+      transition: transform var(--dur-fast) var(--ease-ios-exit), opacity var(--dur-fast) var(--ease-ios-exit);
+    }
+    .undo-toast.active {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+      transition: transform var(--dur-base) var(--ease-ios-enter), opacity var(--dur-base) var(--ease-ios-enter);
     }
     .undo-toast-btn {
       background: var(--gold);
@@ -942,12 +1096,6 @@
       border-color: var(--btn-primary-border);
       color: var(--ink-on-light);
     }
-    .checkbox.checked::after {
-      content: '✓';
-      color: var(--ink-on-light);
-      font-weight: 700;
-      font-size: 13px;
-    }
 
     /* Note Context Field */
     .note-box {
@@ -957,6 +1105,9 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+    .note-box.anim-note-reveal {
+      animation: noteReveal var(--dur-base) var(--ease-ios-enter) both;
     }
     .note-input {
       width: 100%;
@@ -1043,26 +1194,29 @@
       align-items: flex-end;
       justify-content: center;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      pointer-events: none;
+      transition: opacity var(--dur-fast) var(--ease-ios-exit);
     }
     .sheet-overlay.active {
-      display: flex;
       opacity: 1;
+      pointer-events: auto;
+      transition: opacity var(--dur-base) var(--ease-ios-enter);
     }
     .sheet-card {
       width: 100%;
       max-width: 480px;
       background: var(--bg-surface);
       color: var(--ink-primary);
-      border-top: 1px solid var(--border-strong);
+      border-top: 1px solid var(--edge-highlight);
       border-radius: 28px 28px 0 0;
       padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
       transform: translateY(100%);
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
       box-shadow: var(--shadow-sheet);
+      touch-action: pan-y;
     }
-    .sheet-overlay.active .sheet-card {
-      transform: translateY(0);
+    .sheet-card.is-dragging {
+      will-change: transform;
+      user-select: none;
     }
     .sheet-grabber {
       width: 38px;
@@ -1173,11 +1327,13 @@
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      transition: opacity var(--dur-fast) var(--ease-ios-exit);
     }
     .privacy-shield.active {
-      display: flex;
       opacity: 1;
+      pointer-events: auto;
+      transition: opacity var(--dur-base) var(--ease-ios-enter);
     }
     .privacy-shield-content {
       display: flex;
@@ -1186,6 +1342,12 @@
       text-align: center;
       padding: 24px;
       max-width: 320px;
+      transform: scale(0.96);
+      transition: transform var(--dur-fast) var(--ease-ios-exit);
+    }
+    .privacy-shield.active .privacy-shield-content {
+      transform: scale(1);
+      transition: transform var(--dur-base) var(--ease-ios-enter);
     }
     .privacy-cross {
       width: 58px;
@@ -1203,6 +1365,12 @@
 
     /* Discreet Paper Guide / Print Stylesheet */
     @media print {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
       body {
         background: var(--print-paper) !important;
         color: var(--print-ink) !important;
@@ -1328,7 +1496,7 @@
 
   <!-- Sheet Modal -->
   <div class="sheet-overlay" id="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onclick="closeSheet(event)">
-    <div class="sheet-card" ontouchstart="handleSheetTouchStart(event)" ontouchend="handleSheetTouchEnd(event)" onclick="event.stopPropagation()">
+    <div class="sheet-card" ontouchstart="handleSheetTouchStart(event)" ontouchmove="handleSheetTouchMove(event)" ontouchend="handleSheetTouchEnd(event)" onclick="event.stopPropagation()">
       <div class="sheet-grabber"></div>
       <div id="sheet-content"></div>
     </div>
@@ -1501,7 +1669,15 @@
         undoTimer = null;
       }
       const toast = document.getElementById('undo-toast');
-      if (toast) toast.style.display = 'none';
+      if (toast) {
+        toast.classList.remove('active');
+        const hideDelay = prefersReducedMotion() ? 0 : 200;
+        if (undoHideTimer) clearTimeout(undoHideTimer);
+        undoHideTimer = setTimeout(() => {
+          if (!toast.classList.contains('active')) toast.style.display = 'none';
+          undoHideTimer = null;
+        }, hideDelay);
+      }
     }
 
     // State Management
@@ -1790,14 +1966,86 @@
       });
     }
 
+    let undoHideTimer = null;
+    let shieldHideTimer = null;
+    let sheetHideTimer = null;
+    let sheetSpringRaf = null;
+    let sheetCurrentY = 0;
+
+    // iOS Fluid Physics Helpers (zero external dependencies)
+    function prefersReducedMotion() {
+      return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function rubberband(overshoot, dim, constant = 0.55) {
+      return (overshoot * dim * constant) / (dim + constant * Math.abs(overshoot));
+    }
+
+    function projectVelocity(velocityPxPerSec, decel = 0.992) {
+      return (velocityPxPerSec / 1000) * decel / (1 - decel);
+    }
+
+    function cancelSheetSpring() {
+      if (sheetSpringRaf !== null) {
+        cancelAnimationFrame(sheetSpringRaf);
+        sheetSpringRaf = null;
+      }
+    }
+
+    function springToY(cardEl, fromY, toY, initialVelPxPerSec, opts) {
+      cancelSheetSpring();
+      const options = opts || {};
+      const damping = typeof options.damping === 'number' ? options.damping : 0.86;
+      const response = typeof options.response === 'number' ? options.response : 0.32;
+      if (prefersReducedMotion()) {
+        sheetCurrentY = toY;
+        cardEl.style.transform = 'translateY(' + toY + 'px)';
+        if (options.onUpdate) options.onUpdate(toY);
+        if (options.onDone) options.onDone();
+        return;
+      }
+      const omega = (2 * Math.PI) / response;
+      const stiffness = omega * omega;
+      const friction = 2 * damping * omega;
+      let y = fromY;
+      let v = initialVelPxPerSec || 0;
+      let lastTs = performance.now();
+      const step = (ts) => {
+        const dt = Math.min(0.032, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        const acc = -stiffness * (y - toY) - friction * v;
+        v += acc * dt;
+        y += v * dt;
+        sheetCurrentY = y;
+        cardEl.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
+        if (options.onUpdate) options.onUpdate(y);
+        if (Math.abs(y - toY) < 0.6 && Math.abs(v) < 8) {
+          sheetCurrentY = toY;
+          cardEl.style.transform = 'translateY(' + toY + 'px)';
+          sheetSpringRaf = null;
+          if (options.onUpdate) options.onUpdate(toY);
+          if (options.onDone) options.onDone();
+          return;
+        }
+        sheetSpringRaf = requestAnimationFrame(step);
+      };
+      sheetSpringRaf = requestAnimationFrame(step);
+    }
+
     function togglePrivacyShield(force) {
       const shield = document.getElementById('privacy-shield');
       if (!shield) return;
       const nextState = typeof force === 'boolean' ? force : !isShieldActive;
       if (nextState === isShieldActive) return;
       isShieldActive = nextState;
+      if (shieldHideTimer) {
+        clearTimeout(shieldHideTimer);
+        shieldHideTimer = null;
+      }
       if (isShieldActive) {
         lastTriggerEl = document.activeElement;
+        shield.style.display = 'flex';
+        void shield.offsetHeight;
         shield.classList.add('active');
         syncOverlayState();
         const reopenBtn = shield.querySelector('button');
@@ -1805,6 +2053,13 @@
       } else {
         shield.classList.remove('active');
         syncOverlayState();
+        const delay = prefersReducedMotion() ? 0 : 200;
+        shieldHideTimer = setTimeout(() => {
+          if (!shield.classList.contains('active')) {
+            shield.style.display = 'none';
+          }
+          shieldHideTimer = null;
+        }, delay);
         if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
           lastTriggerEl.focus();
         }
@@ -1834,7 +2089,19 @@
       }
     }
 
+    let pendingScreenTransition = null;
+    let pendingStageDirection = null;
+    let justToggledQuestionId = null;
+    let prevTotalSelectedCount = 0;
+
+    function checkIconSvg() {
+      return '<svg class="checkbox-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5L6.5 12L13 4.5"/></svg>';
+    }
+
     function setCategory(idx, options) {
+      if (idx !== activeCategoryIndex) {
+        pendingStageDirection = idx > activeCategoryIndex ? 'forward' : 'back';
+      }
       activeCategoryIndex = idx;
       triggerHaptic('light');
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1864,14 +2131,39 @@
       }
     }
 
-    // Touch gesture state for horizontal swipe navigation between categories
+    // Touch gesture state for horizontal swipe navigation between categories (1:1 feedback + hysteresis)
     let touchStartX = 0;
     let touchStartY = 0;
+    let swipeLockedAxis = null; // 'x' | 'y' | null
+    let swipeCurrentOffset = 0;
 
     function handleTouchStart(e) {
       if (!e.touches || e.touches.length !== 1) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      swipeLockedAxis = null;
+      swipeCurrentOffset = 0;
+    }
+
+    function handleTouchMove(e) {
+      if (currentScreen !== 'exam' || searchQuery) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      if (['INPUT', 'TEXTAREA'].includes(e.target && e.target.tagName)) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (!swipeLockedAxis) {
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+        swipeLockedAxis = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'x' : 'y';
+      }
+      if (swipeLockedAxis !== 'x') return;
+      const listEl = document.getElementById('exam-list');
+      if (!listEl || prefersReducedMotion()) return;
+      const atStart = activeCategoryIndex === 0 && dx > 0;
+      const atEnd = activeCategoryIndex >= CATALOG.categories.length - 1 && dx < 0;
+      const resisted = (atStart || atEnd) ? rubberband(dx, 260, 0.28) : rubberband(dx, 320, 0.52);
+      swipeCurrentOffset = resisted;
+      listEl.style.transition = 'none';
+      listEl.style.transform = 'translateX(' + resisted.toFixed(1) + 'px)';
     }
 
     function handleTouchEnd(e) {
@@ -1879,15 +2171,31 @@
       if (!e.changedTouches || e.changedTouches.length !== 1) return;
       const deltaX = e.changedTouches[0].clientX - touchStartX;
       const deltaY = e.changedTouches[0].clientY - touchStartY;
+      const listEl = document.getElementById('exam-list');
+      const wasHorizontal = swipeLockedAxis === 'x';
+      swipeLockedAxis = null;
 
       // Minimum swipe distance of 60px and predominantly horizontal (deltaX > 1.6 * deltaY)
       if (Math.abs(deltaX) > 60 && Math.abs(deltaX) > Math.abs(deltaY) * 1.6) {
-        if (deltaX < 0) {
+        if (deltaX < 0 && activeCategoryIndex < CATALOG.categories.length - 1) {
           nextCategory();
-        } else {
+          return;
+        } else if (deltaX > 0 && activeCategoryIndex > 0) {
           prevCategory();
+          return;
         }
       }
+      if (wasHorizontal && listEl && swipeCurrentOffset !== 0) {
+        listEl.style.transition = 'transform var(--dur-base) var(--ease-ios-enter)';
+        listEl.style.transform = 'translateX(0)';
+        setTimeout(() => {
+          if (listEl) {
+            listEl.style.transition = '';
+            listEl.style.transform = '';
+          }
+        }, 300);
+      }
+      swipeCurrentOffset = 0;
     }
 
     // Screen Wake Lock API for Confessional Screen
@@ -1931,17 +2239,74 @@
     }
 
     let sheetTouchStartY = 0;
+    let sheetDragging = false;
+    let sheetDragAtTop = true;
+    let sheetSamples = [];
+
     function handleSheetTouchStart(e) {
       if (!e.touches || e.touches.length !== 1) return;
-      sheetTouchStartY = e.touches[0].clientY;
+      const overlay = document.getElementById('sheet-modal');
+      const card = overlay ? overlay.querySelector('.sheet-card') : null;
+      if (!card) return;
+      cancelSheetSpring();
+      const scrollable = document.querySelector('#sheet-content [style*="overflow-y: auto"]');
+      sheetDragAtTop = !scrollable || scrollable.scrollTop <= 0;
+      sheetTouchStartY = e.touches[0].clientY - sheetCurrentY;
+      sheetDragging = false;
+      sheetSamples = [{ y: e.touches[0].clientY, t: performance.now() }];
     }
+
+    function handleSheetTouchMove(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      const overlay = document.getElementById('sheet-modal');
+      const card = overlay ? overlay.querySelector('.sheet-card') : null;
+      if (!card) return;
+      const rawDelta = e.touches[0].clientY - sheetTouchStartY;
+      if (!sheetDragAtTop && rawDelta > 0) return;
+      if (!sheetDragging && Math.abs(rawDelta - sheetCurrentY) < 6) return;
+      sheetDragging = true;
+      card.classList.add('is-dragging');
+      const height = Math.max(card.offsetHeight || 360, 200);
+      const nextY = rawDelta < 0 ? rubberband(rawDelta, height, 0.35) : rawDelta;
+      sheetCurrentY = nextY;
+      card.style.transform = 'translateY(' + nextY.toFixed(2) + 'px)';
+      if (overlay) {
+        const progress = Math.max(0, Math.min(1, nextY / height));
+        overlay.style.opacity = String(1 - progress * 0.55);
+      }
+      const now = performance.now();
+      sheetSamples.push({ y: e.touches[0].clientY, t: now });
+      if (sheetSamples.length > 5) sheetSamples.shift();
+      if (rawDelta > 0 && e.cancelable) e.preventDefault();
+    }
+
     function handleSheetTouchEnd(e) {
       if (!e.changedTouches || e.changedTouches.length !== 1) return;
-      const deltaY = e.changedTouches[0].clientY - sheetTouchStartY;
-      const scrollable = document.querySelector('#sheet-content [style*="overflow-y: auto"]');
-      const atTop = !scrollable || scrollable.scrollTop <= 0;
-      if (deltaY > 70 && atTop) {
-        closeSheet();
+      const overlay = document.getElementById('sheet-modal');
+      const card = overlay ? overlay.querySelector('.sheet-card') : null;
+      if (card) card.classList.remove('is-dragging');
+      if (!sheetDragging) {
+        const deltaY = e.changedTouches[0].clientY - sheetTouchStartY;
+        const scrollable = document.querySelector('#sheet-content [style*="overflow-y: auto"]');
+        const atTop = !scrollable || scrollable.scrollTop <= 0;
+        if (deltaY > 70 && atTop) closeSheet();
+        return;
+      }
+      sheetDragging = false;
+      let releaseVel = 0;
+      if (sheetSamples.length >= 2) {
+        const first = sheetSamples[0];
+        const last = sheetSamples[sheetSamples.length - 1];
+        const dt = (last.t - first.t) / 1000;
+        if (dt > 0.005) releaseVel = (last.y - first.y) / dt;
+      }
+      const height = Math.max((card && card.offsetHeight) || 360, 200);
+      const projectedY = sheetCurrentY + projectVelocity(releaseVel, 0.992);
+      if (projectedY > Math.min(130, height * 0.34)) {
+        closeSheet(undefined, releaseVel);
+      } else if (card) {
+        if (overlay) overlay.style.opacity = '';
+        springToY(card, sheetCurrentY, 0, releaseVel, { damping: 0.82, response: 0.32 });
       }
     }
 
@@ -1978,8 +2343,14 @@
     }
 
     function setScreen(screen) {
-      if (currentScreen === 'confession' && screen !== 'confession') {
+      const prevScreen = currentScreen;
+      if (prevScreen === 'confession' && screen !== 'confession') {
         releaseConfessionWakeLock();
+      }
+      if (prevScreen !== screen) {
+        const order = { home: 0, exam: 1, confession: 2, peace: 3 };
+        if (screen === 'peace') pendingScreenTransition = 'peace';
+        else pendingScreenTransition = (order[screen] || 0) >= (order[prevScreen] || 0) ? 'push' : 'pop';
       }
       currentScreen = screen;
       if (currentScreen === 'confession') {
@@ -2025,6 +2396,7 @@
     function toggleQuestion(qId) {
       triggerHaptic('light');
       const willSelect = !selectedQuestions.has(qId);
+      justToggledQuestionId = willSelect ? qId : null;
       applyDraftPatch(draft => {
         const sel = new Set(draft.selected);
         const conf = new Set(draft.confessed);
@@ -2139,7 +2511,13 @@
     function showUndoToast() {
       const toast = document.getElementById('undo-toast');
       if (!toast) return;
+      if (undoHideTimer) {
+        clearTimeout(undoHideTimer);
+        undoHideTimer = null;
+      }
       toast.style.display = 'flex';
+      void toast.offsetHeight;
+      toast.classList.add('active');
       if (undoTimer) clearTimeout(undoTimer);
       undoTimer = setTimeout(() => {
         clearUndoState();
@@ -2185,6 +2563,7 @@
     function toggleConfessed(qId) {
       triggerHaptic('medium');
       const willConfess = !confessedQuestions.has(qId);
+      justToggledQuestionId = willConfess ? qId : null;
       applyDraftPatch(draft => {
         const conf = new Set(draft.confessed);
         if (willConfess) {
@@ -2567,18 +2946,49 @@
         `;
       }
 
+      if (sheetHideTimer) {
+        clearTimeout(sheetHideTimer);
+        sheetHideTimer = null;
+      }
+      overlay.style.opacity = '';
+      overlay.style.display = 'flex';
+      void overlay.offsetHeight;
       overlay.classList.add('active');
       syncOverlayState();
+      const cardEl = overlay.querySelector('.sheet-card');
+      if (cardEl) {
+        const startY = Math.max(cardEl.offsetHeight || 420, 260);
+        springToY(cardEl, sheetCurrentY > 0 ? sheetCurrentY : startY, 0, 0, { damping: 0.88, response: 0.34 });
+      }
       const firstFocusable = content.querySelector('input, button');
       if (firstFocusable) setTimeout(() => firstFocusable.focus(), 20);
     }
 
-    function closeSheet() {
+    function closeSheet(evt, releaseVelocity) {
       const modal = document.getElementById('sheet-modal');
       activeSheetType = null;
       if (!modal || !modal.classList.contains('active')) return;
       modal.classList.remove('active');
+      modal.style.opacity = '';
       syncOverlayState();
+      const cardEl = modal.querySelector('.sheet-card');
+      const finishClose = () => {
+        if (!modal.classList.contains('active')) {
+          modal.style.display = 'none';
+          sheetCurrentY = 0;
+        }
+      };
+      if (cardEl && !prefersReducedMotion()) {
+        const targetY = Math.max(cardEl.offsetHeight || 420, 260);
+        springToY(cardEl, sheetCurrentY, targetY, releaseVelocity || 0, { damping: 1.0, response: 0.24, onDone: finishClose });
+        if (sheetHideTimer) clearTimeout(sheetHideTimer);
+        sheetHideTimer = setTimeout(() => {
+          finishClose();
+          sheetHideTimer = null;
+        }, 320);
+      } else {
+        finishClose();
+      }
       if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
         lastTriggerEl.focus();
       }
@@ -2820,12 +3230,13 @@
         <!-- Lista de Perguntas -->
         ${questionsToDisplay.map(q => {
           const isChecked = selectedQuestions.has(q.id);
+          const isJustChecked = isChecked && justToggledQuestionId === q.id;
           const note = questionNotes[q.id] || '';
           return `
             <div class="card ${isChecked ? 'card-highlighted' : ''}">
               ${q.categoryTitle ? `<div class="rubric" style="color: var(--gold); margin-bottom: 6px;">${q.categoryTitle.toUpperCase()}</div>` : ''}
               <button type="button" class="question-row-btn" data-focus-id="q-${q.id}" role="checkbox" aria-checked="${isChecked}" onclick="toggleQuestion('${q.id}')">
-                <div class="checkbox ${isChecked ? 'checked' : ''}" aria-hidden="true"></div>
+                <div class="checkbox ${isChecked ? 'checked' : ''} ${isJustChecked ? 'just-checked' : ''}" aria-hidden="true">${isChecked ? checkIconSvg() : ''}</div>
                 <div style="flex: 1;">
                   <div class="body-text">${q.text}</div>
                 </div>
@@ -2838,7 +3249,7 @@
               ` : ''}
 
               ${isChecked ? `
-                <div class="note-box">
+                <div class="note-box ${isJustChecked ? 'anim-note-reveal' : ''}">
                   <input 
                     type="text" 
                     class="note-input" 
@@ -2933,6 +3344,16 @@
     function render() {
       const app = document.getElementById('app');
       const totalSelected = selectedQuestions.size + customSins.length;
+      const screenAnimClass = pendingScreenTransition === 'push'
+        ? 'anim-screen-push'
+        : (pendingScreenTransition === 'pop' ? 'anim-screen-pop' : '');
+      const stageAnimClass = pendingStageDirection === 'forward'
+        ? 'anim-stage-forward'
+        : (pendingStageDirection === 'back' ? 'anim-stage-back' : '');
+      const floatBarAppeared = prevTotalSelectedCount === 0 && totalSelected > 0;
+      prevTotalSelectedCount = totalSelected;
+      pendingScreenTransition = null;
+      pendingStageDirection = null;
 
       if (currentScreen === 'home') {
         const prayer = CATALOG.prayers.find(p => p.id === 'espirito-santo');
@@ -2946,7 +3367,7 @@
             ? 'Você se confessou hoje. Permaneça na paz e na graça de Deus.'
             : 'Tempo oportuno para recolhimento e reconciliação');
         app.innerHTML = `
-          <main class="main-content" style="padding-top: calc(env(safe-area-inset-top, 0px) + 12px);">
+          <main class="main-content ${screenAnimClass}" style="padding-top: calc(env(safe-area-inset-top, 0px) + 12px);">
             <div class="reading-column">
               <div style="display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 4px;">
                 <button type="button" class="nav-btn" data-focus-id="home-shield" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
@@ -3064,7 +3485,7 @@
             </div>
           </div>
 
-          <main class="main-content" ontouchstart="handleTouchStart(event)" ontouchend="handleTouchEnd(event)">
+          <main class="main-content ${screenAnimClass}" ontouchstart="handleTouchStart(event)" ontouchmove="handleTouchMove(event)" ontouchend="handleTouchEnd(event)">
             <div class="exam-desktop-split">
               <!-- Sidebar de Categorias no Desktop -->
               <div class="exam-sidebar-categories">
@@ -3114,7 +3535,7 @@
                 </div>
 
                 <!-- Cabeçalho da Etapa Atual (oculto durante busca) -->
-                <div id="exam-stage-header" style="display: ${searchQuery ? 'none' : 'block'};">
+                <div id="exam-stage-header" class="${stageAnimClass}" style="display: ${searchQuery ? 'none' : 'block'};">
                   <div class="category-progress-container">
                     <div class="category-progress-track">
                       <div class="category-progress-bar" style="transform: scaleX(${(activeCategoryIndex + 1) / CATALOG.categories.length});"></div>
@@ -3143,7 +3564,7 @@
                 </div>
 
                 <!-- Lista Dinâmica (atualizada isoladamente na busca para preservar foco/IME) -->
-                <div id="exam-list">
+                <div id="exam-list" class="${stageAnimClass}">
                   ${renderExamResultsHTML()}
                 </div>
               </div>
@@ -3151,7 +3572,7 @@
           </main>
 
           ${totalSelected > 0 ? `
-            <div class="floating-bar">
+            <div class="floating-bar ${floatBarAppeared ? 'anim-float-bar-in' : ''}">
               <button type="button" class="btn-primary" onclick="setScreen('confession')">
                 <span>No Confessionário (${totalSelected} ${totalSelected === 1 ? 'item' : 'itens'})</span>
                 <span>→</span>
@@ -3186,7 +3607,7 @@
             </div>
           </div>
 
-          <main class="main-content">
+          <main class="main-content ${screenAnimClass}">
             <div class="reading-column">
             <h1 class="sr-only">No Confessionário</h1>
             <div style="text-align: center; margin-bottom: 12px;">
@@ -3201,13 +3622,28 @@
             </div>
 
             <div style="display: flex; flex-direction: column; margin: 16px 4px 10px; gap: 10px;">
-              <div>
-                <div class="rubric" style="margin-bottom: 2px;">PECADOS A DECLARAR</div>
-                <div style="font-size: 12px; color: var(--ink-secondary);">Toque no item após declará-lo</div>
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+                <div>
+                  <div class="rubric" style="margin-bottom: 2px;">PECADOS A DECLARAR</div>
+                  <div style="font-size: 12px; color: var(--ink-secondary);">Toque no item após declará-lo</div>
+                </div>
+                ${markedList.length > 0 ? (() => {
+                  const doneCount = markedList.reduce((acc, item) => acc + (confessedQuestions.has(item.id) ? 1 : 0), 0);
+                  return `<span class="category-progress-text" style="white-space: nowrap;">${doneCount} de ${markedList.length} declarados</span>`;
+                })() : ''}
               </div>
-              <div style="display: flex; gap: 8px;" role="group" aria-label="Formato da lista no confessionário">
-                <button type="button" data-focus-id="conf-mode-resumo" class="pill-cat ${confessionViewMode === 'resumo' ? 'active' : ''}" aria-pressed="${confessionViewMode === 'resumo'}" style="min-height: 44px; padding: 8px 16px; font-size: 12.5px;" onclick="setConfessionViewMode('resumo')">Resumo</button>
-                <button type="button" data-focus-id="conf-mode-completa" class="pill-cat ${confessionViewMode === 'completa' ? 'active' : ''}" aria-pressed="${confessionViewMode === 'completa'}" style="min-height: 44px; padding: 8px 16px; font-size: 12.5px;" onclick="setConfessionViewMode('completa')">Completa</button>
+              ${markedList.length > 0 ? (() => {
+                const doneCount = markedList.reduce((acc, item) => acc + (confessedQuestions.has(item.id) ? 1 : 0), 0);
+                const ratio = doneCount / markedList.length;
+                return `
+                  <div class="category-progress-track" aria-hidden="true">
+                    <div class="category-progress-bar" style="transform: scaleX(${ratio});"></div>
+                  </div>
+                `;
+              })() : ''}
+              <div class="segmented-track" role="group" aria-label="Formato da lista no confessionário">
+                <button type="button" data-focus-id="conf-mode-resumo" class="pill-cat ${confessionViewMode === 'resumo' ? 'active' : ''}" aria-pressed="${confessionViewMode === 'resumo'}" style="font-size: 12.5px;" onclick="setConfessionViewMode('resumo')">Resumo</button>
+                <button type="button" data-focus-id="conf-mode-completa" class="pill-cat ${confessionViewMode === 'completa' ? 'active' : ''}" aria-pressed="${confessionViewMode === 'completa'}" style="font-size: 12.5px;" onclick="setConfessionViewMode('completa')">Completa</button>
               </div>
             </div>
 
@@ -3221,11 +3657,12 @@
 
             ${markedList.map(item => {
               const isConfessed = confessedQuestions.has(item.id);
+              const isJustConfessed = isConfessed && justToggledQuestionId === item.id;
               const displayText = (confessionViewMode === 'resumo' && item.confessionText) ? item.confessionText : toConfessionStatement(item.text);
               return `
                 <button type="button" class="card card-interactive card-btn ${isConfessed ? 'dimmed' : ''}" data-focus-id="conf-${item.id}" role="checkbox" aria-checked="${isConfessed}" onclick="toggleConfessed('${item.id}')">
                   <div style="display: flex; gap: 12px; align-items: flex-start;">
-                    <div class="checkbox ${isConfessed ? 'checked' : ''}" aria-hidden="true"></div>
+                    <div class="checkbox ${isConfessed ? 'checked' : ''} ${isJustConfessed ? 'just-checked' : ''}" aria-hidden="true">${isConfessed ? checkIconSvg() : ''}</div>
                     <div style="flex: 1;">
                       <div class="rubric" style="margin-bottom: 2px;">${escapeHtml(item.categoryTitle.toUpperCase())}</div>
                       <div class="confession-text">${escapeHtml(displayText)}</div>
@@ -3249,9 +3686,9 @@
             <div class="card">
               <div style="display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 10px; gap: 8px;">
                 <span class="rubric" style="margin-bottom: 0;">ATO DE CONTRIÇÃO</span>
-                <div style="display: flex; gap: 8px;">
-                  <button type="button" data-focus-id="contrition-breve" class="pill-cat ${contritionFormula === 'breve' ? 'active' : ''}" aria-pressed="${contritionFormula === 'breve'}" style="min-height: 44px; padding: 8px 16px; font-size: 13px;" onclick="setContritionFormula('breve')">Breve</button>
-                  <button type="button" data-focus-id="contrition-tradicional" class="pill-cat ${contritionFormula === 'tradicional' ? 'active' : ''}" aria-pressed="${contritionFormula === 'tradicional'}" style="min-height: 44px; padding: 8px 16px; font-size: 13px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
+                <div class="segmented-track">
+                  <button type="button" data-focus-id="contrition-breve" class="pill-cat ${contritionFormula === 'breve' ? 'active' : ''}" aria-pressed="${contritionFormula === 'breve'}" style="font-size: 13px;" onclick="setContritionFormula('breve')">Breve</button>
+                  <button type="button" data-focus-id="contrition-tradicional" class="pill-cat ${contritionFormula === 'tradicional' ? 'active' : ''}" aria-pressed="${contritionFormula === 'tradicional'}" style="font-size: 13px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
                 </div>
               </div>
               <div id="contrition-text" class="prayer-text">
@@ -3278,29 +3715,36 @@
         app.innerHTML = `
           <main class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
             <div class="reading-column">
-            <div class="cross-badge" style="width: 60px; height: 60px; border-radius: 30px; margin-bottom: 16px;">${ICONS.cross}</div>
-            <h1 class="sacred-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</h1>
-            <div class="sacred-motto" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
+            <div class="cross-badge peace-reveal" style="width: 60px; height: 60px; border-radius: 30px; margin-bottom: 16px;">${ICONS.cross}</div>
+            <h1 class="sacred-title peace-reveal peace-delay-1" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</h1>
+            <div class="sacred-motto peace-reveal peace-delay-2" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
               «${CATALOG.confessionalDialogue.absolutionVerse}»
             </div>
 
-            <div class="card" style="text-align: left; margin-bottom: 24px;">
+            <div class="card peace-reveal peace-delay-3" style="text-align: left; margin-bottom: 24px;">
               <div class="rubric">${thanks.title.toUpperCase()}</div>
               <div class="prayer-text">“${thanks.body}”</div>
             </div>
 
-            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 24px; padding: 0 16px;">
+            <div class="peace-reveal peace-delay-4" style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 24px; padding: 0 16px;">
               ✓ Todos os seus pecados e anotações foram permanentemente destruídos da memória deste aparelho.
             </div>
 
-            <button type="button" class="btn-primary" onclick="setScreen('home')">
+            <button type="button" class="btn-primary peace-reveal peace-delay-4" onclick="setScreen('home')">
               Voltar à Paz de Cristo
             </button>
             </div>
           </main>
         `;
       }
+      justToggledQuestionId = null;
     }
+
+    // Sticky nav scroll edge effect
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('.apple-nav');
+      if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 8);
+    }, { passive: true });
 
     // Initial Render
     applyTextScale();
