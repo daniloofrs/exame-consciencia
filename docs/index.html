@@ -128,6 +128,11 @@
       --bloom-mid: rgba(196, 152, 74, 0.12);
       --halo-core: rgba(166, 121, 46, 0.22);
       --halo-abs-mid: rgba(166, 121, 46, 0.06);
+      --brand-wine: #2A0E15;
+      --brand-wine-hover: #3B151F;
+      --brand-gold: #E3C269;
+      --shadow-action: 0 8px 22px rgba(42, 14, 21, 0.18);
+      --shadow-dock: 0 10px 28px rgba(28, 19, 12, 0.14);
       --shadow-sheet: 0 -10px 36px rgba(28, 19, 12, 0.22);
       --shadow-banner: 0 12px 32px rgba(28, 19, 12, 0.22);
       --shadow-card: 0 1px 2px rgba(28, 19, 12, 0.05), 0 4px 12px rgba(28, 19, 12, 0.04);
@@ -345,6 +350,11 @@
       --bloom-mid: rgba(207, 169, 104, 0.09);
       --halo-core: rgba(207, 169, 104, 0.22);
       --halo-abs-mid: rgba(207, 169, 104, 0.06);
+      --brand-wine: #CFA968;
+      --brand-wine-hover: #DBB87C;
+      --brand-gold: #1C130C;
+      --shadow-action: 0 8px 22px rgba(0, 0, 0, 0.35);
+      --shadow-dock: 0 12px 30px rgba(0, 0, 0, 0.48);
       --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.65);
       --shadow-banner: 0 14px 36px rgba(0, 0, 0, 0.72);
       --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24), 0 6px 16px rgba(0, 0, 0, 0.22);
@@ -1452,6 +1462,380 @@
         animation: none !important;
         stroke-dashoffset: 0 !important;
       }
+    }
+
+    /* Home Hallmark + Impeccable (scoped, zero backdrop-filter blur) */
+    .home-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(env(safe-area-inset-bottom, 0px) + 16px);
+      position: relative;
+      z-index: 2;
+    }
+    .home-hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .mark-medallion {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 999px;
+      background-color: var(--brand-wine);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--gold-border);
+    }
+    body.modo-cirio .mark-medallion {
+      background-color: var(--bg-surface);
+    }
+    .mark-host {
+      fill: var(--ink-on-light);
+    }
+    body.modo-cirio .mark-host {
+      fill: var(--ink-primary);
+    }
+    .mark-chalice {
+      fill: var(--brand-gold);
+    }
+    body.modo-cirio .mark-chalice {
+      fill: var(--gold);
+    }
+    .home-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 6vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+      overflow-wrap: break-word;
+      min-width: 0;
+      text-wrap: balance;
+      margin-bottom: 8px;
+    }
+    .home-motto {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: calc(15px * var(--text-scale, 1));
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      text-wrap: balance;
+    }
+    .home-date-row {
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      color: inherit;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    }
+    .home-date-row:hover {
+      background-color: var(--bg-surface-elevated);
+      border-color: var(--border-strong);
+    }
+    .home-date-row:active {
+      transform: scale(0.985);
+    }
+    .home-row-label {
+      display: block;
+      font-size: calc(13px * min(var(--text-scale, 1), 1.18));
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+    .home-row-value {
+      display: block;
+      font-size: calc(16px * var(--text-scale, 1));
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .home-row-sub {
+      display: block;
+      font-size: calc(12.5px * var(--text-scale, 1));
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+    .home-row-chevron {
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+    .home-shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .home-shortcut-btn {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: calc(14px * min(var(--text-scale, 1), 1.2));
+      font-weight: 600;
+      color: var(--ink-primary);
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    }
+    .home-shortcut-btn:hover {
+      background-color: var(--bg-surface-elevated);
+      border-color: var(--border-strong);
+    }
+    .home-shortcut-btn:active {
+      transform: scale(0.98);
+    }
+    .home-shortcut-btn .icon-inline {
+      color: var(--gold);
+    }
+    .home-prayer-block {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 20px;
+      margin-bottom: 22px;
+    }
+    .home-prayer-heading {
+      font-size: calc(13px * min(var(--text-scale, 1), 1.18));
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .home-prayer-body {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: calc(16px * var(--text-scale, 1));
+      line-height: 1.65;
+      color: var(--ink-primary);
+      max-width: 65ch;
+    }
+    .home-share-callout {
+      width: 100%;
+      background-color: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 18px;
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    }
+    .home-share-callout:hover {
+      border-color: var(--gold);
+    }
+    .home-share-callout:active {
+      transform: scale(0.985);
+    }
+    .home-share-lead {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .home-share-icon {
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+    .home-share-title {
+      display: block;
+      font-size: calc(14px * min(var(--text-scale, 1), 1.15));
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .home-share-sub {
+      display: block;
+      font-size: calc(12px * min(var(--text-scale, 1), 1.15));
+      color: var(--ink-secondary);
+    }
+    .home-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 16px;
+      margin-bottom: 4px;
+    }
+    .home-footer-link {
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      color: var(--ink-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--border-strong);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 4px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .home-footer-link:hover {
+      color: var(--ink-primary);
+    }
+    .home-footer-note {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 6px;
+      font-size: calc(12px * min(var(--text-scale, 1), 1.15));
+      color: var(--ink-muted);
+      line-height: 1.5;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .home-footer-credit {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .home-thumb-zone {
+      position: sticky;
+      bottom: 0;
+      padding-top: 14px;
+      padding-bottom: 4px;
+      background-image: linear-gradient(to top, var(--bg-canvas) 78%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+    }
+    body.has-install-banner .home-thumb-zone {
+      position: static;
+      background-image: none;
+    }
+    .home-draft-btn {
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 0 16px;
+      min-height: 46px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .home-draft-btn:hover {
+      background-color: var(--bg-surface-elevated);
+    }
+    .home-draft-btn:active {
+      transform: scale(0.985);
+    }
+    .home-draft-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      background-color: var(--gold-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .home-primary-cta {
+      width: 100%;
+      background-color: var(--brand-wine);
+      color: var(--ink-on-light);
+      border: none;
+      border-radius: 999px;
+      padding: 0 24px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: var(--shadow-action);
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .home-primary-cta:hover {
+      background-color: var(--brand-wine-hover);
+    }
+    .home-primary-cta:active {
+      transform: scale(0.98);
+    }
+    /* Solid surface dock: keeps 60fps even on Low Power Mode (zero backdrop-filter blur) */
+    .utility-dock {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      box-shadow: var(--shadow-dock);
+      max-width: 340px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .dock-btn {
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+    }
+    .dock-btn:hover {
+      background-color: var(--surface-inset);
+      color: var(--ink-primary);
+    }
+    .dock-btn:active {
+      transform: scale(0.96);
+    }
+    .dock-btn[aria-pressed="true"] {
+      background-color: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .dock-btn.nav-btn-active {
+      background-color: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 600;
     }
 
     /* Sacred Privacy Shield Overlay (solid opaque background: 0 blur cost + total privacy) */
@@ -3566,115 +3950,121 @@
         const isStandalone = isStandaloneApp();
         const isInstallDismissed = safeStorageGet('pwa_install_dismissed') === 'true';
         const daysText = formatDaysSince(lastConfessionDate);
-        const confessionDisplay = formatConfessionHomeDisplay(lastConfessionDate);
+        const confessionDisplay = lastConfessionDate ? formatConfessionHomeDisplay(lastConfessionDate) : 'Definir data';
         const confessionSubtitle = !lastConfessionDate
           ? 'Toque para escolher a data da sua última confissão'
           : (daysText === 'Hoje'
             ? 'Você se confessou hoje. Permaneça na paz e na graça de Deus.'
             : 'Tempo oportuno para recolhimento e reconciliação');
+        const showInstallLink = !isStandalone && (isInstallDismissed || pwaVisitCount === 1);
         app.innerHTML = `
-          <main class="main-content ${screenAnimClass}" style="padding-top: calc(env(safe-area-inset-top, 0px) + 12px);">
-            <div class="reading-column">
-              <div style="display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 4px;">
-                <button type="button" class="nav-btn" data-focus-id="home-shield" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
-                  ${ICONS.shield}
-                  <span class="nav-btn-label" style="font-size: 12.5px; font-weight: 500;">Ocultar</span>
-                </button>
-                <button type="button" class="nav-btn ${textSizeMultiplier > 1.05 ? 'nav-btn-active' : ''}" data-focus-id="home-font" onclick="adjustFontSize(undefined, { focusId: 'home-font' })" title="Ajustar tamanho do texto (${Math.round(textSizeMultiplier * 100)}%)" aria-label="Ajustar tamanho do texto, atual ${Math.round(textSizeMultiplier * 100)}%">
-                  <span style="font-size: 12.5px; font-weight: 600;">${textSizeMultiplier >= 1.25 ? 'A++' : (textSizeMultiplier > 1.05 ? 'A+' : 'A±')}</span>
-                </button>
-                <button type="button" class="nav-btn ${isLowLightMode ? 'nav-btn-active' : ''}" data-focus-id="home-cirio" aria-pressed="${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'home-cirio' })" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
-                  ${ICONS.candle}
-                  <span style="font-size: 12.5px; font-weight: 500;">${isLowLightMode ? 'Claro' : 'Círio'}</span>
-                </button>
-              </div>
-              <div class="cross-badge">${ICONS.cross}</div>
-              <h1 class="sacred-title">EXAME DE CONSCIÊNCIA</h1>
-              <div class="sacred-motto" style="margin-bottom: 4px;">«Cor contritum et humiliatum, Deus, non despicies»</div>
-              <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-muted); text-align: center; margin-bottom: 16px;">“Um coração contrito e humilhado, ó Deus, não desprezais” (Sl 50,19)</div>
-
-            <!-- Card da Última Confissão -->
-            <button type="button" class="card card-interactive card-btn" onclick="openSheet('adjust-date')">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                <div>
-                  <div class="rubric">ÚLTIMA CONFISSÃO</div>
-                  <div style="font-size: calc(16.5px * var(--text-scale, 1)); font-weight: 600; color: var(--ink-primary);">${confessionDisplay}</div>
+          <div class="home-shell ${screenAnimClass}">
+            <main>
+              <header class="home-hero">
+                <div class="mark-medallion" aria-hidden="true">
+                  <svg viewBox="0 0 256 256" width="34" height="34">
+                    <g transform="translate(-4.48 -4.48) scale(1.035)">
+                      <circle class="mark-host" cx="128" cy="60" r="26" />
+                      <path class="mark-chalice" d="M 72 98 H 184 C 184 130 160 148 137 152 V 165 L 146 174 L 137 183 V 198 L 180 212 V 222 H 76 V 212 L 119 198 V 183 L 110 174 L 119 165 V 152 C 96 148 72 130 72 98 Z" />
+                    </g>
+                  </svg>
                 </div>
-                <span style="font-size: 12px; padding: 4px 11px; border-radius: 999px; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--ink-primary); font-weight: 600; flex-shrink: 0;">Ajustar</span>
-              </div>
-              ${(!lastConfessionDate || daysText === 'Hoje') ? `
-                <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 6px;">${confessionSubtitle}</div>
-              ` : ''}
-            </button>
+                <h1 class="home-title">Exame de Consciência</h1>
+                <p class="home-motto">«Cor contritum et humiliatum, Deus, non despicies»</p>
+              </header>
 
-            <!-- Ações Principais Acima da Dobra -->
-            <button type="button" class="btn-primary" onclick="setScreen('exam')" style="margin-top: 6px;">
-              <span>${totalSelected > 0 ? 'Continuar Exame de Consciência' : 'Iniciar Exame de Consciência'}</span>
-              <span>→</span>
-            </button>
-
-            ${totalSelected > 0 ? `
-              <button type="button" class="btn-secondary" onclick="setScreen('confession')" style="margin-top: 10px;">
-                No Confessionário (${totalSelected} ${totalSelected === 1 ? 'pecado apontado' : 'pecados apontados'})
+              <!-- Última confissão -->
+              <button type="button" class="home-date-row" onclick="openSheet('adjust-date')">
+                <span>
+                  <span class="home-row-label">Última confissão</span>
+                  <span class="home-row-value">${confessionDisplay}</span>
+                  ${(!lastConfessionDate || daysText === 'Hoje') ? `<span class="home-row-sub">${confessionSubtitle}</span>` : ''}
+                </span>
+                <svg class="home-row-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
               </button>
-              <div style="text-align: center; margin-top: 4px;">
-                <button type="button" class="btn-ghost-danger" onclick="openSheet('clear-draft')">
-                  ${ICONS.trash}
-                  <span>Limpar rascunho atual</span>
+
+              <!-- Atalhos: Guia e Orações -->
+              <nav class="home-shortcut-grid" aria-label="Acesso rápido">
+                <button type="button" class="home-shortcut-btn" onclick="openSheet('steps')">
+                  <span>Os 5 Passos</span>
+                  <span class="icon-inline">${ICONS.book}</span>
                 </button>
-              </div>
-            ` : ''}
+                <button type="button" class="home-shortcut-btn" onclick="openSheet('prayers')">
+                  <span>Orações</span>
+                  <span class="icon-inline">${ICONS.scroll}</span>
+                </button>
+              </nav>
 
-            <!-- Grade Secundária: Guia & Orações -->
-            <div class="home-utility-grid">
-              <button type="button" class="card card-interactive card-btn home-utility-card" onclick="openSheet('steps')">
-                <span class="icon-inline">${ICONS.book}</span>
-                <span style="font-size: calc(14px * min(var(--text-scale, 1), 1.2)); font-weight: 600; color: var(--ink-primary);">Os 5 Passos</span>
+              <!-- Oração ao Espírito Santo (editorial aberta) -->
+              <section class="home-prayer-block" aria-labelledby="home-prayer-title">
+                <h2 class="home-prayer-heading" id="home-prayer-title">${prayer.title}</h2>
+                <p class="home-prayer-body">“${prayer.body}”</p>
+              </section>
+
+              <!-- Destaque discreto para compartilhamento -->
+              <button type="button" class="home-share-callout" onclick="shareApp()">
+                <span class="home-share-lead">
+                  <span class="home-share-icon icon-inline">${ICONS.share}</span>
+                  <span>
+                    <span class="home-share-title">Compartilhar com a paróquia ou amigos</span>
+                    <span class="home-share-sub">Gratuito, sem cadastro e offline</span>
+                  </span>
+                </span>
+                <svg class="home-row-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
               </button>
 
-              <button type="button" class="card card-interactive card-btn home-utility-card" onclick="openSheet('prayers')">
-                <span class="icon-inline">${ICONS.scroll}</span>
-                <span style="font-size: calc(14px * min(var(--text-scale, 1), 1.2)); font-weight: 600; color: var(--ink-primary);">Orações</span>
-              </button>
-            </div>
-
-            ${!isStandalone && (isInstallDismissed || pwaVisitCount === 1) ? `
-              <button type="button" class="card card-interactive card-btn" onclick="openInstallGuide()">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                  <div>
-                    <div class="rubric">TELA INICIAL & OFFLINE</div>
-                    <div style="font-weight: 600; font-size: 14.5px; color: var(--ink-primary);">Como Instalar no Celular</div>
-                    <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px;">Use em tela cheia e sem internet</div>
+              <!-- Rodapé silencioso -->
+              <footer>
+                <div class="home-footer-links">
+                  ${showInstallLink ? `<button type="button" class="home-footer-link" onclick="openInstallGuide()">Instalar</button>` : ''}
+                  <button type="button" class="home-footer-link" onclick="openSheet('privacy')">Privacidade</button>
+                  ${totalSelected > 0 ? `<button type="button" class="home-footer-link" onclick="openSheet('clear-draft')">Limpar rascunho</button>` : ''}
+                </div>
+                <div class="home-footer-note">
+                  <span class="icon-inline" style="color: var(--ink-muted); margin-top: 2px;">${ICONS.lock}</span>
+                  <span>Offline e sigiloso. Toque no escudo para ocultar a tela.</span>
+                </div>
+                <div class="home-footer-credit">
+                  <div>feito por <a href="https://instagram.com/danilo.code" target="_blank" rel="noopener noreferrer" style="color: inherit; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 10px 8px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong);">@danilo.code</a></div>
+                  <div style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; font-size: 11px;">
+                    <span aria-hidden="true" style="display: inline-block; width: 24px; height: 24px; flex-shrink: 0; background-color: var(--gold); -webkit-mask: url('icons/carlo-acutis.png') center / contain no-repeat; mask: url('icons/carlo-acutis.png') center / contain no-repeat;"></span>
+                    <span>Sob a intercessão de São Carlo Acutis.</span>
                   </div>
-                  <span class="icon-inline">${ICONS.phone}</span>
                 </div>
+              </footer>
+            </main>
+
+            <!-- Zona do polegar ancorada embaixo -->
+            <div class="home-thumb-zone">
+              ${totalSelected > 0 ? `
+                <button type="button" class="home-draft-btn" onclick="setScreen('confession')">
+                  <span>No confessionário</span>
+                  <span class="home-draft-count">${totalSelected} ${totalSelected === 1 ? 'item' : 'itens'}</span>
+                </button>
+              ` : ''}
+              <button type="button" class="home-primary-cta" onclick="setScreen('exam')">
+                <span>${totalSelected > 0 ? 'Continuar exame' : 'Iniciar exame'}</span>
+                <span aria-hidden="true">→</span>
               </button>
-            ` : ''}
-
-            <button type="button" class="btn-secondary" style="margin-top: 4px; min-height: 44px; font-size: 13.5px;" onclick="shareApp()">
-              ${ICONS.share}
-              <span>Compartilhar com a paróquia ou amigos</span>
-            </button>
-
-            <!-- Oração ao Espírito Santo (Editorial aberta) -->
-            <div class="editorial-passage">
-              <div class="rubric" style="margin-bottom: 8px;">${prayer.title.toUpperCase()}</div>
-              <div class="prayer-text">“${prayer.body}”</div>
+              <nav class="utility-dock" aria-label="Controles rápidos">
+                <button type="button" class="dock-btn" data-focus-id="home-shield" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
+                  ${ICONS.shield}
+                  <span>Ocultar</span>
+                </button>
+                <button type="button" class="dock-btn ${textSizeMultiplier > 1.05 ? 'nav-btn-active' : ''}" data-focus-id="home-font" onclick="adjustFontSize(undefined, { focusId: 'home-font' })" title="Ajustar tamanho do texto (${Math.round(textSizeMultiplier * 100)}%)" aria-label="Ajustar tamanho do texto, atual ${Math.round(textSizeMultiplier * 100)}%">
+                  <span style="font-weight: 600;">${textSizeMultiplier >= 1.25 ? 'A++' : (textSizeMultiplier > 1.05 ? 'A+' : 'A±')}</span>
+                </button>
+                <button type="button" class="dock-btn ${isLowLightMode ? 'nav-btn-active' : ''}" data-focus-id="home-cirio" aria-pressed="${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'home-cirio' })" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
+                  ${ICONS.candle}
+                  <span>${isLowLightMode ? 'Claro' : 'Círio'}</span>
+                </button>
+              </nav>
             </div>
-
-            <div style="display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin-top: 20px; font-size: calc(12.5px * min(var(--text-scale, 1), 1.15)); color: var(--ink-muted); line-height: 1.5; text-align: center;">
-              <span class="icon-inline" style="color: var(--ink-muted); margin-top: 2px;">${ICONS.lock}</span>
-              <span>Offline e sigiloso. Toque no escudo para ocultar a tela · <button type="button" onclick="openSheet('privacy')" style="background: none; border: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;">Privacidade</button></span>
-            </div>
-            <div style="text-align: center; margin-top: 10px; font-size: 12px; color: var(--ink-muted); line-height: 1.6;">
-              <div>feito por <a href="https://instagram.com/danilo.code" target="_blank" rel="noopener noreferrer" style="color: inherit; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 10px 8px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong);">@danilo.code</a></div>
-              <div style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; font-size: 11px; opacity: 0.9;">
-                <span aria-hidden="true" style="display: inline-block; width: 24px; height: 24px; flex-shrink: 0; background-color: var(--gold); -webkit-mask: url('icons/carlo-acutis.png') center / contain no-repeat; mask: url('icons/carlo-acutis.png') center / contain no-repeat;"></span>
-                <span>Sob a intercessão de São Carlo Acutis.</span>
-              </div>
-            </div>
-            </div>
-          </main>
+          </div>
         `;
       } else if (currentScreen === 'exam') {
         const cat = CATALOG.categories[activeCategoryIndex] || CATALOG.categories[0];
