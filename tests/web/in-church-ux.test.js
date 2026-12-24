@@ -71,3 +71,14 @@ test('P1/P2 parish polish fixes: no raw U+2715 glyph, stem search, banner paddin
   assert.match(html, /linear-gradient\(to top, var\(--bg-canvas\)/);
   assert.match(html, /top: 88px;/);
 });
+
+test('Optional anonymous unique device counter and Cloudflare Worker files exist without breaking privacy', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'docs/index.html'), 'utf8');
+  assert.match(html, /const USAGE_COUNTER_URL = 'https:\/\/aged-art-d2bc\.danilofernandes10a\.workers\.dev';/);
+  assert.match(html, /function reportUniqueAppUse\(\)/);
+  assert.match(html, /usage_counted_v1/);
+  assert.match(html, /Sem login e sem envio de pecados ou dados pessoais/);
+  assert.ok(fs.existsSync(path.join(ROOT, 'worker/index.js')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'worker/wrangler.toml')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'worker/README.md')));
+});

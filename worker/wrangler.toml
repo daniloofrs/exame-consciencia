@@ -1,0 +1,10 @@
+name = "aged-art-d2bc"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://daniloofrs.github.io"
+
+[[kv_namespaces]]
+binding = "USAGE_KV"
+id = "526ed7cf232a4a9a91256e867cc8d6a7"

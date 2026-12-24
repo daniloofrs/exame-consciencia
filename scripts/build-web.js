@@ -67,7 +67,7 @@ const htmlContent = `<!DOCTYPE html>
     },
     "featureList": [
       "100% offline (Service Worker)",
-      "Sem login, sem servidor e sem telemetria",
+      "Sem login e sem envio de pecados ou dados pessoais",
       "Exclusão automática após confirmar absolvição",
       "Modo Penumbra (OLED) para uso discreto na igreja",
       "Modo Confessionário com Screen Wake Lock",
@@ -1380,6 +1380,25 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     const APP_SHARE_URL = 'https://daniloofrs.github.io/exame-consciencia/';
+    // Cole aqui a URL do Cloudflare Worker (ex.: 'https://exame-consciencia-contador.seu-subdominio.workers.dev')
+    const USAGE_COUNTER_URL = 'https://aged-art-d2bc.danilofernandes10a.workers.dev';
+
+    function reportUniqueAppUse() {
+      if (!USAGE_COUNTER_URL || !navigator.onLine) return;
+      try {
+        if (localStorage.getItem('usage_counted_v1') === 'true') return;
+      } catch (e) {
+        return;
+      }
+      const endpoint = USAGE_COUNTER_URL.replace(/\\/+$/, '') + '/hit';
+      fetch(endpoint, { method: 'POST', mode: 'cors', keepalive: true })
+        .then(function (res) {
+          if (res && res.ok) {
+            try { localStorage.setItem('usage_counted_v1', 'true'); } catch (e) {}
+          }
+        })
+        .catch(function () {});
+    }
 
     // State Management
     let currentScreen = 'home'; // 'home' | 'exam' | 'confession' | 'peace'
@@ -3109,6 +3128,7 @@ const htmlContent = `<!DOCTYPE html>
     applyLowLightMode();
     render();
     checkInstallBanner();
+    reportUniqueAppUse();
   </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'exame-consciencia-v14';
+const CACHE_NAME = 'exame-consciencia-v15';
 const STATIC_ASSETS = [
   './',
   'index.html',
