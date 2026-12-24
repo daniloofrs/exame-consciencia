@@ -124,6 +124,10 @@
       --border-note: rgba(51, 34, 22, 0.14);
       --halo-top: rgba(158, 119, 54, 0.08);
       --halo-mid: rgba(158, 119, 54, 0.02);
+      --bloom-core: rgba(196, 152, 74, 0.34);
+      --bloom-mid: rgba(196, 152, 74, 0.12);
+      --halo-core: rgba(166, 121, 46, 0.22);
+      --halo-abs-mid: rgba(166, 121, 46, 0.06);
       --shadow-sheet: 0 -10px 36px rgba(28, 19, 12, 0.22);
       --shadow-banner: 0 12px 32px rgba(28, 19, 12, 0.22);
       --shadow-card: 0 1px 2px rgba(28, 19, 12, 0.05), 0 4px 12px rgba(28, 19, 12, 0.04);
@@ -337,6 +341,10 @@
       --border-note: rgba(250, 246, 240, 0.1);
       --halo-top: rgba(207, 169, 104, 0.09);
       --halo-mid: rgba(207, 169, 104, 0.02);
+      --bloom-core: rgba(207, 169, 104, 0.30);
+      --bloom-mid: rgba(207, 169, 104, 0.09);
+      --halo-core: rgba(207, 169, 104, 0.22);
+      --halo-abs-mid: rgba(207, 169, 104, 0.06);
       --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.65);
       --shadow-banner: 0 14px 36px rgba(0, 0, 0, 0.72);
       --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24), 0 6px 16px rgba(0, 0, 0, 0.22);
@@ -1319,6 +1327,133 @@
       cursor: pointer;
     }
 
+    /* Continuous full-screen Absolution scene (single cross, zero blur, compositor-only) */
+    .absolution-bloom {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 28%, var(--bloom-core) 0%, var(--bloom-mid) 44%, transparent 76%);
+      opacity: 0;
+      transform: scale(0.55);
+      animation: bloomWave 1450ms var(--ease-ios-enter) 0ms forwards;
+    }
+    .peace-scene {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+    .peace-cross-stage {
+      position: relative;
+      width: 180px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+      transform: translateY(112px) scale(1.38);
+      animation: crossSettle 1220ms var(--ease-ios-enter) 0ms forwards;
+    }
+    .peace-halo {
+      position: absolute;
+      inset: -42px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, var(--halo-core) 0%, var(--halo-abs-mid) 48%, transparent 72%);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.6);
+      animation: haloSettle 1200ms var(--ease-ios-enter) 40ms forwards;
+    }
+    .peace-cross-badge {
+      position: relative;
+      z-index: 2;
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      opacity: 0;
+      animation: peaceBadgeFade 360ms var(--ease-ios-enter) 40ms forwards;
+    }
+    .peace-cross-v {
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+      animation: drawCrossV 320ms var(--ease-ios-enter) 80ms forwards;
+    }
+    .peace-cross-h {
+      stroke-dasharray: 12;
+      stroke-dashoffset: 12;
+      animation: drawCrossH 320ms var(--ease-ios-enter) 300ms forwards;
+    }
+    .peace-scene-item {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .peace-p-title  { animation: peaceRevealItem 420ms var(--ease-ios-enter) 760ms forwards; }
+    .peace-p-verse  { animation: peaceRevealItem 420ms var(--ease-ios-enter) 920ms forwards; }
+    .peace-p-prayer { animation: peaceRevealItem 440ms var(--ease-ios-enter) 1080ms forwards; }
+    .peace-p-footer { animation: peaceRevealItem 440ms var(--ease-ios-enter) 1240ms forwards; }
+    @keyframes bloomWave {
+      0%   { opacity: 0; transform: scale(0.55); }
+      38%  { opacity: 1; transform: scale(1.35); }
+      100% { opacity: 0.42; transform: scale(1.0); }
+    }
+    @keyframes haloSettle {
+      0%   { opacity: 0; transform: scale(0.6); }
+      50%  { opacity: 1; transform: scale(1.18); }
+      100% { opacity: 1; transform: scale(1.0); }
+    }
+    @keyframes peaceBadgeFade {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes drawCrossV {
+      from { stroke-dashoffset: 20; }
+      to   { stroke-dashoffset: 0; }
+    }
+    @keyframes drawCrossH {
+      from { stroke-dashoffset: 12; }
+      to   { stroke-dashoffset: 0; }
+    }
+    @keyframes crossSettle {
+      0%   { transform: translateY(112px) scale(1.38); }
+      46%  { transform: translateY(112px) scale(1.38); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes peaceRevealItem {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes peaceFadeOnly {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .absolution-bloom {
+        animation: peaceFadeOnly 150ms ease 0ms forwards !important;
+        transform: scale(1) !important;
+      }
+      .peace-cross-stage {
+        animation: none !important;
+        transform: translateY(0) scale(1) !important;
+      }
+      .peace-halo,
+      .peace-cross-badge,
+      .peace-scene-item {
+        animation: peaceFadeOnly 150ms ease 0ms forwards !important;
+        transform: none !important;
+      }
+      .peace-cross-v,
+      .peace-cross-h {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+    }
+
     /* Sacred Privacy Shield Overlay (solid opaque background: 0 blur cost + total privacy) */
     .privacy-shield {
       position: fixed;
@@ -1418,6 +1553,20 @@
       }
       .print-only {
         display: block !important;
+      }
+      .absolution-bloom,
+      .peace-halo {
+        display: none !important;
+      }
+      .peace-cross-stage,
+      .peace-cross-badge,
+      .peace-scene-item,
+      .peace-cross-v,
+      .peace-cross-h {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
       }
     }
     @media screen {
@@ -3773,26 +3922,36 @@
       } else if (currentScreen === 'peace') {
         const thanks = CATALOG.prayers.find(p => p.id === 'acao-gracas');
         app.innerHTML = `
+          <div class="absolution-bloom" aria-hidden="true"></div>
           <main class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
-            <div class="reading-column">
-            <div class="cross-badge peace-reveal" style="width: 60px; height: 60px; border-radius: 30px; margin-bottom: 16px;">${ICONS.cross}</div>
-            <h1 class="sacred-title peace-reveal peace-delay-1" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</h1>
-            <div class="sacred-motto peace-reveal peace-delay-2" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
-              «${CATALOG.confessionalDialogue.absolutionVerse}»
-            </div>
+            <div class="reading-column peace-scene">
+              <div class="peace-cross-stage">
+                <div class="peace-halo" aria-hidden="true"></div>
+                <div class="peace-cross-badge">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path class="peace-cross-v" d="M12 3v18" />
+                    <path class="peace-cross-h" d="M7 8h10" />
+                  </svg>
+                </div>
+              </div>
+              <h1 class="sacred-title peace-scene-item peace-p-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</h1>
+              <div class="sacred-motto peace-scene-item peace-p-verse" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
+                «${CATALOG.confessionalDialogue.absolutionVerse}»
+              </div>
 
-            <div class="card peace-reveal peace-delay-3" style="text-align: left; margin-bottom: 24px;">
-              <div class="rubric">${thanks.title.toUpperCase()}</div>
-              <div class="prayer-text">“${thanks.body}”</div>
-            </div>
+              <div class="card peace-scene-item peace-p-prayer" style="text-align: left; margin-bottom: 20px;">
+                <div class="rubric">${thanks.title.toUpperCase()}</div>
+                <div class="prayer-text">“${thanks.body}”</div>
+              </div>
 
-            <div class="peace-reveal peace-delay-4" style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 24px; padding: 0 16px;">
-              ✓ Todos os seus pecados e anotações foram permanentemente destruídos da memória deste aparelho.
-            </div>
-
-            <button type="button" class="btn-primary peace-reveal peace-delay-4" onclick="setScreen('home')">
-              Voltar à Paz de Cristo
-            </button>
+              <div class="peace-scene-item peace-p-footer">
+                <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 20px; padding: 0 16px;">
+                  ✓ Todos os seus pecados e anotações foram permanentemente destruídos da memória deste aparelho.
+                </div>
+                <button type="button" class="btn-primary" onclick="setScreen('home')">
+                  Voltar à Paz de Cristo
+                </button>
+              </div>
             </div>
           </main>
         `;
