@@ -1,7 +1,8 @@
-const CACHE_NAME = 'exame-consciencia-v16';
+const CACHE_NAME = 'exame-consciencia-v17-840c63c6';
 const STATIC_ASSETS = [
   './',
   'index.html',
+  'fonts.css',
   'manifest.webmanifest',
   'favicon.ico',
   'apple-touch-icon.png',
@@ -11,10 +12,18 @@ const STATIC_ASSETS = [
   'icons/maskable-512.png',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
-  'icons/carlo-acutis.png'
+  'icons/carlo-acutis.png',
+  'fonts/cinzel-normal-latin-ext.woff2',
+  'fonts/cinzel-normal-latin.woff2',
+  'fonts/eb-garamond-italic-latin-ext.woff2',
+  'fonts/eb-garamond-italic-latin.woff2',
+  'fonts/eb-garamond-normal-latin-ext.woff2',
+  'fonts/eb-garamond-normal-latin.woff2',
+  'fonts/plus-jakarta-sans-normal-latin-ext.woff2',
+  'fonts/plus-jakarta-sans-normal-latin.woff2'
 ];
 
-// Pre-cache static shell on install
+// Pre-cache static shell + self-hosted fonts on install
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -34,73 +43,25 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Cache-First strategy for local assets, Network-First with Cache fallback for fonts
+// Cache-First with background revalidation (Stale-While-Revalidate) for instant offline open
 self.addEventListener('fetch', (event) => {
-  // Only handle GET requests
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // If request is for Google Fonts, cache them dynamically
-  if (url.origin.includes('fonts.googleapis.com') || url.origin.includes('fonts.gstatic.com')) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then((cache) => {
-        return cache.match(event.request).then((cachedResponse) => {
-          if (cachedResponse) return cachedResponse;
-          return fetch(event.request).then((networkResponse) => {
-            cache.put(event.request, networkResponse.clone());
-            return networkResponse;
-          }).catch(() => cachedResponse);
-        });
-      })
-    );
-    return;
-  }
-
-  // Navigation, index.html, and manifest: Network-First with Cache fallback
-  if (
-    event.request.mode === 'navigate' ||
-    url.pathname.endsWith('/manifest.webmanifest') ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/')
-  ) {
-    event.respondWith(
-      fetch(event.request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
-        }
-        return networkResponse;
-      }).catch(() => caches.match(event.request))
-    );
-    return;
-  }
-
-  // Local assets: Cache-First, fallback to network
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // Fetch in background to update cache (Stale-While-Revalidate)
-        fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, networkResponse);
-            });
+    caches.open(CACHE_NAME).then((cache) => {
+      const matchReq = event.request.mode === 'navigate' ? 'index.html' : event.request;
+      return cache.match(matchReq).then((cachedResponse) => {
+        const networkPromise = fetch(event.request).then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            cache.put(matchReq, networkResponse.clone());
           }
-        }).catch(() => {});
-        return cachedResponse;
-      }
-      return fetch(event.request).then((networkResponse) => {
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
           return networkResponse;
-        }
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
-        return networkResponse;
+        }).catch(() => cachedResponse);
+
+        return cachedResponse || networkPromise;
       });
     })
   );

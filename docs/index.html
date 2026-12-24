@@ -72,10 +72,11 @@
   }
   </script>
 
-  <!-- Tipografia Sacra -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Content Security Policy: bloqueia fontes, scripts e conexões externas (exceto o contador anônimo próprio) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://aged-art-d2bc.danilofernandes10a.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self';">
+
+  <!-- Tipografia Sacra (100% local, offline e sem envio de IP para terceiros) -->
+  <link rel="stylesheet" href="fonts.css">
 
   <style>
     :root {
@@ -1380,6 +1381,7 @@
 
     function reportUniqueAppUse() {
       if (!USAGE_COUNTER_URL || !navigator.onLine) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
       try {
         if (localStorage.getItem('usage_counted_v1') === 'true') return;
       } catch (e) {

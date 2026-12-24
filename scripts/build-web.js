@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data/examination_catalog.json'), 'utf8'));
 
@@ -77,10 +78,11 @@ const htmlContent = `<!DOCTYPE html>
   }
   </script>
 
-  <!-- Tipografia Sacra -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Content Security Policy: bloqueia fontes, scripts e conexões externas (exceto o contador anônimo próprio) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://aged-art-d2bc.danilofernandes10a.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self';">
+
+  <!-- Tipografia Sacra (100% local, offline e sem envio de IP para terceiros) -->
+  <link rel="stylesheet" href="fonts.css">
 
   <style>
     :root {
@@ -1385,6 +1387,7 @@ const htmlContent = `<!DOCTYPE html>
 
     function reportUniqueAppUse() {
       if (!USAGE_COUNTER_URL || !navigator.onLine) return;
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
       try {
         if (localStorage.getItem('usage_counted_v1') === 'true') return;
       } catch (e) {
@@ -3317,4 +3320,22 @@ const htmlContent = `<!DOCTYPE html>
 `;
 
 fs.writeFileSync(path.join(__dirname, '../docs/index.html'), htmlContent, 'utf8');
+
+// Auto-version Service Worker cache based on generated content + fonts.css
+const swPath = path.join(__dirname, '../docs/sw.js');
+if (fs.existsSync(swPath)) {
+  const fontsCssPath = path.join(__dirname, '../docs/fonts.css');
+  const hash = crypto.createHash('sha256')
+    .update(htmlContent)
+    .update(fs.existsSync(fontsCssPath) ? fs.readFileSync(fontsCssPath) : '')
+    .digest('hex')
+    .slice(0, 8);
+  const nextCacheName = `exame-consciencia-v17-${hash}`;
+  const swContent = fs.readFileSync(swPath, 'utf8');
+  const updatedSw = swContent.replace(/const CACHE_NAME = '[^']+';/, `const CACHE_NAME = '${nextCacheName}';`);
+  if (updatedSw !== swContent) {
+    fs.writeFileSync(swPath, updatedSw, 'utf8');
+  }
+  console.log(`docs/sw.js CACHE_NAME stamped: ${nextCacheName}`);
+}
 console.log('docs/index.html generated successfully!');
