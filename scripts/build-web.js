@@ -109,7 +109,7 @@ const htmlContent = `<!DOCTYPE html>
       --bg-pill-dot-active: rgba(250, 246, 240, 0.22);
       --ink-primary: #332216;
       --ink-secondary: #543D2C;
-      --ink-muted: #705744;
+      --ink-muted: #634B3A;
       --ink-on-light: #FAF6F0;
       --btn-primary-bg: #332216;
       --btn-primary-hover: #452F1F;
@@ -156,8 +156,9 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     :focus-visible {
-      outline: 2px solid var(--gold);
+      outline: 2.5px solid var(--gold);
       outline-offset: 2px;
+      border-radius: 6px;
     }
 
     button:disabled,
@@ -721,14 +722,14 @@ const htmlContent = `<!DOCTYPE html>
       margin-bottom: 4px;
     }
     .body-text {
-      font-size: calc(15px * var(--text-scale, 1));
+      font-size: calc(16px * var(--text-scale, 1));
       color: var(--ink-primary);
       line-height: 1.55;
     }
     .confession-text {
-      font-size: calc(15px * var(--text-scale, 1));
+      font-size: calc(16px * var(--text-scale, 1));
       color: var(--ink-primary);
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .prayer-text {
       font-family: var(--font-serif);
@@ -1211,6 +1212,10 @@ const htmlContent = `<!DOCTYPE html>
     .sheet-card {
       width: 100%;
       max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       background: var(--bg-surface);
       color: var(--ink-primary);
       border-top: 1px solid var(--edge-highlight);
@@ -2249,14 +2254,19 @@ const htmlContent = `<!DOCTYPE html>
     let sheetDragAtTop = true;
     let sheetSamples = [];
 
+    function isSheetAtTop(card) {
+      if (card && card.scrollTop > 0) return false;
+      const scrollable = document.querySelector('#sheet-content [style*="overflow-y: auto"]');
+      return !scrollable || scrollable.scrollTop <= 0;
+    }
+
     function handleSheetTouchStart(e) {
       if (!e.touches || e.touches.length !== 1) return;
       const overlay = document.getElementById('sheet-modal');
       const card = overlay ? overlay.querySelector('.sheet-card') : null;
       if (!card) return;
       cancelSheetSpring();
-      const scrollable = document.querySelector('#sheet-content [style*="overflow-y: auto"]');
-      sheetDragAtTop = !scrollable || scrollable.scrollTop <= 0;
+      sheetDragAtTop = isSheetAtTop(card);
       sheetTouchStartY = e.touches[0].clientY - sheetCurrentY;
       sheetDragging = false;
       sheetSamples = [{ y: e.touches[0].clientY, t: performance.now() }];
@@ -2293,9 +2303,7 @@ const htmlContent = `<!DOCTYPE html>
       if (card) card.classList.remove('is-dragging');
       if (!sheetDragging) {
         const deltaY = e.changedTouches[0].clientY - sheetTouchStartY;
-        const scrollable = document.querySelector('#sheet-content [style*="overflow-y: auto"]');
-        const atTop = !scrollable || scrollable.scrollTop <= 0;
-        if (deltaY > 70 && atTop) closeSheet();
+        if (deltaY > 70 && isSheetAtTop(card)) closeSheet();
         return;
       }
       sheetDragging = false;
@@ -3149,15 +3157,22 @@ const htmlContent = `<!DOCTYPE html>
       return String(str || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
     }
 
+    const SEARCH_STOPWORDS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'as', 'os', 'em', 'no', 'na', 'por', 'com', 'sem', 'para', 'um', 'uma', 'me', 'meu', 'minha', 'eu']);
+
     const SEARCH_SYNONYMS = {
       mentira: ['menti', 'falso', 'engano', 'caluni', 'exager'],
       mentir: ['menti', 'falso', 'engano'],
       fofoca: ['fofoca', 'maledicen', 'critic', 'defeit'],
+      falar: ['fofoca', 'maledicen', 'mald', 'insult', 'ofens', 'menti', 'caluni'],
+      mal: ['maledicen', 'fofoca', 'critic', 'desej'],
       raiva: ['ira', 'odio', 'rancor', 'impaci', 'gross', 'briga', 'violenc', 'irrit'],
       odio: ['odio', 'rancor', 'vinganc', 'perdoar'],
       preguica: ['preguic', 'acidia', 'procrastin', 'desleix', 'comodism'],
       celular: ['celular', 'telas', 'redes', 'entretenimento'],
       internet: ['telas', 'redes', 'pornog', 'celular'],
+      jogo: ['aposta', 'jogos', 'vicio', 'dinheir'],
+      aposta: ['aposta', 'jogos', 'dinheir'],
+      dinheiro: ['roub', 'furt', 'avarez', 'dinheir', 'divid', 'fraude', 'esmol', 'impost'],
       sexo: ['sexu', 'impureza', 'castidad', 'fornic', 'adulter', 'masturb', 'pornog', 'luxuri'],
       roubo: ['roub', 'furt', 'restitu', 'fraude', 'divid'],
       roubar: ['roub', 'furt'],
@@ -3165,12 +3180,46 @@ const htmlContent = `<!DOCTYPE html>
       orgulho: ['orgulh', 'soberb', 'vaidad', 'arroganc'],
       vaidade: ['vaidad', 'orgulh', 'soberb', 'elogio'],
       missa: ['missa', 'doming', 'santissimo'],
+      comunhao: ['comunh', 'eucarist', 'sacrileg'],
+      jejum: ['jejum', 'abstinenc', 'carne', 'sexta'],
+      pais: ['pais', 'pai', 'mae', 'filh', 'respeit', 'obedec'],
       aborto: ['abort', 'eutanas'],
       bebida: ['bebid', 'alcool', 'drogas', 'gula'],
       briga: ['discuss', 'violenc', 'agress', 'ira', 'insult'],
       traicao: ['adulter', 'fornic', 'segred'],
       pecado: ['pecad', 'mortal', 'venial', 'falta']
     };
+
+    function expandSearchToken(token) {
+      const terms = new Set([token]);
+      Object.keys(SEARCH_SYNONYMS).forEach(key => {
+        if (token === key || (token.length >= 3 && key.startsWith(token))) {
+          SEARCH_SYNONYMS[key].forEach(t => terms.add(t));
+        }
+      });
+      return Array.from(terms).filter(Boolean);
+    }
+
+    function scoreSearchMatch(hayPrimary, hayCategory, tokenGroups) {
+      let score = 0;
+      for (const group of tokenGroups) {
+        const hitPrimary = group.some(t => hayPrimary.includes(t));
+        const hitCat = group.some(t => hayCategory.includes(t));
+        if (!hitPrimary && !hitCat) return 0;
+        score += hitPrimary ? 3 : 1;
+      }
+      return score;
+    }
+
+    function jumpToContrition() {
+      triggerHaptic('light');
+      const section = document.getElementById('contrition-section');
+      if (section) {
+        section.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        const btn = section.querySelector('[data-focus-id="contrition-' + contritionFormula + '"]');
+        if (btn && typeof btn.focus === 'function') btn.focus({ preventScroll: true });
+      }
+    }
 
     function toConfessionStatement(text) {
       return String(text || '').trim().replace(/\\?\\s*$/, '.');
@@ -3183,25 +3232,28 @@ const htmlContent = `<!DOCTYPE html>
 
       if (searchQuery) {
         const qNorm = normalizeSearchText(searchQuery.trim());
-        const terms = new Set([qNorm]);
-        Object.keys(SEARCH_SYNONYMS).forEach(key => {
-          if (qNorm === key || (qNorm.length >= 3 && key.startsWith(qNorm)) || qNorm.includes(key)) {
-            SEARCH_SYNONYMS[key].forEach(t => terms.add(t));
-          }
-        });
-        const termList = Array.from(terms).filter(Boolean);
+        const rawTokens = qNorm.split(/\\s+/).filter(Boolean);
+        const filteredTokens = rawTokens.filter(t => !SEARCH_STOPWORDS.has(t));
+        const activeTokens = filteredTokens.length > 0 ? filteredTokens : rawTokens;
+        const tokenGroups = activeTokens.map(expandSearchToken);
+        const scoredQuestions = [];
+
         CATALOG.categories.forEach(c => {
           const catNorm = normalizeSearchText(c.title + ' ' + (c.subtitle || ''));
           c.questions.forEach(q => {
-            const hay = normalizeSearchText(q.text + ' ' + (q.confessionText || '') + ' ' + q.commandmentLabel) + ' ' + catNorm;
-            if (termList.some(t => hay.includes(t))) {
-              questionsToDisplay.push({ ...q, categoryTitle: c.title });
+            const hayPrimary = normalizeSearchText(q.text + ' ' + (q.confessionText || '') + ' ' + q.commandmentLabel);
+            const score = scoreSearchMatch(hayPrimary, catNorm, tokenGroups);
+            if (score > 0) {
+              scoredQuestions.push({ score, item: { ...q, categoryTitle: c.title } });
             }
           });
         });
+        scoredQuestions.sort((a, b) => b.score - a.score);
+        questionsToDisplay = scoredQuestions.map(entry => entry.item);
+
         matchingCustomSins = customSins.filter(cs => {
-          const hay = normalizeSearchText(cs.text) + ' falta pessoal';
-          return termList.some(t => hay.includes(t));
+          const hayPrimary = normalizeSearchText(cs.text);
+          return scoreSearchMatch(hayPrimary, 'falta pessoal', tokenGroups) > 0;
         });
       } else {
         questionsToDisplay = cat.questions;
@@ -3466,7 +3518,7 @@ const htmlContent = `<!DOCTYPE html>
               <span class="icon-inline" style="color: var(--ink-muted); margin-top: 2px;">\${ICONS.lock}</span>
               <span>Offline e sigiloso. Toque no escudo para ocultar a tela · <button type="button" onclick="openSheet('privacy')" style="background: none; border: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;">Privacidade</button></span>
             </div>
-            <div style="text-align: center; margin-top: 10px; font-size: 12px; color: var(--ink-muted); opacity: 0.78; line-height: 1.6;">
+            <div style="text-align: center; margin-top: 10px; font-size: 12px; color: var(--ink-muted); line-height: 1.6;">
               <div>feito por <a href="https://instagram.com/danilo.code" target="_blank" rel="noopener noreferrer" style="color: inherit; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 10px 8px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong);">@danilo.code</a></div>
               <div style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; font-size: 11px; opacity: 0.9;">
                 <span aria-hidden="true" style="display: inline-block; width: 24px; height: 24px; flex-shrink: 0; background-color: var(--gold); -webkit-mask: url('icons/carlo-acutis.png') center / contain no-repeat; mask: url('icons/carlo-acutis.png') center / contain no-repeat;"></span>
@@ -3616,8 +3668,11 @@ const htmlContent = `<!DOCTYPE html>
           <main class="main-content \${screenAnimClass}">
             <div class="reading-column">
             <h1 class="sr-only">No Confessionário</h1>
-            <div style="text-align: center; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
               <span id="wake-lock-status" class="nav-badge" style="display: \${wakeLockActive ? 'inline-flex' : 'none'}; border-color: var(--gold-border); color: var(--gold);">Tela mantida acesa durante a confissão</span>
+              \${markedList.length > 0 ? \`
+                <button type="button" class="pill-cat" style="min-height: 44px; padding: 8px 14px; font-size: 12.5px;" onclick="jumpToContrition()">Ato de Contrição ↓</button>
+              \` : ''}
             </div>
             <!-- Fala de Entrada (Editorial) -->
             <div style="margin-bottom: 18px;">
@@ -3689,7 +3744,7 @@ const htmlContent = `<!DOCTYPE html>
             </div>
 
             <!-- Ato de Contrição -->
-            <div class="card">
+            <div id="contrition-section" class="card" style="scroll-margin-top: 76px;">
               <div style="display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 10px; gap: 8px;">
                 <span class="rubric" style="margin-bottom: 0;">ATO DE CONTRIÇÃO</span>
                 <div class="segmented-track">
