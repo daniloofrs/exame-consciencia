@@ -4,7 +4,7 @@
 
 ### Um guia católico e 100% offline para o Exame de Consciência
 
-Prepare-se para o sacramento da confissão direto no navegador do celular, instale como app (PWA) e mantenha sigilo absoluto — sem cadastro, servidor ou telemetria.
+Prepare-se para o sacramento da confissão direto no navegador do celular, instale como app (PWA) e mantenha sigilo absoluto — sem cadastro, sem cookies e sem envio de pecados ou notas.
 
 **[Abrir o aplicativo →](https://daniloofrs.github.io/exame-consciencia/)** · [Instalar](#instalar) · [Funcionalidades](#funcionalidades) · [Privacidade](#privacidade)
 
@@ -88,16 +88,18 @@ No desktop ou iPad com teclado físico:
 | `src/` | Implementação React Native / Expo e catálogo litúrgico JSON |
 | `ExameConsciencia/` | App nativo para iOS em Swift 6 e SwiftUI |
 | `scripts/` | Compilador web (`build-web.js`) e scripts de validação |
-| `tests/web/` | 35 testes automatizados de regressão (`node:test`) |
-| `.github/workflows/` | CI para compilação do `.ipa` nativo |
+| `tests/web/` | Suíte automatizada de regressão e compatibilidade (`node:test`) |
+| `worker/` | Contador anônimo de aparelhos únicos (Cloudflare Worker + KV) |
+| `.github/workflows/` | CI para validação e testes web (`ci.yml`) |
 
 ## Privacidade
 
-O aplicativo não coleta dados, não tem backend, não pede cadastro e não faz telemetria. Todo o funcionamento ocorre localmente no navegador do seu aparelho:
+O aplicativo não pede cadastro, não usa cookies, não armazena IPs e nunca envia pecados, notas ou datas para servidores externos. Todo o conteúdo do exame permanece localmente no navegador do seu aparelho:
 
-- **Armazenamento offline:** o Service Worker (`exame-consciencia-v9`) mantém o app disponível em cache local. Nenhuma atualização limpa `localStorage`, `sessionStorage` ou `IndexedDB`.
-- **Chaves locais utilizadas:** `confession_draft` (itens marcados e notas), `last_confession_date` (data da última confissão), `text_size_multiplier`, `contrition_formula`, `low_light_mode` e `pwa_install_dismissed`.
-- **Destruição pós-absolvição:** confirmar a absolvição remove imediatamente os pecados marcados e anotações do aparelho, preservando apenas a data da última confissão.
+- **Armazenamento offline:** o Service Worker (`exame-consciencia-v16`) mantém o app disponível em cache local. Nenhuma atualização limpa `localStorage`, `sessionStorage` ou `IndexedDB`.
+- **Contagem anônima de aparelhos únicos:** na primeira abertura com internet, o app envia um único `POST /hit` vazio para o endpoint próprio em Cloudflare Worker + KV apenas para somar `+1` no total de aparelhos. Após o sucesso, grava `usage_counted_v1 = "true"` para não repetir o envio. Se estiver offline, tenta na próxima abertura com internet.
+- **Chaves locais utilizadas:** `confession_draft` (itens marcados e notas), `last_confession_date` (data da última confissão), `text_size_multiplier`, `contrition_formula`, `confession_view_mode`, `low_light_mode`, `pwa_install_dismissed`, `pwa_visit_count` e `usage_counted_v1`.
+- **Destruição pós-absolvição:** confirmar a absolvição remove imediatamente os pecados marcados, anotações e qualquer estado de "Desfazer" da memória e de outras abas abertas, preservando apenas a data da última confissão.
 - **Botão Ocultar:** esconde instantaneamente o conteúdo da tela se alguém olhar por perto ou ao alternar de aplicativo.
 
 <details>

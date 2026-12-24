@@ -1,6 +1,6 @@
 # Exame de Consciência — Breviário Católico
 
-> Aplicativo web progressivo (PWA) católico, gratuito, feito para preparação prática e confidencial para o Sacramento da Confissão. Funciona 100% offline, sem login, sem servidor e sem anúncios.
+> Aplicativo web progressivo (PWA) católico, gratuito, feito para preparação prática e confidencial para o Sacramento da Confissão. Funciona offline, sem login e sem anúncios.
 
 - URL oficial: https://daniloofrs.github.io/exame-consciencia/
 - Direitos: Todos os direitos reservados (Danilo / @danilo.code)
@@ -11,7 +11,8 @@
 ## Privacidade e segurança
 
 - Todo o processamento ocorre localmente no aparelho (Service Worker offline).
-- Nenhum dado, nota ou pecado marcado é enviado para servidores externos; não há banco de dados nem telemetria.
+- Nenhum dado pessoal, nota, data ou pecado marcado é enviado para servidores externos; não há login nem cookies.
+- Na primeira abertura com internet, o app envia apenas um ping anônimo vazio (`+1` em Cloudflare Worker + KV) para contar aparelhos únicos (flag local `usage_counted_v1`), sem armazenar IP nem conteúdo do exame.
 - Ao confirmar a absolvição, todas as faltas marcadas e anotações pessoais são apagadas imediatamente. Apenas a data da última confissão fica salva localmente.
 - Quando o usuário troca de aplicativo, a tela é ocultada automaticamente para evitar leitura acidental.
 

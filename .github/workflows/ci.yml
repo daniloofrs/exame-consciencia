@@ -1,0 +1,28 @@
+name: Web PWA CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate catalog and project
+        run: node scripts/validate-project.mjs
+
+      - name: Run web test suite
+        run: node --test tests/web/*.test.js
+
+      - name: Syntax check Cloudflare Worker
+        run: node --check worker/index.js

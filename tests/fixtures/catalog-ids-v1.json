@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "cmd-1",
+      "questionIds": [
+        "cmd1_q1",
+        "cmd1_q2",
+        "cmd1_q3",
+        "cmd1_q4",
+        "cmd1_q5",
+        "cmd1_q6",
+        "cmd1_q7",
+        "cmd1_q8"
+      ]
+    },
+    {
+      "id": "cmd-2",
+      "questionIds": [
+        "cmd2_q1",
+        "cmd2_q2",
+        "cmd2_q3",
+        "cmd2_q4"
+      ]
+    },
+    {
+      "id": "cmd-3",
+      "questionIds": [
+        "cmd3_q1",
+        "cmd3_q2",
+        "cmd3_q3",
+        "cmd3_q4"
+      ]
+    },
+    {
+      "id": "cmd-4",
+      "questionIds": [
+        "cmd4_q1",
+        "cmd4_q2",
+        "cmd4_q3",
+        "cmd4_q4"
+      ]
+    },
+    {
+      "id": "cmd-5",
+      "questionIds": [
+        "cmd5_q1",
+        "cmd5_q2",
+        "cmd5_q3",
+        "cmd5_q4",
+        "cmd5_q5",
+        "cmd5_q6",
+        "cmd5_q7"
+      ]
+    },
+    {
+      "id": "cmd-6-9",
+      "questionIds": [
+        "cmd6_q2",
+        "cmd6_q3",
+        "cmd6_q4",
+        "cmd6_q5",
+        "cmd6_q6",
+        "cmd6_q7",
+        "cmd6_q8",
+        "cmd6_q9"
+      ]
+    },
+    {
+      "id": "cmd-7-10",
+      "questionIds": [
+        "cmd7_q1",
+        "cmd7_q2",
+        "cmd7_q3",
+        "cmd7_q4"
+      ]
+    },
+    {
+      "id": "cmd-8",
+      "questionIds": [
+        "cmd8_q1",
+        "cmd8_q2",
+        "cmd8_q3",
+        "cmd8_q4",
+        "cmd8_q5"
+      ]
+    },
+    {
+      "id": "cmd-9",
+      "questionIds": [
+        "cmd6_q1",
+        "cmd9_q1",
+        "cmd9_q2"
+      ]
+    },
+    {
+      "id": "cmd-10",
+      "questionIds": [
+        "cmd7_q5",
+        "cmd10_q1",
+        "cmd10_q2"
+      ]
+    },
+    {
+      "id": "preceitos",
+      "questionIds": [
+        "prec_q5",
+        "prec_q1",
+        "prec_q2",
+        "prec_q3",
+        "prec_q4"
+      ]
+    },
+    {
+      "id": "capitais",
+      "questionIds": [
+        "cap_q1",
+        "cap_q2",
+        "cap_q3",
+        "cap_q4",
+        "cap_q5",
+        "cap_q6",
+        "cap_q7"
+      ]
+    },
+    {
+      "id": "deveres",
+      "questionIds": [
+        "dev_q1",
+        "dev_q2",
+        "dev_q3"
+      ]
+    },
+    {
+      "id": "veniais",
+      "questionIds": [
+        "ven_q1",
+        "ven_q2",
+        "ven_q3",
+        "ven_q4",
+        "ven_q5",
+        "ven_q6",
+        "ven_q7",
+        "ven_q8",
+        "ven_q9",
+        "ven_q10",
+        "ven_q11",
+        "ven_q12"
+      ]
+    }
+  ]
+}

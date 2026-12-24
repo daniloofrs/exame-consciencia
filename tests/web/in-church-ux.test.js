@@ -33,7 +33,7 @@ test('PWA includes share sheet with clipboard and WhatsApp fallback', () => {
 test('Home screen exposes privacy shield toggle and discreet queue note', () => {
   const html = fs.readFileSync(path.join(ROOT, 'docs/index.html'), 'utf8');
   assert.match(html, /data-focus-id="home-shield"/);
-  assert.match(html, /Toque no escudo para ocultar a tela a qualquer momento\./);
+  assert.match(html, /Toque no escudo para ocultar a tela/);
 });
 
 test('Confessional screen supports Resumo / Completa view mode toggle', () => {

@@ -1400,6 +1400,113 @@ const htmlContent = `<!DOCTYPE html>
         .catch(function () {});
     }
 
+    function safeStorageGet(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        storageWarning = false;
+        return true;
+      } catch (e) {
+        storageWarning = true;
+        return false;
+      }
+    }
+
+    function safeStorageRemove(key) {
+      try {
+        localStorage.removeItem(key);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isPlainObject(val) {
+      return val !== null && typeof val === 'object' && !Array.isArray(val);
+    }
+
+    function parseDraftJson(raw) {
+      const empty = { selected: [], notes: {}, custom: [], confessed: [] };
+      if (!raw || typeof raw !== 'string') return empty;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!isPlainObject(parsed)) return empty;
+        const selected = Array.isArray(parsed.selected)
+          ? parsed.selected.filter(id => typeof id === 'string')
+          : [];
+        const notes = {};
+        if (isPlainObject(parsed.notes)) {
+          Object.keys(parsed.notes).forEach(k => {
+            if (typeof parsed.notes[k] === 'string') notes[k] = parsed.notes[k];
+          });
+        }
+        const custom = Array.isArray(parsed.custom)
+          ? parsed.custom.filter(item => isPlainObject(item) && typeof item.id === 'string' && typeof item.text === 'string')
+          : [];
+        const confessed = Array.isArray(parsed.confessed)
+          ? parsed.confessed.filter(id => typeof id === 'string')
+          : [];
+        return { selected, notes, custom, confessed };
+      } catch (e) {
+        return empty;
+      }
+    }
+
+    function readFreshDraft() {
+      return parseDraftJson(safeStorageGet('confession_draft'));
+    }
+
+    function applyDraftToMemory(draft) {
+      selectedQuestions = new Set(draft.selected);
+      questionNotes = Object.assign({}, draft.notes);
+      customSins = draft.custom.slice();
+      confessedQuestions = new Set(draft.confessed);
+    }
+
+    function applyDraftPatch(patchFn) {
+      const hasStoredDraft = safeStorageGet('confession_draft') !== null;
+      const base = hasStoredDraft ? readFreshDraft() : {
+        selected: Array.from(selectedQuestions),
+        notes: Object.assign({}, questionNotes),
+        custom: customSins.slice(),
+        confessed: Array.from(confessedQuestions)
+      };
+      patchFn(base);
+      applyDraftToMemory(base);
+      const ok = safeStorageSet('confession_draft', JSON.stringify(base));
+      if (!ok) {
+        announce('Aviso: armazenamento indisponível. O rascunho permanece apenas nesta aba.');
+      }
+    }
+
+    function countUnconfessedItems() {
+      let count = 0;
+      selectedQuestions.forEach(id => {
+        if (!confessedQuestions.has(id)) count++;
+      });
+      customSins.forEach(cs => {
+        if (!confessedQuestions.has(cs.id)) count++;
+      });
+      return count;
+    }
+
+    function clearUndoState() {
+      lastRemovedCustomSin = null;
+      if (undoTimer) {
+        clearTimeout(undoTimer);
+        undoTimer = null;
+      }
+      const toast = document.getElementById('undo-toast');
+      if (toast) toast.style.display = 'none';
+    }
+
     // State Management
     let currentScreen = 'home'; // 'home' | 'exam' | 'confession' | 'peace'
     let selectedQuestions = new Set();
@@ -1407,13 +1514,14 @@ const htmlContent = `<!DOCTYPE html>
     let customSins = [];
     let confessedQuestions = new Set();
     let activeCategoryIndex = 0;
-    let lastConfessionDate = localStorage.getItem('last_confession_date') || null;
-    let textSizeMultiplier = parseFloat(localStorage.getItem('text_size_multiplier')) || 1.0;
-    let confessionViewMode = localStorage.getItem('confession_view_mode') || 'resumo';
+    let lastConfessionDate = safeStorageGet('last_confession_date') || null;
+    let textSizeMultiplier = parseFloat(safeStorageGet('text_size_multiplier')) || 1.0;
+    let confessionViewMode = safeStorageGet('confession_view_mode') || 'resumo';
     if (confessionViewMode !== 'resumo' && confessionViewMode !== 'completa') {
       confessionViewMode = 'resumo';
     }
     let searchQuery = '';
+    let pendingCustomSinText = '';
 
     function setConfessionViewMode(mode) {
       confessionViewMode = mode === 'completa' ? 'completa' : 'resumo';
@@ -1524,32 +1632,44 @@ const htmlContent = `<!DOCTYPE html>
       filterQuestions('');
     }
 
-    // Load saved session if exists
-    try {
-      const saved = localStorage.getItem('confession_draft');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.selected) selectedQuestions = new Set(parsed.selected);
-        if (parsed.notes) questionNotes = parsed.notes;
-        if (parsed.custom) customSins = parsed.custom;
-        if (parsed.confessed) confessedQuestions = new Set(parsed.confessed);
-      }
-    } catch (e) {}
+    // Load saved session safely (survives blocked storage or corrupted JSON)
+    applyDraftToMemory(readFreshDraft());
 
     function saveSession() {
-      try {
-        localStorage.setItem('confession_draft', JSON.stringify({
-          selected: Array.from(selectedQuestions),
-          notes: questionNotes,
-          custom: customSins,
-          confessed: Array.from(confessedQuestions)
-        }));
-        storageWarning = false;
-      } catch (e) {
-        storageWarning = true;
+      const ok = safeStorageSet('confession_draft', JSON.stringify({
+        selected: Array.from(selectedQuestions),
+        notes: questionNotes,
+        custom: customSins,
+        confessed: Array.from(confessedQuestions)
+      }));
+      if (!ok) {
         announce('Aviso: modo privado ativo. O rascunho permanece apenas nesta aba.');
       }
     }
+
+    // Two-tab synchronization (never resurrect cleared/absolved sins)
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'confession_draft') {
+        if (e.newValue === null) {
+          clearUndoState();
+          pendingCustomSinText = '';
+          selectedQuestions.clear();
+          questionNotes = {};
+          customSins = [];
+          confessedQuestions.clear();
+          render();
+          announce('Rascunho limpo em outra aba.');
+          return;
+        }
+        const activeTag = document.activeElement?.tagName;
+        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+        applyDraftToMemory(parseDraftJson(e.newValue));
+        if (!isTyping) render();
+      } else if (e.key === 'last_confession_date') {
+        lastConfessionDate = e.newValue || null;
+        if (currentScreen === 'home' || currentScreen === 'confession') render();
+      }
+    });
 
     function getLocalDateParts(date) {
       return { y: date.getFullYear(), m: date.getMonth(), d: date.getDate() };
@@ -1624,7 +1744,7 @@ const htmlContent = `<!DOCTYPE html>
       const banner = document.getElementById('install-banner');
       if (banner) banner.style.display = 'none';
       document.body.classList.remove('has-install-banner');
-      localStorage.setItem('pwa_install_dismissed', 'true');
+      safeStorageSet('pwa_install_dismissed', 'true');
       render();
     }
 
@@ -1634,7 +1754,7 @@ const htmlContent = `<!DOCTYPE html>
 
     function checkInstallBanner() {
       const isStandalone = isStandaloneApp();
-      const dismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
+      const dismissed = safeStorageGet('pwa_install_dismissed') === 'true';
       const banner = document.getElementById('install-banner');
       const visible = Boolean(banner && currentScreen === 'home' && !isStandalone && !dismissed && pwaVisitCount >= 2);
       if (banner) {
@@ -1695,10 +1815,12 @@ const htmlContent = `<!DOCTYPE html>
       }
     }
 
-    // Auto-Conceal on app switch or screen lock (App Switcher Protection)
+    // Auto-Conceal on app switch or screen lock + Wake Lock re-acquisition on return
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && (currentScreen === 'exam' || currentScreen === 'confession')) {
         togglePrivacyShield(true);
+      } else if (!document.hidden && currentScreen === 'confession') {
+        requestConfessionWakeLock();
       }
     });
 
@@ -1718,6 +1840,7 @@ const htmlContent = `<!DOCTYPE html>
     function setCategory(idx, options) {
       activeCategoryIndex = idx;
       triggerHaptic('light');
+      window.scrollTo({ top: 0, behavior: 'auto' });
       render();
       setTimeout(() => {
         const activeSidebar = document.querySelector('.exam-sidebar-categories .pill-cat.active');
@@ -1826,7 +1949,7 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     // Low-Light Candlelight Mode (Modo Círio)
-    let isLowLightMode = localStorage.getItem('low_light_mode') === 'true';
+    let isLowLightMode = safeStorageGet('low_light_mode') === 'true';
 
     function toggleLowLightMode(options) {
       triggerHaptic('light');
@@ -1865,7 +1988,7 @@ const htmlContent = `<!DOCTYPE html>
       if (currentScreen === 'confession') {
         requestConfessionWakeLock();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
       render();
       checkInstallBanner();
     }
@@ -1905,12 +2028,18 @@ const htmlContent = `<!DOCTYPE html>
     function toggleQuestion(qId) {
       triggerHaptic('light');
       const willSelect = !selectedQuestions.has(qId);
-      if (willSelect) {
-        selectedQuestions.add(qId);
-      } else {
-        selectedQuestions.delete(qId);
-      }
-      saveSession();
+      applyDraftPatch(draft => {
+        const sel = new Set(draft.selected);
+        const conf = new Set(draft.confessed);
+        if (willSelect) {
+          sel.add(qId);
+        } else {
+          sel.delete(qId);
+          conf.delete(qId);
+        }
+        draft.selected = Array.from(sel);
+        draft.confessed = Array.from(conf);
+      });
       render();
       focusAfterRender('q-' + qId);
       const total = selectedQuestions.size + customSins.length;
@@ -1918,8 +2047,9 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     function updateNote(qId, text) {
-      questionNotes[qId] = text;
-      saveSession();
+      applyDraftPatch(draft => {
+        draft.notes[qId] = text;
+      });
     }
 
     function setQuickFreq(qId, freq) {
@@ -1927,29 +2057,33 @@ const htmlContent = `<!DOCTYPE html>
       const curr = (questionNotes[qId] || '').trim();
       const prefixPattern = /^(1x|2x|3x|Várias vezes)(\\s*—\\s*)?/;
       const rest = curr.replace(prefixPattern, '').trim();
-      if (curr.startsWith(freq) && (!rest || curr === freq)) {
-        questionNotes[qId] = rest;
-      } else {
-        questionNotes[qId] = rest ? freq + ' — ' + rest : freq;
-      }
-      saveSession();
+      const nextNote = (curr.startsWith(freq) && (!rest || curr === freq))
+        ? rest
+        : (rest ? freq + ' — ' + rest : freq);
+      applyDraftPatch(draft => {
+        draft.notes[qId] = nextNote;
+      });
       render();
       focusAfterRender('freq-' + qId + '-' + freq);
     }
 
     function clearExamDraft() {
       triggerHaptic('medium');
+      clearUndoState();
+      pendingCustomSinText = '';
       selectedQuestions.clear();
       questionNotes = {};
       customSins = [];
       confessedQuestions.clear();
-      localStorage.removeItem('confession_draft');
+      try {
+        localStorage.removeItem('confession_draft');
+      } catch (e) {}
       closeSheet();
       render();
     }
 
     // Act of Contrition Formulas
-    let contritionFormula = localStorage.getItem('contrition_formula') || 'breve';
+    let contritionFormula = safeStorageGet('contrition_formula') || 'breve';
 
     const CONTRITION_FORMULAS = {
       breve: "Senhor, me arrependo de todo o coração de vos ter ofendido, porque sois bom e amável. Prometo, com ajuda da vossa graça, esforçar-me para não mais pecar. Meu Jesus, misericórdia.",
@@ -1995,8 +2129,10 @@ const htmlContent = `<!DOCTYPE html>
         categoryTitle: 'Falta Pessoal',
         isCustom: true
       };
-      customSins.push(newSin);
-      saveSession();
+      pendingCustomSinText = '';
+      applyDraftPatch(draft => {
+        draft.custom.push(newSin);
+      });
       render();
       focusAfterRender('custom-sin-input');
       announce('Falta pessoal adicionada.');
@@ -2009,23 +2145,23 @@ const htmlContent = `<!DOCTYPE html>
       toast.style.display = 'flex';
       if (undoTimer) clearTimeout(undoTimer);
       undoTimer = setTimeout(() => {
-        toast.style.display = 'none';
-        lastRemovedCustomSin = null;
+        clearUndoState();
       }, 6000);
     }
 
     function undoRemoveCustomSin() {
       if (!lastRemovedCustomSin) return;
       triggerHaptic('light');
-      customSins.push(lastRemovedCustomSin.item);
-      if (lastRemovedCustomSin.note) {
-        questionNotes[lastRemovedCustomSin.item.id] = lastRemovedCustomSin.note;
-      }
-      lastRemovedCustomSin = null;
-      const toast = document.getElementById('undo-toast');
-      if (toast) toast.style.display = 'none';
-      if (undoTimer) clearTimeout(undoTimer);
-      saveSession();
+      const restore = lastRemovedCustomSin;
+      clearUndoState();
+      applyDraftPatch(draft => {
+        if (!draft.custom.some(s => s.id === restore.item.id)) {
+          draft.custom.push(restore.item);
+        }
+        if (restore.note) {
+          draft.notes[restore.item.id] = restore.note;
+        }
+      });
       render();
       announce('Falta pessoal restaurada.');
     }
@@ -2039,10 +2175,11 @@ const htmlContent = `<!DOCTYPE html>
           note: questionNotes[id] || ''
         };
       }
-      customSins = customSins.filter(s => s.id !== id);
-      delete questionNotes[id];
-      confessedQuestions.delete(id);
-      saveSession();
+      applyDraftPatch(draft => {
+        draft.custom = draft.custom.filter(s => s.id !== id);
+        delete draft.notes[id];
+        draft.confessed = draft.confessed.filter(cid => cid !== id);
+      });
       render();
       if (removedItem) showUndoToast();
       announce('Falta pessoal removida. Toque em Desfazer para restaurar.');
@@ -2051,12 +2188,15 @@ const htmlContent = `<!DOCTYPE html>
     function toggleConfessed(qId) {
       triggerHaptic('medium');
       const willConfess = !confessedQuestions.has(qId);
-      if (willConfess) {
-        confessedQuestions.add(qId);
-      } else {
-        confessedQuestions.delete(qId);
-      }
-      saveSession();
+      applyDraftPatch(draft => {
+        const conf = new Set(draft.confessed);
+        if (willConfess) {
+          conf.add(qId);
+        } else {
+          conf.delete(qId);
+        }
+        draft.confessed = Array.from(conf);
+      });
       render();
       focusAfterRender('conf-' + qId);
       announce(willConfess ? 'Item marcado como declarado.' : 'Item desmarcado.');
@@ -2151,6 +2291,15 @@ const htmlContent = `<!DOCTYPE html>
                   <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Oculta a tela automaticamente ao trocar de app</div>
                 </div>
                 <span class="icon-inline">\${ICONS.shield}</span>
+              </div>
+            </button>
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="openSheet('privacy')">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Privacidade e dados</div>
+                  <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Como seus dados e a contagem anônima funcionam</div>
+                </div>
+                <span class="icon-inline">\${ICONS.lock}</span>
               </div>
             </button>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -2303,9 +2452,30 @@ const htmlContent = `<!DOCTYPE html>
             <button type="button" class="btn-danger" style="flex: 1;" onclick="clearExamDraft()">Limpar rascunho</button>
           </div>
         \`;
+      } else if (type === 'privacy') {
+        content.innerHTML = \`
+          <div style="text-align: center; margin-bottom: 16px;">
+            <div class="rubric">TRANSPARÊNCIA & SIGILO</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Privacidade e Dados</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.55;">
+            <div class="card" style="margin: 0; padding: 12px 14px;">
+              <strong style="color: var(--ink-primary);">Seus pecados ficam só neste aparelho.</strong><br>
+              Faltas marcadas, notas e a data da última confissão ficam salvos apenas no navegador do seu celular. Não há login, nem banco de dados com conteúdo do exame.
+            </div>
+            <div class="card" style="margin: 0; padding: 12px 14px;">
+              <strong style="color: var(--ink-primary);">Destruição após a absolvição.</strong><br>
+              Ao confirmar a absolvição, toda a lista, notas e o estado de "Desfazer" são apagados imediatamente da memória local e de outras abas abertas.
+            </div>
+            <div class="card" style="margin: 0; padding: 12px 14px;">
+              <strong style="color: var(--ink-primary);">Contagem anônima de aparelhos únicos.</strong><br>
+              Na primeira abertura com internet, o app envia um único aviso vazio (+1 em Cloudflare Worker + KV) apenas para saber quantas pessoas já usaram o guia. Não usa cookies, não salva IP e não envia nenhum conteúdo pessoal.
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="closeSheet()">Entendi</button>
+        \`;
       } else if (type === 'absolution') {
-        const totalMarked = selectedQuestions.size + customSins.length;
-        const unconfessedCount = Math.max(0, totalMarked - confessedQuestions.size);
+        const unconfessedCount = countUnconfessedItems();
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 18px;">
             <div class="rubric">SACRAMENTO DA PENITÊNCIA</div>
@@ -2539,7 +2709,7 @@ const htmlContent = `<!DOCTYPE html>
 
     function clearConfessionDate() {
       lastConfessionDate = null;
-      localStorage.removeItem('last_confession_date');
+      safeStorageRemove('last_confession_date');
       closeSheet();
       render();
     }
@@ -2547,14 +2717,18 @@ const htmlContent = `<!DOCTYPE html>
     function confirmAbsolution() {
       triggerHaptic('sacred');
       closeSheet();
+      clearUndoState();
+      pendingCustomSinText = '';
       selectedQuestions.clear();
       questionNotes = {};
       customSins = [];
       confessedQuestions.clear();
-      localStorage.removeItem('confession_draft');
+      try {
+        localStorage.removeItem('confession_draft');
+      } catch (e) {}
       const now = new Date().toISOString();
       lastConfessionDate = now;
-      localStorage.setItem('last_confession_date', now);
+      safeStorageSet('last_confession_date', now);
       setScreen('peace');
     }
 
@@ -2660,6 +2834,12 @@ const htmlContent = `<!DOCTYPE html>
                 </div>
               </button>
 
+              \${q.id === 'cmd5_q7' ? \`
+                <div style="margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold-border); font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-primary); line-height: 1.5;">
+                  Se você está passando por sofrimento intenso ou pensando em se machucar, procure ajuda agora: ligue gratuitamente para <a href="tel:188" style="color: var(--gold); font-weight: 700; text-decoration: underline;">188 (CVV)</a> — atendimento 24h, sigiloso e gratuito.
+                </div>
+              \` : ''}
+
               \${isChecked ? \`
                 <div class="note-box">
                   <input 
@@ -2705,7 +2885,8 @@ const htmlContent = `<!DOCTYPE html>
               class="search-input" 
               style="padding-left: 14px;" 
               placeholder="Descreva a falta pessoal..."
-              oninput="const err=document.getElementById('custom-sin-error'); if(err) err.style.display='none';"
+              value="\${escapeHtml(pendingCustomSinText)}"
+              oninput="pendingCustomSinText=this.value; const err=document.getElementById('custom-sin-error'); if(err) err.style.display='none';"
               onkeydown="if(event.key==='Enter'){if(addCustomSin(this.value)){this.value='';}}"
             />
             <button type="button" class="btn-primary" style="width: auto; min-height: 44px; padding: 0 16px; font-size: 13px; white-space: nowrap;" onclick="const el = document.getElementById('custom-sin-input'); if(el && addCustomSin(el.value)){el.value='';}">
@@ -2759,7 +2940,7 @@ const htmlContent = `<!DOCTYPE html>
       if (currentScreen === 'home') {
         const prayer = CATALOG.prayers.find(p => p.id === 'espirito-santo');
         const isStandalone = isStandaloneApp();
-        const isInstallDismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
+        const isInstallDismissed = safeStorageGet('pwa_install_dismissed') === 'true';
         const daysText = formatDaysSince(lastConfessionDate);
         const confessionDisplay = formatConfessionHomeDisplay(lastConfessionDate);
         const confessionSubtitle = !lastConfessionDate
@@ -2859,7 +3040,7 @@ const htmlContent = `<!DOCTYPE html>
 
             <div style="display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin-top: 20px; font-size: calc(12.5px * min(var(--text-scale, 1), 1.15)); color: var(--ink-muted); line-height: 1.5; text-align: center;">
               <span class="icon-inline" style="color: var(--ink-muted); margin-top: 2px;">\${ICONS.lock}</span>
-              <span>100% offline e sigiloso. Toque no escudo para ocultar a tela a qualquer momento.</span>
+              <span>Offline e sigiloso. Toque no escudo para ocultar a tela · <button type="button" onclick="openSheet('privacy')" style="background: none; border: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;">Privacidade</button></span>
             </div>
             <div style="text-align: center; margin-top: 10px; font-size: 12px; color: var(--ink-muted); opacity: 0.78; line-height: 1.6;">
               <div>feito por <a href="https://instagram.com/danilo.code" target="_blank" rel="noopener noreferrer" style="color: inherit; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 10px 8px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong);">@danilo.code</a></div>
@@ -3051,6 +3232,7 @@ const htmlContent = `<!DOCTYPE html>
                     <div style="flex: 1;">
                       <div class="rubric" style="margin-bottom: 2px;">\${escapeHtml(item.categoryTitle.toUpperCase())}</div>
                       <div class="confession-text">\${escapeHtml(displayText)}</div>
+                      \${item.id === 'cmd5_q7' ? \`<div style="font-size: calc(12px * var(--text-scale, 1)); color: var(--gold); margin-top: 6px; font-weight: 600;">Apoio gratuito 24h: CVV — ligue 188</div>\` : ''}
                       \${item.note ? \`<div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--gold); margin-top: 4px; font-style: italic;">Nota: \${escapeHtml(item.note)}</div>\` : ''}
                     </div>
                   </div>
