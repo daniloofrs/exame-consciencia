@@ -378,14 +378,12 @@ const htmlContent = `<!DOCTYPE html>
       color: var(--ink-on-light);
     }
 
-    /* Sticky Translucent Navigation Bar */
+    /* Sticky Translucent Navigation Bar (GPU-friendly, no heavy blur on mobile) */
     .apple-nav {
       position: sticky;
       top: 0;
       width: 100%;
-      background: var(--bg-nav);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      background: var(--bg-canvas);
       z-index: 50;
       border-bottom: 1px solid transparent;
       box-shadow: none;
@@ -1194,20 +1192,18 @@ const htmlContent = `<!DOCTYPE html>
       position: fixed;
       inset: 0;
       background: var(--bg-overlay);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       z-index: 100;
       display: none;
       align-items: flex-end;
       justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity var(--dur-fast) var(--ease-ios-exit);
+      transition: opacity 0.22s ease-out;
     }
     .sheet-overlay.active {
       opacity: 1;
       pointer-events: auto;
-      transition: opacity var(--dur-base) var(--ease-ios-enter);
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .sheet-card {
       width: 100%;
@@ -1222,10 +1218,15 @@ const htmlContent = `<!DOCTYPE html>
       border-radius: 28px 28px 0 0;
       padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
       transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow: var(--shadow-sheet);
       touch-action: pan-y;
     }
+    .sheet-overlay.active .sheet-card {
+      transform: translateY(0);
+    }
     .sheet-card.is-dragging {
+      transition: none;
       will-change: transform;
       user-select: none;
     }
@@ -1244,9 +1245,7 @@ const htmlContent = `<!DOCTYPE html>
       transform: translateX(-50%);
       width: calc(100% - 32px);
       max-width: 440px;
-      background: var(--bg-banner);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: var(--bg-surface);
       border: 1px solid var(--gold-border);
       box-shadow: var(--shadow-banner);
       border-radius: 16px;
@@ -1326,13 +1325,11 @@ const htmlContent = `<!DOCTYPE html>
       cursor: pointer;
     }
 
-    /* Sacred Privacy Shield Overlay */
+    /* Sacred Privacy Shield Overlay (solid opaque background: 0 blur cost + total privacy) */
     .privacy-shield {
       position: fixed;
       inset: 0;
-      background: var(--bg-shield);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
+      background: var(--bg-canvas);
       z-index: 250;
       display: none;
       align-items: center;
@@ -2320,7 +2317,8 @@ const htmlContent = `<!DOCTYPE html>
         closeSheet(undefined, releaseVel);
       } else if (card) {
         if (overlay) overlay.style.opacity = '';
-        springToY(card, sheetCurrentY, 0, releaseVel, { damping: 0.82, response: 0.32 });
+        sheetCurrentY = 0;
+        card.style.transform = '';
       }
     }
 
@@ -2964,18 +2962,22 @@ const htmlContent = `<!DOCTYPE html>
         clearTimeout(sheetHideTimer);
         sheetHideTimer = null;
       }
+      const cardEl = overlay.querySelector('.sheet-card');
+      if (cardEl) {
+        cancelSheetSpring();
+        sheetCurrentY = 0;
+        cardEl.classList.remove('is-dragging');
+        cardEl.style.transform = '';
+      }
       overlay.style.opacity = '';
       overlay.style.display = 'flex';
       void overlay.offsetHeight;
       overlay.classList.add('active');
       syncOverlayState();
-      const cardEl = overlay.querySelector('.sheet-card');
-      if (cardEl) {
-        const startY = Math.max(cardEl.offsetHeight || 420, 260);
-        springToY(cardEl, sheetCurrentY > 0 ? sheetCurrentY : startY, 0, 0, { damping: 0.88, response: 0.34 });
-      }
       const firstFocusable = content.querySelector('input, button');
-      if (firstFocusable) setTimeout(() => firstFocusable.focus(), 20);
+      if (firstFocusable) setTimeout(() => {
+        if (overlay.classList.contains('active')) firstFocusable.focus({ preventScroll: true });
+      }, 280);
     }
 
     function closeSheet(evt, releaseVelocity) {
@@ -2986,6 +2988,11 @@ const htmlContent = `<!DOCTYPE html>
       modal.style.opacity = '';
       syncOverlayState();
       const cardEl = modal.querySelector('.sheet-card');
+      if (cardEl) {
+        cancelSheetSpring();
+        cardEl.classList.remove('is-dragging');
+        cardEl.style.transform = '';
+      }
       const finishClose = () => {
         if (!modal.classList.contains('active')) {
           modal.style.display = 'none';
@@ -2993,13 +3000,11 @@ const htmlContent = `<!DOCTYPE html>
         }
       };
       if (cardEl && !prefersReducedMotion()) {
-        const targetY = Math.max(cardEl.offsetHeight || 420, 260);
-        springToY(cardEl, sheetCurrentY, targetY, releaseVelocity || 0, { damping: 1.0, response: 0.24, onDone: finishClose });
         if (sheetHideTimer) clearTimeout(sheetHideTimer);
         sheetHideTimer = setTimeout(() => {
           finishClose();
           sheetHideTimer = null;
-        }, 320);
+        }, 280);
       } else {
         finishClose();
       }
