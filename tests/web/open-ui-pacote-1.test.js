@@ -41,7 +41,8 @@ test('Floating morph sheet animates height via WAAPI, exposes share/share-messag
   const html = readHtml();
   assert.match(html, /id="morph-sheet-inner"/);
   assert.match(html, /id="sheet-back"/);
-  assert.match(html, /id="sheet-close"/);
+  assert.match(html, /id="sheet-close"[^>]*><svg/);
+  assert.doesNotMatch(html, /id="sheet-close"[^>]*>\$\{ICONS\.close\}/);
   assert.match(html, /function morphSheetTo\(/);
   assert.match(html, /morphInner\.animate\(/);
   assert.match(html, /type === 'share-message'/);
