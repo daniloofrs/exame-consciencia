@@ -24,3 +24,31 @@ test('Options sheet includes Craft range slider + A-/A+, in-place morph with Esc
   assert.match(html, /sheetBackTarget/);
   assert.match(html, /\* 0\.18/);
 });
+
+test('Life-state filter tags catalog without changing IDs, persists exam_life_state, and keeps selected items visible', () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/examination_catalog.json'), 'utf8'));
+  const allQuestions = catalog.categories.flatMap(c => c.questions);
+  assert.equal(allQuestions.length, 77);
+  const tagged = allQuestions.filter(q => Array.isArray(q.states));
+  assert.ok(tagged.length >= 3, 'At least 3 state-specific questions must carry optional states tags');
+
+  const html = readHtml();
+  assert.match(html, /exam_life_state/);
+  assert.match(html, /function setExamLifeState\(/);
+  assert.match(html, /function matchesLifeState\(/);
+
+  const fnMatch = html.match(/const VALID_LIFE_STATES[\s\S]*?function setExamLifeState/);
+  assert.ok(fnMatch, 'Must define VALID_LIFE_STATES and matchesLifeState');
+  const evalBundle = new Function(
+    'safeStorageGet',
+    `${fnMatch[0].replace(/function setExamLifeState$/, '')}; return { examLifeState, matchesLifeState };`
+  );
+  const { examLifeState, matchesLifeState } = evalBundle(() => 'invalid-state');
+  assert.equal(examLifeState, 'todos', 'Invalid exam_life_state must fall back to todos');
+
+  const marriedQ = { id: 'cmd6_q9', states: ['casado', 'pais'] };
+  const universalQ = { id: 'cmd1_q1' };
+  assert.equal(matchesLifeState(universalQ, 'solteiro', new Set()), true);
+  assert.equal(matchesLifeState(marriedQ, 'solteiro', new Set()), false);
+  assert.equal(matchesLifeState(marriedQ, 'solteiro', new Set(['cmd6_q9'])), true, 'Already selected question must remain visible across filter switches');
+});

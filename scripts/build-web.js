@@ -2419,6 +2419,45 @@ const htmlContent = `<!DOCTYPE html>
     }
     let searchQuery = '';
     let pendingCustomSinText = '';
+    const VALID_LIFE_STATES = ['todos', 'solteiro', 'casado', 'pais', 'jovem'];
+    const LIFE_STATE_OPTIONS = [
+      { id: 'todos', label: 'Todos' },
+      { id: 'solteiro', label: 'Solteiro' },
+      { id: 'casado', label: 'Casado' },
+      { id: 'pais', label: 'Pais' },
+      { id: 'jovem', label: 'Jovem' }
+    ];
+    let examLifeState = VALID_LIFE_STATES.includes(safeStorageGet('exam_life_state')) ? safeStorageGet('exam_life_state') : 'todos';
+
+    function matchesLifeState(q, activeState, selectedSet) {
+      if (!activeState || activeState === 'todos') return true;
+      if (selectedSet && typeof selectedSet.has === 'function' && selectedSet.has(q.id)) return true;
+      if (!Array.isArray(q.states) || q.states.length === 0) return true;
+      return q.states.includes(activeState);
+    }
+
+    function setExamLifeState(nextState) {
+      if (!VALID_LIFE_STATES.includes(nextState)) nextState = 'todos';
+      examLifeState = nextState;
+      safeStorageSet('exam_life_state', nextState);
+      triggerHaptic('light');
+      const chipsWrap = document.getElementById('life-state-chips');
+      if (chipsWrap) {
+        chipsWrap.querySelectorAll('.pill-cat').forEach(btn => {
+          const isAct = btn.getAttribute('data-life-state') === nextState;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-pressed', String(isAct));
+        });
+      }
+      const listContainer = document.getElementById('exam-list');
+      if (listContainer) {
+        listContainer.innerHTML = renderExamResultsHTML();
+      } else {
+        render();
+      }
+      const labelObj = LIFE_STATE_OPTIONS.find(o => o.id === nextState);
+      if (labelObj) announce('Filtro por estado de vida: ' + labelObj.label + '.');
+    }
 
     function setConfessionViewMode(mode) {
       confessionViewMode = mode === 'completa' ? 'completa' : 'resumo';
@@ -4135,6 +4174,7 @@ const htmlContent = `<!DOCTYPE html>
         CATALOG.categories.forEach(c => {
           const catNorm = normalizeSearchText(c.title + ' ' + (c.subtitle || ''));
           c.questions.forEach(q => {
+            if (!matchesLifeState(q, examLifeState, selectedQuestions)) return;
             const hayPrimary = normalizeSearchText(q.text + ' ' + (q.confessionText || '') + ' ' + q.commandmentLabel);
             const score = scoreSearchMatch(hayPrimary, catNorm, tokenGroups);
             if (score > 0) {
@@ -4150,7 +4190,7 @@ const htmlContent = `<!DOCTYPE html>
           return scoreSearchMatch(hayPrimary, 'falta pessoal', tokenGroups) > 0;
         });
       } else {
-        questionsToDisplay = cat.questions;
+        questionsToDisplay = cat.questions.filter(q => matchesLifeState(q, examLifeState, selectedQuestions));
       }
 
       const totalFound = questionsToDisplay.length + matchingCustomSins.length;
@@ -4580,6 +4620,13 @@ const htmlContent = `<!DOCTYPE html>
                     Modo privado detectado: suas seleções permanecem salvas apenas enquanto esta aba estiver aberta.
                   </div>
                 \` : ''}
+                <!-- Filtro Modular por Estado de Vida -->
+                <div id="life-state-chips" role="group" aria-label="Filtrar por estado de vida" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;">
+                  \${LIFE_STATE_OPTIONS.map(opt => \`
+                    <button type="button" class="pill-cat \${examLifeState === opt.id ? 'active' : ''}" data-life-state="\${opt.id}" aria-pressed="\${examLifeState === opt.id}" style="min-height: 44px; padding: 8px 14px; font-size: 12.5px;" onclick="setExamLifeState('\${opt.id}')">\${opt.label}</button>
+                  \`).join('')}
+                </div>
+
                 <!-- Barra de Busca Instantânea (Bear pull-to-focus) -->
                 <div id="pull-search-hint" class="pull-search-hint" aria-hidden="true">Solte para buscar no exame</div>
                 <div class="search-bar-wrapper">
