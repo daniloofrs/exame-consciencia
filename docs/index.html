@@ -1509,6 +1509,22 @@
         stroke-dashoffset: 0 !important;
       }
     }
+    .peace-settled .absolution-bloom {
+      animation: none !important;
+      opacity: 0.42 !important;
+      transform: scale(1) !important;
+    }
+    .peace-settled .peace-cross-stage,
+    .peace-settled .peace-halo,
+    .peace-settled .peace-cross-badge,
+    .peace-settled .peace-scene-item,
+    .peace-settled .peace-cross-v,
+    .peace-settled .peace-cross-h {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      stroke-dashoffset: 0 !important;
+    }
 
     /* Home Hallmark + Impeccable (scoped, zero backdrop-filter blur) */
     .home-shell {
@@ -2097,18 +2113,7 @@
 
   <!-- Sacred Privacy Shield Overlay -->
   <div id="privacy-shield" class="privacy-shield" role="dialog" aria-modal="true" aria-label="Tela em recolhimento" onclick="togglePrivacyShield(false)">
-    <div class="privacy-shield-content" onclick="event.stopPropagation()">
-      <div class="privacy-cross"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 8h10"/></svg></div>
-      <h2 class="sacred-title" style="font-size: 20px; margin-bottom: 8px;">Em Recolhimento</h2>
-      <div class="sacred-motto" style="font-size: 14px; margin-bottom: 4px;">«Dominus custodiat te ab omni malo»</div>
-      <div style="font-size: 12px; color: var(--ink-muted); margin-bottom: 18px;">“O Senhor te guarde de todo mal” (Sl 120,7)</div>
-      <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.5; margin-bottom: 22px;">
-        Sua preparação sacramental está segura e oculta aos olhares ao redor.
-      </div>
-      <button type="button" class="btn-primary" style="padding: 11px 24px;" onclick="togglePrivacyShield(false)">
-        Toque para Reabrir
-      </button>
-    </div>
+    <div id="privacy-shield-content" class="privacy-shield-content" onclick="event.stopPropagation()"></div>
   </div>
 
   <!-- Smart PWA Install Banner -->
@@ -2276,6 +2281,107 @@
 
     function readFreshDraft() {
       return parseDraftJson(safeStorageGet('confession_draft'));
+    }
+
+    function readPostConfessionReminder() {
+      const raw = safeStorageGet('post_confession_reminder');
+      if (!raw || typeof raw !== 'string') return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!isPlainObject(parsed)) return null;
+        const penance = typeof parsed.penance === 'string' ? parsed.penance.trim() : '';
+        const resolution = typeof parsed.resolution === 'string' ? parsed.resolution.trim() : '';
+        if (!penance && !resolution) return null;
+        return {
+          penance,
+          resolution,
+          createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : ''
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function savePostConfessionReminder(penance, resolution) {
+      const cleanPenance = String(penance || '').trim();
+      const cleanResolution = String(resolution || '').trim();
+      if (!cleanPenance && !cleanResolution) {
+        safeStorageRemove('post_confession_reminder');
+        render();
+        return;
+      }
+      const payload = {
+        penance: cleanPenance,
+        resolution: cleanResolution,
+        createdAt: new Date().toISOString()
+      };
+      safeStorageSet('post_confession_reminder', JSON.stringify(payload));
+      triggerHaptic('light');
+      render();
+      showCopyToast('Lembrete salvo');
+    }
+
+    function pickPostConfessionPurpose(text) {
+      const resInput = document.getElementById('post-resolution-input');
+      if (resInput) {
+        resInput.value = text;
+      }
+      document.querySelectorAll('.purpose-quick-chip').forEach(btn => {
+        const active = btn.getAttribute('data-purpose') === text;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function completePostConfessionReminder() {
+      triggerHaptic('success');
+      safeStorageRemove('post_confession_reminder');
+      render();
+      showCopyToast('Penitência cumprida');
+      announce('Penitência cumprida. Lembrete apagado.');
+    }
+
+    let privacyShieldMode = safeStorageGet('privacy_shield_mode') === 'psalm22' ? 'psalm22' : 'cross';
+
+    function setPrivacyShieldMode(mode) {
+      privacyShieldMode = mode === 'psalm22' ? 'psalm22' : 'cross';
+      safeStorageSet('privacy_shield_mode', privacyShieldMode);
+      triggerHaptic('light');
+      syncPrivacyShieldView();
+      if (activeSheetType === 'exam-options') {
+        renderSheetContent('exam-options');
+      }
+      announce(privacyShieldMode === 'psalm22' ? 'Escudo configurado para Salmo 22.' : 'Escudo configurado para Cruz.');
+    }
+
+    function syncPrivacyShieldView() {
+      const container = document.getElementById('privacy-shield-content');
+      if (!container) return;
+      if (privacyShieldMode === 'psalm22') {
+        container.innerHTML = `
+          <div class="rubric" style="color: var(--gold); margin-bottom: 6px;">Salmo 22 (23)</div>
+          <h2 class="sacred-title" style="font-size: 20px; margin-bottom: 12px;">O Senhor é meu pastor</h2>
+          <p class="prayer-text" style="font-size: 15px; line-height: 1.7; color: var(--ink-secondary); margin-bottom: 22px; text-align: left;">
+            “O Senhor é meu pastor, nada me faltará. Em verdes prados Ele me faz repousar; conduz-me junto às águas tranquilas e restaura as minhas forças. Guia-me pelos caminhos justos por amor do Seu nome. Ainda que eu atravesse o vale escuro, nada temerei, pois Vós estais comigo.”
+          </p>
+          <button type="button" class="btn-secondary" style="padding: 11px 24px;" onclick="togglePrivacyShield(false)">
+            Toque para retornar
+          </button>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="privacy-cross"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 8h10"/></svg></div>
+          <h2 class="sacred-title" style="font-size: 20px; margin-bottom: 8px;">Em Recolhimento</h2>
+          <div class="sacred-motto" style="font-size: 14px; margin-bottom: 4px;">«Dominus custodiat te ab omni malo»</div>
+          <div style="font-size: 12px; color: var(--ink-muted); margin-bottom: 18px;">“O Senhor te guarde de todo mal” (Sl 120,7)</div>
+          <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.5; margin-bottom: 22px;">
+            Sua preparação sacramental está segura e oculta aos olhares ao redor.
+          </div>
+          <button type="button" class="btn-primary" style="padding: 11px 24px;" onclick="togglePrivacyShield(false)">
+            Toque para Reabrir
+          </button>
+        `;
+      }
     }
 
     function applyDraftToMemory(draft) {
@@ -2585,6 +2691,11 @@
       } else if (e.key === 'last_confession_date') {
         lastConfessionDate = e.newValue || null;
         if (currentScreen === 'home' || currentScreen === 'confession') render();
+      } else if (e.key === 'post_confession_reminder') {
+        if (currentScreen === 'home' || currentScreen === 'peace') render();
+      } else if (e.key === 'privacy_shield_mode') {
+        privacyShieldMode = e.newValue === 'psalm22' ? 'psalm22' : 'cross';
+        syncPrivacyShieldView();
       }
     });
 
@@ -2787,6 +2898,7 @@
         shieldHideTimer = null;
       }
       if (isShieldActive) {
+        syncPrivacyShieldView();
         lastTriggerEl = document.activeElement;
         shield.style.display = 'flex';
         void shield.offsetHeight;
@@ -3544,6 +3656,15 @@
                 <span class="nav-badge" style="${isLowLightMode ? 'border-color: var(--gold-border); color: var(--gold);' : ''}">${isLowLightMode ? 'Ativado' : 'Desativado'}</span>
               </div>
             </button>
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-shield-mode" onclick="setPrivacyShieldMode('${privacyShieldMode === 'psalm22' ? 'cross' : 'psalm22'}')">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Aparência do escudo</div>
+                  <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Escolha Cruz tradicional ou Salmo 22 discreto</div>
+                </div>
+                <span class="nav-badge">${privacyShieldMode === 'psalm22' ? 'Salmo 22' : 'Cruz'}</span>
+              </div>
+            </button>
             <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="closeSheet(); togglePrivacyShield(true);">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
@@ -4027,6 +4148,8 @@
       render();
     }
 
+    let justAbsolved = false;
+
     function confirmAbsolution() {
       triggerHaptic('sacred');
       closeSheet();
@@ -4042,6 +4165,7 @@
       const now = new Date().toISOString();
       lastConfessionDate = now;
       safeStorageSet('last_confession_date', now);
+      justAbsolved = true;
       setScreen('peace');
     }
 
@@ -4435,6 +4559,20 @@
                 <p class="home-motto">«Cor contritum et humiliatum, Deus, non despicies»</p>
               </header>
 
+              <!-- Lembrete pós-confissão (se houver) -->
+              ${(() => {
+                const rem = readPostConfessionReminder();
+                if (!rem) return '';
+                return `
+                  <div class="card" id="home-post-confession-card" style="border-color: var(--gold-border); background: var(--gold-soft); margin-bottom: 12px;">
+                    <div class="rubric" style="color: var(--gold);">Pós-confissão</div>
+                    ${rem.penance ? `<div style="font-size: 13.5px; color: var(--ink-primary); margin-bottom: 4px;"><strong>Penitência:</strong> ${escapeHtml(rem.penance)}</div>` : ''}
+                    ${rem.resolution ? `<div style="font-size: 13.5px; color: var(--ink-primary); margin-bottom: 10px;"><strong>Propósito:</strong> ${escapeHtml(rem.resolution)}</div>` : ''}
+                    <button type="button" class="btn-secondary" style="min-height: 44px; font-size: 13px;" onclick="completePostConfessionReminder()">Penitência cumprida</button>
+                  </div>
+                `;
+              })()}
+
               <!-- Última confissão -->
               <button type="button" class="home-date-row" onclick="openSheet('adjust-date')">
                 <span>
@@ -4781,7 +4919,11 @@
         `;
       } else if (currentScreen === 'peace') {
         const thanks = CATALOG.prayers.find(p => p.id === 'acao-gracas');
+        const playAbsolutionIntro = justAbsolved;
+        justAbsolved = false;
+        const postReminder = readPostConfessionReminder();
         app.innerHTML = `
+          <div class="${playAbsolutionIntro ? '' : 'peace-settled'}">
           <div class="absolution-bloom" aria-hidden="true"></div>
           <main class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
             <div class="reading-column peace-scene">
@@ -4794,14 +4936,34 @@
                   </svg>
                 </div>
               </div>
-              <h1 class="sacred-title peace-scene-item peace-p-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</h1>
+              <h1 class="sacred-title peace-scene-item peace-p-title" style="font-size: 24px; margin-bottom: 8px;">Vá em paz</h1>
               <div class="sacred-motto peace-scene-item peace-p-verse" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
                 «${CATALOG.confessionalDialogue.absolutionVerse}»
               </div>
 
-              <div class="card peace-scene-item peace-p-prayer" style="text-align: left; margin-bottom: 20px;">
+              <div class="card peace-scene-item peace-p-prayer" style="text-align: left; margin-bottom: 16px;">
                 <div class="rubric">${escapeHtml(thanks.title)}</div>
                 <div class="prayer-text">“${thanks.body}”</div>
+              </div>
+
+              <!-- Pós-Confissão: Penitência descartável + Propósito único de emenda -->
+              <div class="card peace-scene-item peace-p-prayer" style="text-align: left; margin-bottom: 18px;">
+                <div class="rubric" style="color: var(--gold);">Pós-confissão (opcional)</div>
+                <label for="post-penance-input" style="display: block; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 6px;">Penitência recebida</label>
+                <input type="text" id="post-penance-input" class="search-input" style="padding: 0 14px; margin-bottom: 12px;" placeholder="Ex.: 1 terço ou Salmo 50" value="${escapeHtml(postReminder ? postReminder.penance : '')}" />
+                <label for="post-resolution-input" style="display: block; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 6px;">Propósito único de emenda</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+                  ${['Responder com calma', 'Guardar silêncio na oração', 'Evitar fofoca'].map(p => `
+                    <button type="button" class="pill-cat purpose-quick-chip ${postReminder && postReminder.resolution === p ? 'active' : ''}" data-purpose="${escapeHtml(p)}" aria-pressed="${Boolean(postReminder && postReminder.resolution === p)}" style="min-height: 36px; padding: 6px 12px; font-size: 12px;" onclick="pickPostConfessionPurpose('${escapeHtml(p)}')">${escapeHtml(p)}</button>
+                  `).join('')}
+                </div>
+                <input type="text" id="post-resolution-input" class="search-input" style="padding: 0 14px; margin-bottom: 12px;" placeholder="Um único passo concreto..." value="${escapeHtml(postReminder ? postReminder.resolution : '')}" />
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn-secondary" style="flex: 1; min-height: 44px; font-size: 13px;" onclick="savePostConfessionReminder(document.getElementById('post-penance-input').value, document.getElementById('post-resolution-input').value)">Salvar lembrete</button>
+                  ${postReminder ? `
+                    <button type="button" class="btn-secondary" style="flex: 1; min-height: 44px; font-size: 13px;" onclick="completePostConfessionReminder()">Penitência cumprida</button>
+                  ` : ''}
+                </div>
               </div>
 
               <div class="peace-scene-item peace-p-footer">
@@ -4814,6 +4976,7 @@
               </div>
             </div>
           </main>
+          </div>
         `;
       }
       justToggledQuestionId = null;
@@ -4826,6 +4989,7 @@
     }, { passive: true });
 
     // Initial Render
+    syncPrivacyShieldView();
     applyTextScale();
     applyLowLightMode();
     render();
