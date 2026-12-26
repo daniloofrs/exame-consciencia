@@ -1049,9 +1049,9 @@ const htmlContent = `<!DOCTYPE html>
     }
     .undo-toast {
       position: fixed;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
       left: 50%;
-      transform: translate(-50%, 18px);
+      transform: translate(-50%, 16px);
       opacity: 0;
       pointer-events: none;
       width: calc(100% - 32px);
@@ -1066,7 +1066,23 @@ const htmlContent = `<!DOCTYPE html>
       gap: 12px;
       z-index: 90;
       box-shadow: var(--shadow-banner);
-      transition: transform var(--dur-fast) var(--ease-ios-exit), opacity var(--dur-fast) var(--ease-ios-exit);
+      transition: transform 180ms var(--ease-ios-enter), opacity 180ms var(--ease-ios-enter);
+    }
+    .pull-search-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
+      height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .pull-search-hint.is-pulling {
+      height: auto;
+      opacity: 1;
+      transform: translateY(0);
+      margin-bottom: 6px;
     }
     .undo-toast.active {
       transform: translate(-50%, 0);
@@ -2994,6 +3010,29 @@ const htmlContent = `<!DOCTYPE html>
       sheetSamples = [{ y: e.touches[0].clientY, t: performance.now() }];
     }
 
+    const TEXT_SCALE_STEPS = [1.0, 1.18, 1.35];
+
+    function getTextScaleStep() {
+      if (textSizeMultiplier >= 1.25) return 2;
+      if (textSizeMultiplier > 1.05) return 1;
+      return 0;
+    }
+
+    function setTextScaleStep(stepIdx, options) {
+      const clamped = Math.max(0, Math.min(2, Number(stepIdx) || 0));
+      triggerHaptic('light');
+      textSizeMultiplier = TEXT_SCALE_STEPS[clamped];
+      safeStorageSet('text_size_multiplier', textSizeMultiplier.toFixed(2));
+      applyTextScale();
+      render();
+      if (activeSheetType === 'exam-options') {
+        renderSheetContent('exam-options');
+      }
+      if (options && options.focusId) {
+        focusAfterRender(options.focusId);
+      }
+    }
+
     function handleSheetTouchMove(e) {
       if (!e.touches || e.touches.length !== 1) return;
       const overlay = document.getElementById('sheet-modal');
@@ -3005,16 +3044,13 @@ const htmlContent = `<!DOCTYPE html>
       sheetDragging = true;
       card.classList.add('is-dragging');
       const height = Math.max(card.offsetHeight || 360, 200);
-      const nextY = rawDelta < 0 ? rubberband(rawDelta, height, 0.35) : rawDelta;
+      const nextY = rawDelta < 0 ? rawDelta * 0.18 : rawDelta;
       sheetCurrentY = nextY;
       card.style.transform = 'translateY(' + nextY.toFixed(2) + 'px)';
       if (overlay) {
-        const progress = Math.max(0, Math.min(1, nextY / height));
-        overlay.style.opacity = String(1 - progress * 0.55);
+        const progress = Math.max(0, Math.min(1, Math.max(0, nextY) / height));
+        overlay.style.opacity = String(1 - progress * 0.45);
       }
-      const now = performance.now();
-      sheetSamples.push({ y: e.touches[0].clientY, t: now });
-      if (sheetSamples.length > 5) sheetSamples.shift();
       if (rawDelta > 0 && e.cancelable) e.preventDefault();
     }
 
@@ -3025,21 +3061,12 @@ const htmlContent = `<!DOCTYPE html>
       if (card) card.classList.remove('is-dragging');
       if (!sheetDragging) {
         const deltaY = e.changedTouches[0].clientY - sheetTouchStartY;
-        if (deltaY > 70 && isSheetAtTop(card)) closeSheet();
+        if (deltaY > 72 && isSheetAtTop(card)) closeSheet();
         return;
       }
       sheetDragging = false;
-      let releaseVel = 0;
-      if (sheetSamples.length >= 2) {
-        const first = sheetSamples[0];
-        const last = sheetSamples[sheetSamples.length - 1];
-        const dt = (last.t - first.t) / 1000;
-        if (dt > 0.005) releaseVel = (last.y - first.y) / dt;
-      }
-      const height = Math.max((card && card.offsetHeight) || 360, 200);
-      const projectedY = sheetCurrentY + projectVelocity(releaseVel, 0.992);
-      if (projectedY > Math.min(130, height * 0.34)) {
-        closeSheet(undefined, releaseVel);
+      if (sheetCurrentY >= 72) {
+        closeSheet();
       } else if (card) {
         if (overlay) overlay.style.opacity = '';
         sheetCurrentY = 0;
@@ -3098,13 +3125,51 @@ const htmlContent = `<!DOCTYPE html>
       checkInstallBanner();
     }
 
+    // Pull-to-Focus Search (Bear 1841361384) when scrolled to top of Exam
+    let pullSearchStartY = 0;
+    let pullSearchActive = false;
+    window.addEventListener('touchstart', (e) => {
+      if (currentScreen !== 'exam' || activeSheetType || isShieldActive) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      if (window.scrollY <= 2) {
+        pullSearchStartY = e.touches[0].clientY;
+        pullSearchActive = true;
+      }
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!pullSearchActive || !e.touches || e.touches.length !== 1) return;
+      const hint = document.getElementById('pull-search-hint');
+      if (!hint) return;
+      if (e.touches[0].clientY - pullSearchStartY > 36 && window.scrollY <= 2) {
+        hint.classList.add('is-pulling');
+      } else {
+        hint.classList.remove('is-pulling');
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      if (!pullSearchActive) return;
+      pullSearchActive = false;
+      const hint = document.getElementById('pull-search-hint');
+      if (hint && hint.classList.contains('is-pulling')) {
+        hint.classList.remove('is-pulling');
+        const searchEl = document.getElementById('exam-search');
+        if (searchEl) searchEl.focus();
+      }
+    }, { passive: true });
+
     // Desktop Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       const sheetOpen = document.getElementById('sheet-modal')?.classList.contains('active');
       if (sheetOpen || isShieldActive) {
         if (e.key === 'Escape') {
-          closeSheet();
-          togglePrivacyShield(false);
+          e.preventDefault();
+          if (isShieldActive) {
+            togglePrivacyShield(false);
+          } else if (sheetBackTarget) {
+            handleSheetBack();
+          } else {
+            closeSheet();
+          }
         }
         return;
       }
@@ -3454,21 +3519,24 @@ const htmlContent = `<!DOCTYPE html>
       } else if (type === 'exam-options') {
         const scalePct = Math.round(textSizeMultiplier * 100);
         const scaleLabel = scalePct <= 105 ? 'Normal (100%)' : (scalePct <= 125 ? 'Grande (118%)' : 'Maior (135%)');
+        const scaleStep = getTextScaleStep();
         content.innerHTML = \`
-          <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">PREFERÊNCIAS & GUIA</div>
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div class="rubric">Preferências e guia</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Opções de Leitura</div>
           </div>
           <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-            <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-font" onclick="adjustFontSize(undefined, { focusId: 'opt-font' })">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                <div>
-                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Tamanho do texto (A±)</div>
-                  <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Atual: \${scaleLabel}</div>
-                </div>
-                <span class="nav-badge">Alterar</span>
+            <div class="card" style="margin: 0; padding: 12px 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-size: calc(14px * var(--text-scale, 1)); font-weight: 600;">Tamanho do texto</span>
+                <span class="nav-badge">\${scaleLabel}</span>
               </div>
-            </button>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <button type="button" id="opt-font-dec" class="nav-btn" style="min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid var(--border-subtle);" aria-label="Diminuir texto" onclick="setTextScaleStep(\${scaleStep - 1}, { focusId: 'opt-font-dec' })" \${scaleStep === 0 ? 'disabled' : ''}>A-</button>
+                <input type="range" id="opt-font-range" min="0" max="2" step="1" value="\${scaleStep}" aria-label="Escala de leitura" style="flex: 1; accent-color: var(--gold); min-height: 44px; cursor: pointer;" oninput="setTextScaleStep(this.value, { focusId: 'opt-font-range' })" />
+                <button type="button" id="opt-font-inc" class="nav-btn" style="min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid var(--border-subtle);" aria-label="Aumentar texto" onclick="setTextScaleStep(\${scaleStep + 1}, { focusId: 'opt-font-inc' })" \${scaleStep === 2 ? 'disabled' : ''}>A+</button>
+              </div>
+            </div>
             <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-cirio" aria-pressed="\${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'opt-cirio' })">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
@@ -3487,7 +3555,7 @@ const htmlContent = `<!DOCTYPE html>
                 <span class="icon-inline">\${ICONS.shield}</span>
               </div>
             </button>
-            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="openSheet('privacy')">
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="morphSheetTo('privacy', { backTarget: 'exam-options', backLabel: '‹ Opções' })">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
                   <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Privacidade e dados</div>
@@ -3497,10 +3565,10 @@ const htmlContent = `<!DOCTYPE html>
               </div>
             </button>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-              <button type="button" class="btn-secondary" onclick="openSheet('steps')">Os 5 Passos</button>
-              <button type="button" class="btn-secondary" onclick="openSheet('prayers')">Orações</button>
+              <button type="button" class="btn-secondary" onclick="morphSheetTo('steps', { backTarget: 'exam-options', backLabel: '‹ Opções' })">Os 5 Passos</button>
+              <button type="button" class="btn-secondary" onclick="morphSheetTo('prayers', { backTarget: 'exam-options', backLabel: '‹ Opções' })">Orações</button>
             </div>
-            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="shareApp()">
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="morphSheetTo('share', { backTarget: 'exam-options', backLabel: '‹ Opções' })">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
                   <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Compartilhar aplicativo</div>
@@ -3630,34 +3698,43 @@ const htmlContent = `<!DOCTYPE html>
             <div id="confession-date-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 6px; text-align: left;">Escolha uma data válida até hoje.</div>
           </div>
           <div style="text-align: left; margin-bottom: 14px;">
-            <button type="button" id="toggle-manual-days-btn" aria-expanded="false" aria-controls="manual-days-section" onclick="toggleManualDaysInput()" style="background: none; border: none; padding: 6px 0; min-height: 44px; font-size: 12.5px; color: var(--ink-secondary); text-decoration: underline; cursor: pointer; font-family: inherit;">Ou informar em dias</button>
-            <div id="manual-days-section" style="display: none; margin-top: 6px;">
-              <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 8px;">Quantidade exata de dias:</div>
-              <div style="display: flex; gap: 8px;">
-                <input
-                  type="number"
-                  id="manual-days-input"
-                  aria-label="Quantidade exata de dias desde a última confissão"
-                  class="search-input"
-                  style="padding-left: 14px;"
-                  min="0"
-                  max="36500"
-                  step="1"
-                  inputmode="numeric"
-                  placeholder="Ex: 19"
-                  value="\${currentDays === null ? '' : currentDays}"
-                  oninput="onManualDaysInput()"
-                  onkeydown="if(event.key==='Enter'){submitManualDays();}"
-                />
-                <button type="button" class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
-              </div>
-              <div id="manual-days-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 8px; text-align: left;">Informe um número inteiro de 0 a 36500 dias.</div>
-            </div>
+            <button type="button" id="toggle-manual-days-btn" onclick="morphSheetTo('manual-days', { backTarget: 'adjust-date', backLabel: '‹ Data' })" style="background: none; border: none; padding: 6px 0; min-height: 44px; font-size: 12.5px; color: var(--ink-secondary); text-decoration: underline; cursor: pointer; font-family: inherit;">Ou informar em dias</button>
           </div>
           <div style="display: flex; gap: 10px;">
             <button type="button" class="btn-secondary" style="flex: 1;" onclick="clearConfessionDate()">Limpar registro</button>
             <button type="button" class="btn-secondary" style="flex: 1;" onclick="closeSheet()">Cancelar</button>
           </div>
+        \`;
+      } else if (type === 'manual-days') {
+        const currentDays = lastConfessionDate ? daysSinceDate(lastConfessionDate) : null;
+        content.innerHTML = \`
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div class="rubric">Registro sacramental</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700;">Informar em dias</div>
+          </div>
+          <div id="manual-days-section" style="margin-bottom: 16px;">
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 8px; text-align: left;">Quantidade exata de dias desde a última confissão:</div>
+            <div style="display: flex; gap: 8px;">
+              <input
+                type="number"
+                id="manual-days-input"
+                aria-label="Quantidade exata de dias desde a última confissão"
+                class="search-input"
+                style="padding-left: 14px;"
+                min="0"
+                max="36500"
+                step="1"
+                inputmode="numeric"
+                placeholder="Ex: 19"
+                value="\${currentDays === null ? '' : currentDays}"
+                oninput="onManualDaysInput()"
+                onkeydown="if(event.key==='Enter'){submitManualDays();}"
+              />
+              <button type="button" class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
+            </div>
+            <div id="manual-days-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 8px; text-align: left;">Informe um número inteiro de 0 a 36500 dias.</div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="handleSheetBack()">Voltar</button>
         \`;
       } else if (type === 'clear-draft') {
         content.innerHTML = \`
@@ -4503,7 +4580,8 @@ const htmlContent = `<!DOCTYPE html>
                     Modo privado detectado: suas seleções permanecem salvas apenas enquanto esta aba estiver aberta.
                   </div>
                 \` : ''}
-                <!-- Barra de Busca Instantânea -->
+                <!-- Barra de Busca Instantânea (Bear pull-to-focus) -->
+                <div id="pull-search-hint" class="pull-search-hint" aria-hidden="true">Solte para buscar no exame</div>
                 <div class="search-bar-wrapper">
                   <span class="search-icon">\${ICONS.search}</span>
                   <input 
