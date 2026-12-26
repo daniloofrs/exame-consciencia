@@ -101,9 +101,9 @@ function buildQrSvg(text) {
   for (let i = 9; i < 15; i++) { grid[14 - i][8] = Number(fmt[i]); grid[8][size - 15 + i] = Number(fmt[i]); }
   let d = '';
   for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-    if (grid[r][c] === 1) d += `M${c + 2},${r + 2}h1v1h-1z`;
+    if (grid[r][c] === 1) d += `M${c + 4},${r + 4}h1v1h-1z`;
   }
-  return `<svg id="parish-qr-svg" viewBox="0 0 33 33" width="188" height="188" shape-rendering="crispEdges" role="img" aria-label="QR Code para abrir o Exame de Consciência" style="background: #FFFDF9; border-radius: 14px; border: 1px solid var(--border-subtle); display: block; margin: 0 auto;"><path fill="#2A0E15" d="${d}"/></svg>`;
+  return `<svg id="parish-qr-svg" viewBox="0 0 37 37" width="188" height="188" shape-rendering="crispEdges" role="img" aria-label="QR Code para abrir o Exame de Consciência" style="background: #FFFDF9; border-radius: 14px; border: 1px solid var(--border-subtle); display: block; margin: 0 auto;"><path fill="#2A0E15" d="${d}"/></svg>`;
 }
 
 const PARISH_QR_SVG = buildQrSvg('https://daniloofrs.github.io/exame-consciencia/');
@@ -1069,20 +1069,27 @@ const htmlContent = `<!DOCTYPE html>
       transition: transform 180ms var(--ease-ios-enter), opacity 180ms var(--ease-ios-enter);
     }
     .pull-search-hint {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 58px);
+      left: 50%;
+      transform: translate(-50%, -8px);
       font-size: 12px;
-      color: var(--ink-muted);
-      text-align: center;
-      height: 0;
-      overflow: hidden;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      pointer-events: none;
       opacity: 0;
-      transform: translateY(-4px);
+      z-index: 40;
+      white-space: nowrap;
+      box-shadow: var(--shadow-card);
       transition: opacity 180ms ease, transform 180ms ease;
     }
     .pull-search-hint.is-pulling {
-      height: auto;
       opacity: 1;
-      transform: translateY(0);
-      margin-bottom: 6px;
+      transform: translate(-50%, 0);
     }
     .undo-toast.active {
       transform: translate(-50%, 0);
@@ -2256,7 +2263,7 @@ const htmlContent = `<!DOCTYPE html>
 
   <!-- Sheet Modal -->
   <div class="sheet-overlay" id="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onclick="closeSheet(event)">
-    <div class="sheet-card" ontouchstart="handleSheetTouchStart(event)" ontouchmove="handleSheetTouchMove(event)" ontouchend="handleSheetTouchEnd(event)" onclick="event.stopPropagation()">
+    <div class="sheet-card" ontouchstart="handleSheetTouchStart(event)" ontouchmove="handleSheetTouchMove(event)" ontouchend="handleSheetTouchEnd(event)" ontouchcancel="handleSheetTouchCancel()" onclick="event.stopPropagation()">
       <div class="sheet-grabber"></div>
       <div class="sheet-topbar">
         <button type="button" id="sheet-back" class="nav-btn" style="display: none; min-height: 36px; padding: 4px 8px;" onclick="handleSheetBack()">‹ Voltar</button>
@@ -2414,39 +2421,76 @@ const htmlContent = `<!DOCTYPE html>
       }
     }
 
-    function savePostConfessionReminder(penance, resolution) {
-      const cleanPenance = String(penance || '').trim();
-      const cleanResolution = String(resolution || '').trim();
-      if (!cleanPenance && !cleanResolution) {
-        safeStorageRemove('post_confession_reminder');
-        render();
-        return;
-      }
-      const payload = {
-        penance: cleanPenance,
-        resolution: cleanResolution,
-        createdAt: new Date().toISOString()
-      };
-      safeStorageSet('post_confession_reminder', JSON.stringify(payload));
-      triggerHaptic('light');
-      render();
-      showCopyToast('Lembrete salvo');
-    }
+    let homeReminderExpanded = false;
 
-    function pickPostConfessionPurpose(text) {
-      const resInput = document.getElementById('post-resolution-input');
-      if (resInput) {
-        resInput.value = text;
-      }
+    function syncPostConfessionChips(val) {
+      const trimmed = String(val || '').trim();
       document.querySelectorAll('.purpose-quick-chip').forEach(btn => {
-        const active = btn.getAttribute('data-purpose') === text;
+        const active = Boolean(trimmed) && btn.getAttribute('data-purpose') === trimmed;
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-pressed', String(active));
       });
     }
 
+    function persistPostConfessionFields(opts) {
+      const options = opts || {};
+      const penEl = document.getElementById('post-penance-input');
+      const resEl = document.getElementById('post-resolution-input');
+      const rawPenance = options.penance !== undefined ? options.penance : (penEl ? penEl.value : '');
+      const rawResolution = options.resolution !== undefined ? options.resolution : (resEl ? resEl.value : '');
+      const cleanPenance = String(rawPenance || '').trim();
+      const cleanResolution = String(rawResolution || '').trim();
+      const completeBtn = document.getElementById('post-complete-btn');
+      if (!cleanPenance && !cleanResolution) {
+        safeStorageRemove('post_confession_reminder');
+        if (completeBtn) completeBtn.style.display = 'none';
+        return false;
+      }
+      const existing = readPostConfessionReminder();
+      const payload = {
+        penance: cleanPenance,
+        resolution: cleanResolution,
+        createdAt: (existing && existing.createdAt) ? existing.createdAt : new Date().toISOString()
+      };
+      safeStorageSet('post_confession_reminder', JSON.stringify(payload));
+      if (completeBtn) completeBtn.style.display = '';
+      return true;
+    }
+
+    function onPostConfessionInput() {
+      const resEl = document.getElementById('post-resolution-input');
+      syncPostConfessionChips(resEl ? resEl.value : '');
+      persistPostConfessionFields();
+    }
+
+    function savePostConfessionReminder(penance, resolution) {
+      const saved = persistPostConfessionFields({ penance, resolution });
+      triggerHaptic('light');
+      showCopyToast(saved ? 'Lembrete salvo' : 'Lembrete limpo');
+    }
+
+    function pickPostConfessionPurpose(text) {
+      const resInput = document.getElementById('post-resolution-input');
+      const currentVal = resInput ? resInput.value.trim() : '';
+      const nextVal = currentVal === text ? '' : text;
+      if (resInput) {
+        resInput.value = nextVal;
+      }
+      syncPostConfessionChips(nextVal);
+      persistPostConfessionFields();
+    }
+
+    function toggleHomeReminder() {
+      homeReminderExpanded = !homeReminderExpanded;
+      triggerHaptic('light');
+      render();
+      focusAfterRender('home-reminder-toggle');
+      announce(homeReminderExpanded ? 'Lembrete pós-confissão exibido.' : 'Lembrete pós-confissão recolhido.');
+    }
+
     function completePostConfessionReminder() {
       triggerHaptic('success');
+      homeReminderExpanded = false;
       safeStorageRemove('post_confession_reminder');
       render();
       showCopyToast('Penitência cumprida');
@@ -2461,7 +2505,13 @@ const htmlContent = `<!DOCTYPE html>
       triggerHaptic('light');
       syncPrivacyShieldView();
       if (activeSheetType === 'exam-options') {
-        renderSheetContent('exam-options');
+        const badge = document.getElementById('opt-shield-mode-badge');
+        if (badge) {
+          badge.textContent = privacyShieldMode === 'psalm22' ? 'Salmo 22' : 'Cruz';
+        } else {
+          renderSheetContent('exam-options');
+        }
+        focusAfterRender('opt-shield-mode');
       }
       announce(privacyShieldMode === 'psalm22' ? 'Escudo configurado para Salmo 22.' : 'Escudo configurado para Cruz.');
     }
@@ -2563,47 +2613,12 @@ const htmlContent = `<!DOCTYPE html>
     }
     let searchQuery = '';
     let pendingCustomSinText = '';
-    const VALID_LIFE_STATES = ['todos', 'solteiro', 'casado', 'pais', 'jovem'];
-    const LIFE_STATE_OPTIONS = [
-      { id: 'todos', label: 'Todos' },
-      { id: 'solteiro', label: 'Solteiro' },
-      { id: 'casado', label: 'Casado' },
-      { id: 'pais', label: 'Pais' },
-      { id: 'jovem', label: 'Jovem' }
-    ];
-    let examLifeState = VALID_LIFE_STATES.includes(safeStorageGet('exam_life_state')) ? safeStorageGet('exam_life_state') : 'todos';
-
-    function matchesLifeState(q, activeState, selectedSet) {
-      if (!activeState || activeState === 'todos') return true;
-      if (selectedSet && typeof selectedSet.has === 'function' && selectedSet.has(q.id)) return true;
-      if (!Array.isArray(q.states) || q.states.length === 0) return true;
-      return q.states.includes(activeState);
-    }
-
-    function setExamLifeState(nextState) {
-      if (!VALID_LIFE_STATES.includes(nextState)) nextState = 'todos';
-      examLifeState = nextState;
-      safeStorageSet('exam_life_state', nextState);
-      triggerHaptic('light');
-      const chipsWrap = document.getElementById('life-state-chips');
-      if (chipsWrap) {
-        chipsWrap.querySelectorAll('.pill-cat').forEach(btn => {
-          const isAct = btn.getAttribute('data-life-state') === nextState;
-          btn.classList.toggle('active', isAct);
-          btn.setAttribute('aria-pressed', String(isAct));
-        });
-      }
-      const listContainer = document.getElementById('exam-list');
-      if (listContainer) {
-        listContainer.innerHTML = renderExamResultsHTML();
-      } else {
-        render();
-      }
-      const labelObj = LIFE_STATE_OPTIONS.find(o => o.id === nextState);
-      if (labelObj) announce('Filtro por estado de vida: ' + labelObj.label + '.');
-    }
-
     let pendingConfessionCrossfade = false;
+    let confessionGuideOpen = null;
+
+    function toggleConfessionGuide(nextOpen) {
+      confessionGuideOpen = Boolean(nextOpen);
+    }
 
     function formatFullLocalDate(dateOrStr) {
       const d = dateOrStr instanceof Date ? dateOrStr : new Date(dateOrStr);
@@ -2614,21 +2629,22 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     function buildConfessionalGreeting(dateStr) {
+      const opening = (CATALOG.confessionalDialogue && CATALOG.confessionalDialogue.opening) || 'Abençoai-me, Padre, porque pequei.';
       if (!dateStr) {
-        return 'Abençoai-me, padre, porque pequei. Estes são os meus pecados:';
+        return opening + ' Estes são os meus pecados:';
       }
       const days = daysSinceDate(dateStr);
       const fullDate = formatFullLocalDate(dateStr);
       if (days === null || !fullDate) {
-        return 'Abençoai-me, padre, porque pequei. Estes são os meus pecados:';
+        return opening + ' Estes são os meus pecados:';
       }
       if (days === 0) {
-        return 'Abençoai-me, padre, porque pequei. Minha última confissão foi hoje (' + fullDate + '). Estes são os meus pecados:';
+        return opening + ' Minha última confissão foi hoje (' + fullDate + '). Estes são os meus pecados:';
       }
       if (days === 1) {
-        return 'Abençoai-me, padre, porque pequei. Faz 1 dia (desde ' + fullDate + ') desde a minha última confissão. Estes são os meus pecados:';
+        return opening + ' Faz 1 dia (' + fullDate + ') desde a minha última confissão. Estes são os meus pecados:';
       }
-      return 'Abençoai-me, padre, porque pequei. Faz ' + days + ' dias (desde ' + fullDate + ') desde a minha última confissão. Estes são os meus pecados:';
+      return opening + ' Faz ' + days + ' dias (' + fullDate + ') desde a minha última confissão. Estes são os meus pecados:';
     }
 
     function setConfessionViewMode(mode) {
@@ -2642,7 +2658,7 @@ const htmlContent = `<!DOCTYPE html>
       announce(confessionViewMode === 'resumo' ? 'Exibindo resumo em primeira pessoa.' : 'Exibindo texto completo.');
     }
 
-    async function shareApp() {
+    async function shareApp(fromSheet) {
       triggerHaptic('light');
       const shareData = {
         title: 'Exame de Consciência',
@@ -2658,7 +2674,11 @@ const htmlContent = `<!DOCTYPE html>
           if (err && err.name === 'AbortError') return;
         }
       }
-      openSheet('share');
+      if (fromSheet) {
+        copyShareLink();
+      } else {
+        openSheet('share');
+      }
     }
 
     const PARISH_QR_SVG = \`${PARISH_QR_SVG}\`;
@@ -2676,27 +2696,48 @@ const htmlContent = `<!DOCTYPE html>
       }, 2400);
     }
 
+    function copyTextWithFallback(text, successMsg, onSuccess) {
+      const done = () => {
+        showCopyToast(successMsg);
+        if (typeof onSuccess === 'function') onSuccess();
+      };
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            done();
+            return;
+          }
+        } catch (e) {}
+        showCopyToast('Não foi possível copiar automaticamente');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
     function copyShareLink() {
       triggerHaptic('light');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(APP_SHARE_URL)
-          .then(() => {
-            showCopyToast('Link copiado');
-            const btn = document.getElementById('copy-share-btn');
-            if (btn) btn.textContent = '✓ Link copiado';
-          })
-          .catch(() => {});
-      }
+      copyTextWithFallback(APP_SHARE_URL, 'Link copiado', () => {
+        const btn = document.getElementById('copy-share-btn');
+        if (btn) btn.textContent = '✓ Link copiado';
+      });
     }
 
     function copyShareMessage() {
       triggerHaptic('light');
       const msg = 'Recomendo este Exame de Consciência católico para preparar a Confissão. Gratuito, offline e apaga tudo ao confirmar a absolvição: ' + APP_SHARE_URL;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(msg)
-          .then(() => showCopyToast('Mensagem copiada'))
-          .catch(() => {});
-      }
+      copyTextWithFallback(msg, 'Mensagem copiada');
     }
 
     let activeSheetType = null;
@@ -2722,13 +2763,11 @@ const htmlContent = `<!DOCTYPE html>
         else if (textSizeMultiplier < 1.28) textSizeMultiplier = 1.35;
         else textSizeMultiplier = 1.0;
       }
-      try {
-        localStorage.setItem('text_size_multiplier', textSizeMultiplier.toFixed(2));
-      } catch (e) {}
+      safeStorageSet('text_size_multiplier', textSizeMultiplier.toFixed(2));
       applyTextScale();
       render();
       if (activeSheetType === 'exam-options') {
-        openSheet('exam-options');
+        renderSheetContent('exam-options');
       }
       if (options && options.focusId) {
         focusAfterRender(options.focusId);
@@ -2936,67 +2975,15 @@ const htmlContent = `<!DOCTYPE html>
     let undoHideTimer = null;
     let shieldHideTimer = null;
     let sheetHideTimer = null;
-    let sheetSpringRaf = null;
     let sheetCurrentY = 0;
 
-    // iOS Fluid Physics Helpers (zero external dependencies)
+    // Motion / gesture helpers (zero external dependencies)
     function prefersReducedMotion() {
       return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
     function rubberband(overshoot, dim, constant = 0.55) {
       return (overshoot * dim * constant) / (dim + constant * Math.abs(overshoot));
-    }
-
-    function projectVelocity(velocityPxPerSec, decel = 0.992) {
-      return (velocityPxPerSec / 1000) * decel / (1 - decel);
-    }
-
-    function cancelSheetSpring() {
-      if (sheetSpringRaf !== null) {
-        cancelAnimationFrame(sheetSpringRaf);
-        sheetSpringRaf = null;
-      }
-    }
-
-    function springToY(cardEl, fromY, toY, initialVelPxPerSec, opts) {
-      cancelSheetSpring();
-      const options = opts || {};
-      const damping = typeof options.damping === 'number' ? options.damping : 0.86;
-      const response = typeof options.response === 'number' ? options.response : 0.32;
-      if (prefersReducedMotion()) {
-        sheetCurrentY = toY;
-        cardEl.style.transform = 'translateY(' + toY + 'px)';
-        if (options.onUpdate) options.onUpdate(toY);
-        if (options.onDone) options.onDone();
-        return;
-      }
-      const omega = (2 * Math.PI) / response;
-      const stiffness = omega * omega;
-      const friction = 2 * damping * omega;
-      let y = fromY;
-      let v = initialVelPxPerSec || 0;
-      let lastTs = performance.now();
-      const step = (ts) => {
-        const dt = Math.min(0.032, Math.max(0.001, (ts - lastTs) / 1000));
-        lastTs = ts;
-        const acc = -stiffness * (y - toY) - friction * v;
-        v += acc * dt;
-        y += v * dt;
-        sheetCurrentY = y;
-        cardEl.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
-        if (options.onUpdate) options.onUpdate(y);
-        if (Math.abs(y - toY) < 0.6 && Math.abs(v) < 8) {
-          sheetCurrentY = toY;
-          cardEl.style.transform = 'translateY(' + toY + 'px)';
-          sheetSpringRaf = null;
-          if (options.onUpdate) options.onUpdate(toY);
-          if (options.onDone) options.onDone();
-          return;
-        }
-        sheetSpringRaf = requestAnimationFrame(step);
-      };
-      sheetSpringRaf = requestAnimationFrame(step);
     }
 
     function togglePrivacyShield(force) {
@@ -3037,8 +3024,14 @@ const htmlContent = `<!DOCTYPE html>
 
     // Auto-Conceal on app switch or screen lock + Wake Lock re-acquisition on return
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && (currentScreen === 'exam' || currentScreen === 'confession')) {
-        togglePrivacyShield(true);
+      if (document.hidden) {
+        if (currentScreen === 'exam' || currentScreen === 'confession') {
+          togglePrivacyShield(true);
+        }
+        if (homeReminderExpanded) {
+          homeReminderExpanded = false;
+          if (currentScreen === 'home') render();
+        }
       } else if (!document.hidden && currentScreen === 'confession') {
         requestConfessionWakeLock();
       }
@@ -3209,7 +3202,9 @@ const htmlContent = `<!DOCTYPE html>
     let sheetTouchStartY = 0;
     let sheetDragging = false;
     let sheetDragAtTop = true;
-    let sheetSamples = [];
+    let sheetLastTouchY = 0;
+    let sheetLastTouchTime = 0;
+    let sheetVelocityY = 0;
 
     function isSheetAtTop(card) {
       if (card && card.scrollTop > 0) return false;
@@ -3222,11 +3217,12 @@ const htmlContent = `<!DOCTYPE html>
       const overlay = document.getElementById('sheet-modal');
       const card = overlay ? overlay.querySelector('.sheet-card') : null;
       if (!card) return;
-      cancelSheetSpring();
       sheetDragAtTop = isSheetAtTop(card);
       sheetTouchStartY = e.touches[0].clientY - sheetCurrentY;
+      sheetLastTouchY = e.touches[0].clientY;
+      sheetLastTouchTime = performance.now();
+      sheetVelocityY = 0;
       sheetDragging = false;
-      sheetSamples = [{ y: e.touches[0].clientY, t: performance.now() }];
     }
 
     const TEXT_SCALE_STEPS = [1.0, 1.18, 1.35];
@@ -3244,12 +3240,28 @@ const htmlContent = `<!DOCTYPE html>
       safeStorageSet('text_size_multiplier', textSizeMultiplier.toFixed(2));
       applyTextScale();
       render();
+      const scalePct = Math.round(textSizeMultiplier * 100);
+      const scaleLabel = scalePct <= 105 ? 'Normal (100%)' : (scalePct <= 125 ? 'Grande (118%)' : 'Maior (135%)');
       if (activeSheetType === 'exam-options') {
-        renderSheetContent('exam-options');
+        const badgeEl = document.getElementById('opt-font-badge');
+        const rangeEl = document.getElementById('opt-font-range');
+        const decEl = document.getElementById('opt-font-dec');
+        const incEl = document.getElementById('opt-font-inc');
+        if (badgeEl) badgeEl.textContent = scaleLabel;
+        if (rangeEl && rangeEl.value !== String(clamped)) rangeEl.value = String(clamped);
+        if (decEl) decEl.disabled = (clamped === 0);
+        if (incEl) incEl.disabled = (clamped === 2);
       }
       if (options && options.focusId) {
-        focusAfterRender(options.focusId);
+        let nextFocusId = options.focusId;
+        if (nextFocusId === 'opt-font-dec' && clamped === 0) nextFocusId = 'opt-font-range';
+        if (nextFocusId === 'opt-font-inc' && clamped === 2) nextFocusId = 'opt-font-range';
+        const rangeEl = document.getElementById('opt-font-range');
+        if (nextFocusId !== 'opt-font-range' || document.activeElement !== rangeEl) {
+          focusAfterRender(nextFocusId);
+        }
       }
+      announce('Tamanho do texto: ' + scalePct + '%');
     }
 
     function handleSheetTouchMove(e) {
@@ -3257,7 +3269,15 @@ const htmlContent = `<!DOCTYPE html>
       const overlay = document.getElementById('sheet-modal');
       const card = overlay ? overlay.querySelector('.sheet-card') : null;
       if (!card) return;
-      const rawDelta = e.touches[0].clientY - sheetTouchStartY;
+      const curY = e.touches[0].clientY;
+      const now = performance.now();
+      const dt = now - sheetLastTouchTime;
+      if (dt > 0) {
+        sheetVelocityY = (curY - sheetLastTouchY) / dt;
+      }
+      sheetLastTouchY = curY;
+      sheetLastTouchTime = now;
+      const rawDelta = curY - sheetTouchStartY;
       if (!sheetDragAtTop && rawDelta > 0) return;
       if (!sheetDragging && Math.abs(rawDelta - sheetCurrentY) < 6) return;
       sheetDragging = true;
@@ -3280,11 +3300,12 @@ const htmlContent = `<!DOCTYPE html>
       if (card) card.classList.remove('is-dragging');
       if (!sheetDragging) {
         const deltaY = e.changedTouches[0].clientY - sheetTouchStartY;
-        if (deltaY > 72 && isSheetAtTop(card)) closeSheet();
+        if (sheetDragAtTop && deltaY > 72 && isSheetAtTop(card)) closeSheet();
         return;
       }
       sheetDragging = false;
-      if (sheetCurrentY >= 72) {
+      const isFastFlick = sheetDragAtTop && sheetVelocityY > 0.65 && sheetCurrentY > 28;
+      if (sheetCurrentY >= 72 || isFastFlick) {
         closeSheet();
       } else if (card) {
         if (overlay) overlay.style.opacity = '';
@@ -3293,19 +3314,30 @@ const htmlContent = `<!DOCTYPE html>
       }
     }
 
+    function handleSheetTouchCancel() {
+      const overlay = document.getElementById('sheet-modal');
+      const card = overlay ? overlay.querySelector('.sheet-card') : null;
+      sheetDragging = false;
+      sheetCurrentY = 0;
+      sheetVelocityY = 0;
+      if (card) {
+        card.classList.remove('is-dragging');
+        card.style.transform = '';
+      }
+      if (overlay) overlay.style.opacity = '';
+    }
+
     // Low-Light Candlelight Mode (Modo Círio)
     let isLowLightMode = safeStorageGet('low_light_mode') === 'true';
 
     function toggleLowLightMode(options) {
       triggerHaptic('light');
       isLowLightMode = !isLowLightMode;
-      try {
-        localStorage.setItem('low_light_mode', isLowLightMode.toString());
-      } catch (e) {}
+      safeStorageSet('low_light_mode', isLowLightMode.toString());
       applyLowLightMode();
       render();
       if (activeSheetType === 'exam-options') {
-        openSheet('exam-options');
+        renderSheetContent('exam-options');
       }
       if (options && options.focusId) {
         focusAfterRender(options.focusId);
@@ -3327,6 +3359,12 @@ const htmlContent = `<!DOCTYPE html>
 
     function setScreen(screen) {
       const prevScreen = currentScreen;
+      if (prevScreen === 'peace' && screen !== 'peace') {
+        persistPostConfessionFields();
+      }
+      if (prevScreen === 'home' && screen !== 'home') {
+        homeReminderExpanded = false;
+      }
       if (prevScreen === 'confession' && screen !== 'confession') {
         releaseConfessionWakeLock();
       }
@@ -3337,6 +3375,7 @@ const htmlContent = `<!DOCTYPE html>
       }
       currentScreen = screen;
       if (currentScreen === 'confession') {
+        if (prevScreen !== 'confession') confessionGuideOpen = null;
         requestConfessionWakeLock();
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -3345,12 +3384,20 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     // Pull-to-Focus Search (Bear 1841361384) when scrolled to top of Exam
+    let pullSearchStartX = 0;
     let pullSearchStartY = 0;
     let pullSearchActive = false;
+    function resetPullSearch() {
+      pullSearchActive = false;
+      const hint = document.getElementById('pull-search-hint');
+      if (hint) hint.classList.remove('is-pulling');
+    }
     window.addEventListener('touchstart', (e) => {
       if (currentScreen !== 'exam' || activeSheetType || isShieldActive) return;
       if (!e.touches || e.touches.length !== 1) return;
+      if (['INPUT', 'TEXTAREA'].includes(e.target && e.target.tagName)) return;
       if (window.scrollY <= 2) {
+        pullSearchStartX = e.touches[0].clientX;
         pullSearchStartY = e.touches[0].clientY;
         pullSearchActive = true;
       }
@@ -3359,7 +3406,13 @@ const htmlContent = `<!DOCTYPE html>
       if (!pullSearchActive || !e.touches || e.touches.length !== 1) return;
       const hint = document.getElementById('pull-search-hint');
       if (!hint) return;
-      if (e.touches[0].clientY - pullSearchStartY > 36 && window.scrollY <= 2) {
+      const dx = Math.abs(e.touches[0].clientX - pullSearchStartX);
+      const dy = e.touches[0].clientY - pullSearchStartY;
+      if (swipeLockedAxis === 'x' || (dx > 18 && dx >= dy)) {
+        resetPullSearch();
+        return;
+      }
+      if (dy > 36 && dy > dx * 1.5 && window.scrollY <= 2) {
         hint.classList.add('is-pulling');
       } else {
         hint.classList.remove('is-pulling');
@@ -3375,6 +3428,7 @@ const htmlContent = `<!DOCTYPE html>
         if (searchEl) searchEl.focus();
       }
     }, { passive: true });
+    window.addEventListener('touchcancel', resetPullSearch, { passive: true });
 
     // Desktop Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
@@ -3619,6 +3673,8 @@ const htmlContent = `<!DOCTYPE html>
         openSheet(nextType, opts);
         return;
       }
+      const cardEl = document.querySelector('#sheet-modal .sheet-card');
+      if (cardEl) cardEl.scrollTop = 0;
       const startHeight = morphInner.offsetHeight;
       if (sheetMorphAnim && typeof sheetMorphAnim.cancel === 'function') {
         sheetMorphAnim.cancel();
@@ -3643,7 +3699,7 @@ const htmlContent = `<!DOCTYPE html>
           };
         }
       }
-      const firstFocusable = morphInner.querySelector('input, button');
+      const firstFocusable = morphInner.querySelector('input:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])');
       if (firstFocusable) firstFocusable.focus({ preventScroll: true });
     }
 
@@ -3660,8 +3716,8 @@ const htmlContent = `<!DOCTYPE html>
       }
       const cardEl = overlay.querySelector('.sheet-card');
       if (cardEl) {
-        cancelSheetSpring();
         sheetCurrentY = 0;
+        cardEl.scrollTop = 0;
         cardEl.classList.remove('is-dragging');
         cardEl.style.transform = '';
       }
@@ -3670,7 +3726,7 @@ const htmlContent = `<!DOCTYPE html>
       void overlay.offsetWidth;
       overlay.classList.add('active');
       syncOverlayState();
-      const firstFocusable = content.querySelector('input, button');
+      const firstFocusable = content.querySelector('input:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])');
       if (firstFocusable) setTimeout(() => {
         if (overlay.classList.contains('active')) firstFocusable.focus({ preventScroll: true });
       }, 280);
@@ -3696,7 +3752,7 @@ const htmlContent = `<!DOCTYPE html>
         const steps = Array.isArray(rawSteps) ? rawSteps : (rawSteps.conditions || []);
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">GUIA DO PENITENTE</div>
+            <div class="rubric">Guia do Penitente</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Os 5 Passos da Boa Confissão</div>
           </div>
           <div style="max-height: 68vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;">
@@ -3723,7 +3779,7 @@ const htmlContent = `<!DOCTYPE html>
       } else if (type === 'prayers') {
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">LITURGIA TRADICIONAL</div>
+            <div class="rubric">Liturgia tradicional</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Orações do Breviário</div>
             <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 3px;">Orações da Igreja para preparação e recolhimento</div>
           </div>
@@ -3751,12 +3807,12 @@ const htmlContent = `<!DOCTYPE html>
             <div class="card" style="margin: 0; padding: 12px 14px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                 <span style="font-size: calc(14px * var(--text-scale, 1)); font-weight: 600;">Tamanho do texto</span>
-                <span class="nav-badge">\${scaleLabel}</span>
+                <span id="opt-font-badge" class="nav-badge">\${scaleLabel}</span>
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
-                <button type="button" id="opt-font-dec" class="nav-btn" style="min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid var(--border-subtle);" aria-label="Diminuir texto" onclick="setTextScaleStep(\${scaleStep - 1}, { focusId: 'opt-font-dec' })" \${scaleStep === 0 ? 'disabled' : ''}>A-</button>
-                <input type="range" id="opt-font-range" min="0" max="2" step="1" value="\${scaleStep}" aria-label="Escala de leitura" style="flex: 1; accent-color: var(--gold); min-height: 44px; cursor: pointer;" oninput="setTextScaleStep(this.value, { focusId: 'opt-font-range' })" />
-                <button type="button" id="opt-font-inc" class="nav-btn" style="min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid var(--border-subtle);" aria-label="Aumentar texto" onclick="setTextScaleStep(\${scaleStep + 1}, { focusId: 'opt-font-inc' })" \${scaleStep === 2 ? 'disabled' : ''}>A+</button>
+                <button type="button" id="opt-font-dec" data-focus-id="opt-font-dec" class="nav-btn" style="min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid var(--border-subtle);" aria-label="Diminuir texto" onclick="setTextScaleStep(getTextScaleStep() - 1, { focusId: 'opt-font-dec' })" \${scaleStep === 0 ? 'disabled' : ''}>A-</button>
+                <input type="range" id="opt-font-range" data-focus-id="opt-font-range" min="0" max="2" step="1" value="\${scaleStep}" aria-label="Escala de leitura" style="flex: 1; accent-color: var(--gold); min-height: 44px; cursor: pointer;" oninput="setTextScaleStep(this.value, { focusId: 'opt-font-range' })" />
+                <button type="button" id="opt-font-inc" data-focus-id="opt-font-inc" class="nav-btn" style="min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid var(--border-subtle);" aria-label="Aumentar texto" onclick="setTextScaleStep(getTextScaleStep() + 1, { focusId: 'opt-font-inc' })" \${scaleStep === 2 ? 'disabled' : ''}>A+</button>
               </div>
             </div>
             <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-cirio" aria-pressed="\${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'opt-cirio' })">
@@ -3768,13 +3824,13 @@ const htmlContent = `<!DOCTYPE html>
                 <span class="nav-badge" style="\${isLowLightMode ? 'border-color: var(--gold-border); color: var(--gold);' : ''}">\${isLowLightMode ? 'Ativado' : 'Desativado'}</span>
               </div>
             </button>
-            <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-shield-mode" onclick="setPrivacyShieldMode('\${privacyShieldMode === 'psalm22' ? 'cross' : 'psalm22'}')">
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-shield-mode" onclick="setPrivacyShieldMode(privacyShieldMode === 'psalm22' ? 'cross' : 'psalm22')">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
                   <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Aparência do escudo</div>
                   <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Escolha Cruz tradicional ou Salmo 22 discreto</div>
                 </div>
-                <span class="nav-badge">\${privacyShieldMode === 'psalm22' ? 'Salmo 22' : 'Cruz'}</span>
+                <span id="opt-shield-mode-badge" class="nav-badge">\${privacyShieldMode === 'psalm22' ? 'Salmo 22' : 'Cruz'}</span>
               </div>
             </button>
             <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="closeSheet(); togglePrivacyShield(true);">
@@ -3821,6 +3877,7 @@ const htmlContent = `<!DOCTYPE html>
           </div>
           <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
             <button type="button" id="copy-share-btn" class="btn-primary" onclick="copyShareLink()">Copiar link do aplicativo</button>
+            \${typeof navigator !== 'undefined' && typeof navigator.share === 'function' ? \`<button type="button" class="btn-secondary" onclick="shareApp(true)">Mais opções do aparelho…</button>\` : ''}
             <button type="button" class="btn-secondary" onclick="morphSheetTo('share-message', { backTarget: 'share', backLabel: '‹ Voltar' })">Mensagem pronta (WhatsApp)</button>
             <button type="button" class="btn-secondary" onclick="morphSheetTo('share-qr', { backTarget: 'share', backLabel: '‹ Voltar' })">QR Code para a paróquia</button>
             <a href="https://wa.me/?text=\${waText}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration: none; min-height: 44px;">
@@ -3860,7 +3917,7 @@ const htmlContent = `<!DOCTYPE html>
         const getCatCountLocal = (c) => c.questions.reduce((acc, q) => acc + (selectedQuestions.has(q.id) ? 1 : 0), 0);
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 14px;">
-            <div class="rubric">ÍNDICE DO EXAME</div>
+            <div class="rubric">Índice do exame</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Etapas e Mandamentos</div>
           </div>
           <div style="max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
@@ -3890,16 +3947,17 @@ const htmlContent = `<!DOCTYPE html>
         \`;
       } else if (type === 'adjust-date') {
         const todayIso = toLocalDateInputValue(new Date());
-        const initialDateVal = lastConfessionDate
-          ? (toLocalDateInputValue(lastConfessionDate) || todayIso)
+        const draftSource = pendingConfessionDateIso || lastConfessionDate;
+        const initialDateVal = draftSource
+          ? (toLocalDateInputValue(draftSource) || todayIso)
           : todayIso;
-        const currentDays = lastConfessionDate ? daysSinceDate(lastConfessionDate) : null;
+        const currentDays = draftSource ? daysSinceDate(draftSource) : null;
         const initialPreview = currentDays === null
           ? 'Hoje (0 dias)'
-          : formatDaysSince(lastConfessionDate);
+          : formatDaysSince(draftSource);
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">REGISTRO SACRAMENTAL</div>
+            <div class="rubric">Registro sacramental</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700;">Data da Última Confissão</div>
             <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 4px;">Escolha a data no calendário ou use um atalho</div>
           </div>
@@ -3937,7 +3995,9 @@ const htmlContent = `<!DOCTYPE html>
           </div>
         \`;
       } else if (type === 'manual-days') {
-        const currentDays = lastConfessionDate ? daysSinceDate(lastConfessionDate) : null;
+        const draftSource = pendingConfessionDateIso || lastConfessionDate;
+        const currentDays = draftSource ? daysSinceDate(draftSource) : null;
+        const initialManualPreview = currentDays === null ? '' : (currentDays === 0 ? 'Hoje (0 dias)' : formatDaysSince(draftSource));
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 14px;">
             <div class="rubric">Registro sacramental</div>
@@ -3963,6 +4023,7 @@ const htmlContent = `<!DOCTYPE html>
               />
               <button type="button" class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
             </div>
+            <div id="manual-days-preview" aria-live="polite" style="font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; color: var(--gold); margin-top: 8px; text-align: left;">\${initialManualPreview}</div>
             <div id="manual-days-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 8px; text-align: left;">Informe um número inteiro de 0 a 36500 dias.</div>
           </div>
           <button type="button" class="btn-secondary" onclick="handleSheetBack()">Voltar</button>
@@ -3970,7 +4031,7 @@ const htmlContent = `<!DOCTYPE html>
       } else if (type === 'clear-draft') {
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 18px;">
-            <div class="rubric">REINICIAR EXAME</div>
+            <div class="rubric">Reiniciar exame</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; margin-bottom: 6px;">Limpar rascunho atual?</div>
             <div style="font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
               Isso apagará os pecados marcados e anotações deste preparo sem registrar uma nova confissão.
@@ -3984,17 +4045,17 @@ const htmlContent = `<!DOCTYPE html>
       } else if (type === 'privacy') {
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">TRANSPARÊNCIA & SIGILO</div>
+            <div class="rubric">Transparência e sigilo</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Privacidade e Dados</div>
           </div>
           <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.55;">
             <div class="card" style="margin: 0; padding: 12px 14px;">
               <strong style="color: var(--ink-primary);">Seus pecados ficam só neste aparelho.</strong><br>
-              Faltas marcadas, notas e a data da última confissão ficam salvos apenas no navegador do seu celular. Não há login, nem banco de dados com conteúdo do exame.
+              Faltas marcadas, notas, preferências de leitura (incluindo o modo do escudo) e a data da última confissão ficam salvos apenas no navegador do seu celular. Não há login, nem banco de dados com conteúdo do exame.
             </div>
             <div class="card" style="margin: 0; padding: 12px 14px;">
-              <strong style="color: var(--ink-primary);">Destruição após a absolvição.</strong><br>
-              Ao confirmar a absolvição, toda a lista, notas e o estado de "Desfazer" são apagados imediatamente da memória local e de outras abas abertas.
+              <strong style="color: var(--ink-primary);">Destruição após a absolvição e lembrete opcional.</strong><br>
+              Ao confirmar a absolvição, toda a lista, notas, estado de "Desfazer" e eventual lembrete anterior são apagados imediatamente da memória local e de outras abas. Se você optar por registrar uma penitência ou propósito pós-confissão, ele fica salvo localmente (recolhido na tela inicial) até você marcar "Penitência cumprida".
             </div>
             <div class="card" style="margin: 0; padding: 12px 14px;">
               <strong style="color: var(--ink-primary);">Contagem anônima de aparelhos únicos.</strong><br>
@@ -4007,10 +4068,10 @@ const htmlContent = `<!DOCTYPE html>
         const unconfessedCount = countUnconfessedItems();
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 18px;">
-            <div class="rubric">SACRAMENTO DA PENITÊNCIA</div>
+            <div class="rubric">Sacramento da Penitência</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(19px * var(--text-scale, 1)); font-weight: 700; margin-bottom: 6px;">Receber a Absolvição?</div>
             <div style="font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
-              O sacerdote concedeu a absolvição sacramental? Seus pecados e anotações serão destruídos da memória, preservando apenas a data de hoje.
+              O sacerdote concedeu a absolvição sacramental? Seus pecados, anotações e eventual lembrete anterior serão destruídos da memória, preservando apenas a data de hoje.
             </div>
             \${unconfessedCount > 0 ? \`
               <div class="card" style="margin-top: 12px; margin-bottom: 0; padding: 10px 12px; border-color: var(--gold-border); background: var(--gold-soft); font-size: 12.5px; color: var(--ink-primary);">
@@ -4026,7 +4087,7 @@ const htmlContent = `<!DOCTYPE html>
       } else if (type === 'install-guide') {
         content.innerHTML = \`
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">TELA INICIAL & OFFLINE</div>
+            <div class="rubric">Tela inicial e offline</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700;">Instalar na Tela Inicial</div>
             <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 3px;">Use em tela cheia, sem barra do navegador e 100% offline</div>
           </div>
@@ -4100,16 +4161,18 @@ const htmlContent = `<!DOCTYPE html>
       }
     }
 
-    function closeSheet(evt, releaseVelocity) {
+    let pendingConfessionDateIso = null;
+
+    function closeSheet(evt) {
       const modal = document.getElementById('sheet-modal');
       activeSheetType = null;
+      pendingConfessionDateIso = null;
       if (!modal || !modal.classList.contains('active')) return;
       modal.classList.remove('active');
       modal.style.opacity = '';
       syncOverlayState();
       const cardEl = modal.querySelector('.sheet-card');
       if (cardEl) {
-        cancelSheetSpring();
         cardEl.classList.remove('is-dragging');
         cardEl.style.transform = '';
       }
@@ -4148,7 +4211,6 @@ const htmlContent = `<!DOCTYPE html>
       const dateInput = document.getElementById('confession-date-input');
       const preview = document.getElementById('confession-date-preview');
       const err = document.getElementById('confession-date-error');
-      const daysInput = document.getElementById('manual-days-input');
       if (!dateInput) return;
       const parsed = parseLocalDateInput(dateInput.value);
       const todayParts = getLocalDateParts(new Date());
@@ -4156,49 +4218,42 @@ const htmlContent = `<!DOCTYPE html>
       if (!parsed || parsed.getTime() > todayNoon.getTime()) {
         if (err) err.style.display = 'block';
         if (preview) preview.textContent = '';
+        pendingConfessionDateIso = null;
         updateConfessionChipsHighlight(null);
         return;
       }
       if (err) err.style.display = 'none';
+      const iso = parsed.toISOString();
+      pendingConfessionDateIso = iso;
       const days = daysSinceDate(parsed);
       if (preview) {
-        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(parsed.toISOString());
+        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(iso);
       }
-      if (daysInput) daysInput.value = String(days);
       updateConfessionChipsHighlight(days);
     }
 
     function onManualDaysInput() {
       const daysInput = document.getElementById('manual-days-input');
-      const dateInput = document.getElementById('confession-date-input');
-      const preview = document.getElementById('confession-date-preview');
+      const preview = document.getElementById('manual-days-preview');
       const err = document.getElementById('manual-days-error');
       if (!daysInput) return;
       const raw = (daysInput.value || '').trim();
-      if (!/^\\d+$/.test(raw)) return;
+      if (!/^\\d+$/.test(raw)) {
+        if (preview) preview.textContent = '';
+        return;
+      }
       const days = Number(raw);
-      if (days < 0 || days > 36500) return;
+      if (days < 0 || days > 36500) {
+        if (preview) preview.textContent = '';
+        return;
+      }
       if (err) err.style.display = 'none';
       const now = new Date();
       const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, 12, 0, 0, 0);
-      if (dateInput) dateInput.value = toLocalDateInputValue(target);
+      const iso = target.toISOString();
+      pendingConfessionDateIso = iso;
       if (preview) {
-        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(target.toISOString());
-      }
-      updateConfessionChipsHighlight(days);
-    }
-
-    function toggleManualDaysInput() {
-      const section = document.getElementById('manual-days-section');
-      const btn = document.getElementById('toggle-manual-days-btn');
-      if (!section || !btn) return;
-      const isOpen = section.style.display !== 'none';
-      section.style.display = isOpen ? 'none' : 'block';
-      btn.setAttribute('aria-expanded', String(!isOpen));
-      btn.textContent = isOpen ? 'Ou informar em dias' : 'Ocultar campo de dias';
-      if (!isOpen) {
-        const input = document.getElementById('manual-days-input');
-        if (input) input.focus();
+        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(iso);
       }
     }
 
@@ -4210,8 +4265,9 @@ const htmlContent = `<!DOCTYPE html>
         localDate.getDate(),
         12, 0, 0, 0
       ).toISOString();
+      pendingConfessionDateIso = null;
       lastConfessionDate = iso;
-      localStorage.setItem('last_confession_date', iso);
+      safeStorageSet('last_confession_date', iso);
       closeSheet();
       render();
     }
@@ -4267,6 +4323,8 @@ const htmlContent = `<!DOCTYPE html>
       closeSheet();
       clearUndoState();
       pendingCustomSinText = '';
+      homeReminderExpanded = false;
+      confessionGuideOpen = null;
       selectedQuestions.clear();
       questionNotes = {};
       customSins = [];
@@ -4274,6 +4332,7 @@ const htmlContent = `<!DOCTYPE html>
       try {
         localStorage.removeItem('confession_draft');
       } catch (e) {}
+      safeStorageRemove('post_confession_reminder');
       const now = new Date().toISOString();
       lastConfessionDate = now;
       safeStorageSet('last_confession_date', now);
@@ -4369,7 +4428,6 @@ const htmlContent = `<!DOCTYPE html>
         CATALOG.categories.forEach(c => {
           const catNorm = normalizeSearchText(c.title + ' ' + (c.subtitle || ''));
           c.questions.forEach(q => {
-            if (!matchesLifeState(q, examLifeState, selectedQuestions)) return;
             const hayPrimary = normalizeSearchText(q.text + ' ' + (q.confessionText || '') + ' ' + q.commandmentLabel);
             const score = scoreSearchMatch(hayPrimary, catNorm, tokenGroups);
             if (score > 0) {
@@ -4385,7 +4443,7 @@ const htmlContent = `<!DOCTYPE html>
           return scoreSearchMatch(hayPrimary, 'falta pessoal', tokenGroups) > 0;
         });
       } else {
-        questionsToDisplay = cat.questions.filter(q => matchesLifeState(q, examLifeState, selectedQuestions));
+        questionsToDisplay = cat.questions;
       }
 
       const totalFound = questionsToDisplay.length + matchingCustomSins.length;
@@ -4393,7 +4451,7 @@ const htmlContent = `<!DOCTYPE html>
       return \`
         \${searchQuery ? \`
           <div style="margin-bottom: 14px;">
-            <div class="rubric">RESULTADOS DA BUSCA (\${totalFound})</div>
+            <div class="rubric">Resultados da busca (\${totalFound})</div>
             <div style="font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Exibindo faltas encontradas para “\${escapeHtml(searchQuery)}”</div>
           </div>
           \${totalFound === 0 ? \`
@@ -4406,7 +4464,7 @@ const htmlContent = `<!DOCTYPE html>
             const note = questionNotes[cs.id] || '';
             return \`
               <div class="card card-highlighted">
-                <div class="rubric" style="color: var(--gold); margin-bottom: 6px;">FALTA PESSOAL</div>
+                <div class="rubric" style="color: var(--gold); margin-bottom: 6px;">Falta pessoal</div>
                 <div class="body-text">• \${escapeHtml(cs.text)}</div>
                 \${note ? \`<div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--gold); margin-top: 6px; font-style: italic;">Nota: \${escapeHtml(note)}</div>\` : ''}
               </div>
@@ -4470,7 +4528,7 @@ const htmlContent = `<!DOCTYPE html>
 
         <!-- Adicionar Falta Pessoal / Personalizada -->
         <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
-          <div class="rubric" style="color: var(--gold); margin-bottom: 10px;">FALTA PESSOAL / ESPECÍFICA</div>
+          <div class="rubric" style="color: var(--gold); margin-bottom: 10px;">Falta pessoal ou específica</div>
           <div style="display: flex; gap: 8px;">
             <input 
               type="text" 
@@ -4493,7 +4551,7 @@ const htmlContent = `<!DOCTYPE html>
 
         \${customSins.length > 0 ? \`
           <div style="margin-top: 16px;">
-            <div class="rubric" style="color: var(--gold);">SUAS FALTAS PESSOAIS ADICIONADAS (\${customSins.length})</div>
+            <div class="rubric" style="color: var(--gold);">Suas faltas pessoais adicionadas (\${customSins.length})</div>
             \${customSins.map(cs => {
               const note = questionNotes[cs.id] || '';
               return \`
@@ -4528,6 +4586,9 @@ const htmlContent = `<!DOCTYPE html>
       \`;
     }
 
+    let activeDockIndex = 0;
+    let dockIndicatorVisible = false;
+
     function initUtilityDock() {
       const dock = document.getElementById('utility-dock');
       const indicator = document.getElementById('dock-indicator');
@@ -4551,7 +4612,17 @@ const htmlContent = `<!DOCTYPE html>
         return Math.min(buttons.length - 1, Math.floor((rel / Math.max(1, r.width)) * buttons.length));
       };
 
+      const releaseCapture = (pointerId) => {
+        try {
+          if (typeof dock.hasPointerCapture === 'function' && dock.hasPointerCapture(pointerId)) {
+            dock.releasePointerCapture(pointerId);
+          }
+        } catch (err) {}
+      };
+
       const activate = (idx) => {
+        activeDockIndex = idx;
+        dockIndicatorVisible = true;
         buttons.forEach((b, i) => b.setAttribute('tabindex', i === idx ? '0' : '-1'));
         moveIndicator(idx, true);
         if (idx === 0) togglePrivacyShield(true);
@@ -4559,9 +4630,18 @@ const htmlContent = `<!DOCTYPE html>
         else if (idx === 2) toggleLowLightMode({ focusId: 'home-cirio' });
       };
 
+      if (dockIndicatorVisible && buttons[activeDockIndex]) {
+        moveIndicator(activeDockIndex, true);
+      }
+
       dock.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         pointerActive = true;
+        try {
+          if (typeof dock.setPointerCapture === 'function' && e.pointerId !== undefined) {
+            dock.setPointerCapture(e.pointerId);
+          }
+        } catch (err) {}
         const idx = indexFromX(e.clientX);
         buttons.forEach((b, i) => b.classList.toggle('is-pressing', i === idx));
         moveIndicator(idx, true);
@@ -4577,6 +4657,7 @@ const htmlContent = `<!DOCTYPE html>
       dock.addEventListener('pointerup', (e) => {
         if (!pointerActive) return;
         pointerActive = false;
+        releaseCapture(e.pointerId);
         buttons.forEach((b) => b.classList.remove('is-pressing'));
         const r = dock.getBoundingClientRect();
         const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
@@ -4585,13 +4666,16 @@ const htmlContent = `<!DOCTYPE html>
         if (inside) {
           activate(indexFromX(e.clientX));
         } else {
+          dockIndicatorVisible = false;
           moveIndicator(-1, false);
         }
       });
 
-      dock.addEventListener('pointercancel', () => {
+      dock.addEventListener('pointercancel', (e) => {
         pointerActive = false;
+        releaseCapture(e.pointerId);
         buttons.forEach((b) => b.classList.remove('is-pressing'));
+        dockIndicatorVisible = false;
         moveIndicator(-1, false);
       });
 
@@ -4612,12 +4696,16 @@ const htmlContent = `<!DOCTYPE html>
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
           const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+          activeDockIndex = next;
+          dockIndicatorVisible = true;
           buttons.forEach((b, i) => b.setAttribute('tabindex', i === next ? '0' : '-1'));
           buttons[next].focus();
           moveIndicator(next, true);
         } else if (e.key === 'Home' || e.key === 'End') {
           e.preventDefault();
           const target = e.key === 'Home' ? 0 : buttons.length - 1;
+          activeDockIndex = target;
+          dockIndicatorVisible = true;
           buttons.forEach((b, i) => b.setAttribute('tabindex', i === target ? '0' : '-1'));
           buttons[target].focus();
           moveIndicator(target, true);
@@ -4671,16 +4759,26 @@ const htmlContent = `<!DOCTYPE html>
                 <p class="home-motto">«Cor contritum et humiliatum, Deus, non despicies»</p>
               </header>
 
-              <!-- Lembrete pós-confissão (se houver) -->
+              <!-- Lembrete pós-confissão (recolhido por padrão por sigilo) -->
               \${(() => {
                 const rem = readPostConfessionReminder();
                 if (!rem) return '';
                 return \`
-                  <div class="card" id="home-post-confession-card" style="border-color: var(--gold-border); background: var(--gold-soft); margin-bottom: 12px;">
-                    <div class="rubric" style="color: var(--gold);">Pós-confissão</div>
-                    \${rem.penance ? \`<div style="font-size: 13.5px; color: var(--ink-primary); margin-bottom: 4px;"><strong>Penitência:</strong> \${escapeHtml(rem.penance)}</div>\` : ''}
-                    \${rem.resolution ? \`<div style="font-size: 13.5px; color: var(--ink-primary); margin-bottom: 10px;"><strong>Propósito:</strong> \${escapeHtml(rem.resolution)}</div>\` : ''}
-                    <button type="button" class="btn-secondary" style="min-height: 44px; font-size: 13px;" onclick="completePostConfessionReminder()">Penitência cumprida</button>
+                  <div class="card" id="home-post-confession-card" style="border-color: var(--gold-border); background: var(--gold-soft); margin-bottom: 12px; padding: 12px 16px;">
+                    <button type="button" data-focus-id="home-reminder-toggle" aria-expanded="\${homeReminderExpanded}" onclick="toggleHomeReminder()" style="width: 100%; background: none; border: none; padding: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-family: inherit; color: var(--ink-primary); cursor: pointer;">
+                      <span>
+                        <span class="rubric" style="color: var(--gold); margin-bottom: 2px;">Lembrete pós-confissão</span>
+                        <span style="display: block; font-size: 13px; color: var(--ink-secondary);">\${homeReminderExpanded ? 'Toque para ocultar' : 'Tocar para ver'}</span>
+                      </span>
+                      <span class="icon-inline" aria-hidden="true">\${ICONS.lock}</span>
+                    </button>
+                    \${homeReminderExpanded ? \`
+                      <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gold-border);">
+                        \${rem.penance ? \`<div style="font-size: 13.5px; color: var(--ink-primary); margin-bottom: 4px;"><strong>Penitência:</strong> \${escapeHtml(rem.penance)}</div>\` : ''}
+                        \${rem.resolution ? \`<div style="font-size: 13.5px; color: var(--ink-primary); margin-bottom: 10px;"><strong>Propósito:</strong> \${escapeHtml(rem.resolution)}</div>\` : ''}
+                        <button type="button" class="btn-secondary" style="min-height: 44px; font-size: 13px;" onclick="completePostConfessionReminder()">Penitência cumprida</button>
+                      </div>
+                    \` : ''}
                   </div>
                 \`;
               })()}
@@ -4764,14 +4862,14 @@ const htmlContent = `<!DOCTYPE html>
               </button>
               <div class="utility-dock" id="utility-dock" role="toolbar" aria-label="Opções de leitura e privacidade">
                 <div class="dock-indicator" id="dock-indicator" aria-hidden="true"></div>
-                <button type="button" class="dock-btn" data-dock-index="0" data-focus-id="home-shield" tabindex="0" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
+                <button type="button" class="dock-btn" data-dock-index="0" data-focus-id="home-shield" tabindex="\${activeDockIndex === 0 ? '0' : '-1'}" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
                   \${ICONS.shield}
                   <span>Ocultar</span>
                 </button>
-                <button type="button" class="dock-btn \${textSizeMultiplier > 1.05 ? 'nav-btn-active' : ''}" data-dock-index="1" data-focus-id="home-font" tabindex="-1" title="Ajustar tamanho do texto (\${Math.round(textSizeMultiplier * 100)}%)" aria-label="Ajustar tamanho do texto, atual \${Math.round(textSizeMultiplier * 100)}%">
+                <button type="button" class="dock-btn \${textSizeMultiplier > 1.05 ? 'nav-btn-active' : ''}" data-dock-index="1" data-focus-id="home-font" tabindex="\${activeDockIndex === 1 ? '0' : '-1'}" title="Ajustar tamanho do texto (\${Math.round(textSizeMultiplier * 100)}%)" aria-label="Ajustar tamanho do texto, atual \${Math.round(textSizeMultiplier * 100)}%">
                   <span style="font-weight: 600;">\${textSizeMultiplier >= 1.25 ? 'A++' : (textSizeMultiplier > 1.05 ? 'A+' : 'A±')}</span>
                 </button>
-                <button type="button" class="dock-btn \${isLowLightMode ? 'nav-btn-active' : ''}" data-dock-index="2" data-focus-id="home-cirio" tabindex="-1" aria-pressed="\${isLowLightMode}" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
+                <button type="button" class="dock-btn \${isLowLightMode ? 'nav-btn-active' : ''}" data-dock-index="2" data-focus-id="home-cirio" tabindex="\${activeDockIndex === 2 ? '0' : '-1'}" aria-pressed="\${isLowLightMode}" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
                   \${ICONS.candle}
                   <span>\${isLowLightMode ? 'Claro' : 'Círio'}</span>
                 </button>
@@ -4829,12 +4927,6 @@ const htmlContent = `<!DOCTYPE html>
                     Modo privado detectado: suas seleções permanecem salvas apenas enquanto esta aba estiver aberta.
                   </div>
                 \` : ''}
-                <!-- Filtro Modular por Estado de Vida -->
-                <div id="life-state-chips" role="group" aria-label="Filtrar por estado de vida" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;">
-                  \${LIFE_STATE_OPTIONS.map(opt => \`
-                    <button type="button" class="pill-cat \${examLifeState === opt.id ? 'active' : ''}" data-life-state="\${opt.id}" aria-pressed="\${examLifeState === opt.id}" style="min-height: 44px; padding: 8px 14px; font-size: 12.5px;" onclick="setExamLifeState('\${opt.id}')">\${opt.label}</button>
-                  \`).join('')}
-                </div>
 
                 <!-- Barra de Busca Instantânea (Bear pull-to-focus) -->
                 <div id="pull-search-hint" class="pull-search-hint" aria-hidden="true">Solte para buscar no exame</div>
@@ -4892,7 +4984,7 @@ const htmlContent = `<!DOCTYPE html>
           \${totalSelected > 0 ? \`
             <div class="floating-bar \${floatBarAppeared ? 'anim-float-bar-in' : ''}">
               <button type="button" class="btn-primary" onclick="setScreen('confession')">
-                <span>No Confessionário (\${totalSelected} \${totalSelected === 1 ? 'item' : 'itens'})</span>
+                <span>No Confessionário (\${totalSelected} \${totalSelected === 1 ? 'falta' : 'faltas'})</span>
                 <span>→</span>
               </button>
             </div>
@@ -4933,8 +5025,8 @@ const htmlContent = `<!DOCTYPE html>
               \` : ''}
             </div>
             <!-- Guia Rápido Colapsável: O que dizer ao entrar no confessionário -->
-            <details class="confession-guide-collapsible" id="confession-saying-guide" \${confessedQuestions.size === 0 ? 'open' : ''}>
-              <summary>O que dizer ao entrar no confessionário</summary>
+            <details class="confession-guide-collapsible" id="confession-saying-guide" \${(confessionGuideOpen === null ? confessedQuestions.size === 0 : confessionGuideOpen) ? 'open' : ''}>
+              <summary onclick="toggleConfessionGuide(!this.parentElement.open)">O que dizer ao entrar no confessionário</summary>
               <div class="prayer-text" style="margin-top: 8px;">
                 “\${escapeHtml(greetingText)}”
               </div>
@@ -4943,7 +5035,7 @@ const htmlContent = `<!DOCTYPE html>
             <div style="display: flex; flex-direction: column; margin: 16px 4px 10px; gap: 10px;">
               <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
                 <div>
-                  <div class="rubric" style="margin-bottom: 2px;">PECADOS A DECLARAR</div>
+                  <div class="rubric" style="margin-bottom: 2px;">Pecados a declarar</div>
                   <div style="font-size: 12px; color: var(--ink-secondary);">Toque no item após declará-lo</div>
                 </div>
                 \${markedList.length > 0 ? (() => {
@@ -4995,7 +5087,7 @@ const htmlContent = `<!DOCTYPE html>
 
             <!-- Conclusão (Editorial) -->
             <div class="editorial-passage-bottom">
-              <div class="rubric" style="margin-bottom: 6px;">AO CONCLUIR A ACUSAÇÃO</div>
+              <div class="rubric" style="margin-bottom: 6px;">Ao concluir a acusação</div>
               <div class="prayer-text">
                 “Destes pecados e de todos os que por fraqueza não me lembro, peço a Deus perdão e a vós, Padre, a penitência e a absolvição.”
               </div>
@@ -5004,7 +5096,7 @@ const htmlContent = `<!DOCTYPE html>
             <!-- Ato de Contrição -->
             <div id="contrition-section" class="card" style="scroll-margin-top: 76px;">
               <div style="display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 10px; gap: 8px;">
-                <span class="rubric" style="margin-bottom: 0;">ATO DE CONTRIÇÃO</span>
+                <span class="rubric" style="margin-bottom: 0;">Ato de Contrição</span>
                 <div class="segmented-track">
                   <button type="button" data-focus-id="contrition-breve" class="pill-cat \${contritionFormula === 'breve' ? 'active' : ''}" aria-pressed="\${contritionFormula === 'breve'}" style="font-size: 13px;" onclick="setContritionFormula('breve')">Breve</button>
                   <button type="button" data-focus-id="contrition-tradicional" class="pill-cat \${contritionFormula === 'tradicional' ? 'active' : ''}" aria-pressed="\${contritionFormula === 'tradicional'}" style="font-size: 13px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
@@ -5062,25 +5154,23 @@ const htmlContent = `<!DOCTYPE html>
               <div class="card peace-scene-item peace-p-prayer" style="text-align: left; margin-bottom: 18px;">
                 <div class="rubric" style="color: var(--gold);">Pós-confissão (opcional)</div>
                 <label for="post-penance-input" style="display: block; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 6px;">Penitência recebida</label>
-                <input type="text" id="post-penance-input" class="search-input" style="padding: 0 14px; margin-bottom: 12px;" placeholder="Ex.: 1 terço ou Salmo 50" value="\${escapeHtml(postReminder ? postReminder.penance : '')}" />
+                <input type="text" id="post-penance-input" class="search-input" style="padding: 0 14px; margin-bottom: 12px;" placeholder="Ex.: 1 terço ou Salmo 50" value="\${escapeHtml(postReminder ? postReminder.penance : '')}" oninput="onPostConfessionInput()" />
                 <label for="post-resolution-input" style="display: block; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 6px;">Propósito único de emenda</label>
                 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
                   \${['Responder com calma', 'Guardar silêncio na oração', 'Evitar fofoca'].map(p => \`
                     <button type="button" class="pill-cat purpose-quick-chip \${postReminder && postReminder.resolution === p ? 'active' : ''}" data-purpose="\${escapeHtml(p)}" aria-pressed="\${Boolean(postReminder && postReminder.resolution === p)}" style="min-height: 36px; padding: 6px 12px; font-size: 12px;" onclick="pickPostConfessionPurpose('\${escapeHtml(p)}')">\${escapeHtml(p)}</button>
                   \`).join('')}
                 </div>
-                <input type="text" id="post-resolution-input" class="search-input" style="padding: 0 14px; margin-bottom: 12px;" placeholder="Um único passo concreto..." value="\${escapeHtml(postReminder ? postReminder.resolution : '')}" />
+                <input type="text" id="post-resolution-input" class="search-input" style="padding: 0 14px; margin-bottom: 12px;" placeholder="Um único passo concreto..." value="\${escapeHtml(postReminder ? postReminder.resolution : '')}" oninput="onPostConfessionInput()" />
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                   <button type="button" class="btn-secondary" style="flex: 1; min-height: 44px; font-size: 13px;" onclick="savePostConfessionReminder(document.getElementById('post-penance-input').value, document.getElementById('post-resolution-input').value)">Salvar lembrete</button>
-                  \${postReminder ? \`
-                    <button type="button" class="btn-secondary" style="flex: 1; min-height: 44px; font-size: 13px;" onclick="completePostConfessionReminder()">Penitência cumprida</button>
-                  \` : ''}
+                  <button type="button" id="post-complete-btn" class="btn-secondary" style="flex: 1; min-height: 44px; font-size: 13px; display: \${postReminder ? '' : 'none'};" onclick="completePostConfessionReminder()">Penitência cumprida</button>
                 </div>
               </div>
 
               <div class="peace-scene-item peace-p-footer">
                 <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 20px; padding: 0 16px;">
-                  ✓ Todos os seus pecados e anotações foram permanentemente destruídos da memória deste aparelho.
+                  ✓ Todos os seus pecados e anotações foram permanentemente destruídos da memória deste aparelho. O lembrete pós-confissão acima é opcional e descartável.
                 </div>
                 <button type="button" class="btn-primary" onclick="setScreen('home')">
                   Voltar à Paz de Cristo

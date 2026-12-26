@@ -281,8 +281,7 @@
           "id": "cmd6_q8",
           "commandmentLabel": "6º Mandamento",
           "text": "Vivo em coabitação ou união conjugal fora do sacramento do matrimônio?",
-          "confessionText": "Vivo em coabitação ou união conjugal fora do sacramento do matrimônio.",
-          "states": ["solteiro", "jovem"]
+          "confessionText": "Vivo em coabitação ou união conjugal fora do sacramento do matrimônio."
         },
         {
           "id": "cmd6_q9",

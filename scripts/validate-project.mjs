@@ -20,6 +20,7 @@ if (!Array.isArray(catalog.categories) || catalog.categories.length < 14) {
   throw new Error('Expected at least 14 categories in catalog');
 }
 
+const VALID_LIFE_STATES = new Set(['solteiro', 'casado', 'pais', 'jovem']);
 const seenQuestionIds = new Set();
 let totalQuestions = 0;
 for (const cat of catalog.categories) {
@@ -29,6 +30,21 @@ for (const cat of catalog.categories) {
   for (const q of cat.questions) {
     if (!q.id || !q.commandmentLabel || !q.text) {
       throw new Error(`Invalid question in ${cat.id}: ${JSON.stringify(q)}`);
+    }
+    if (q.states !== undefined) {
+      if (!Array.isArray(q.states) || q.states.length === 0) {
+        throw new Error(`Invalid states array on ${q.id}`);
+      }
+      const uniqueStates = new Set();
+      for (const s of q.states) {
+        if (typeof s !== 'string' || !VALID_LIFE_STATES.has(s)) {
+          throw new Error(`Invalid life state "${s}" on ${q.id}`);
+        }
+        if (uniqueStates.has(s)) {
+          throw new Error(`Duplicate life state "${s}" on ${q.id}`);
+        }
+        uniqueStates.add(s);
+      }
     }
     if (seenQuestionIds.has(q.id)) {
       throw new Error(`Duplicate question ID: ${q.id}`);
