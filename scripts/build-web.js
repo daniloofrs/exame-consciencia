@@ -1794,6 +1794,7 @@ const htmlContent = `<!DOCTYPE html>
     }
     /* Solid surface dock: keeps 60fps even on Low Power Mode (zero backdrop-filter blur) */
     .utility-dock {
+      position: relative;
       background-color: var(--bg-surface);
       border: none;
       border-radius: 999px;
@@ -1805,8 +1806,27 @@ const htmlContent = `<!DOCTYPE html>
       max-width: 340px;
       width: 100%;
       margin: 0 auto;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .dock-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 16px) / 3);
+      border-radius: 999px;
+      background-color: var(--surface-inset);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 280ms var(--ease-ios-enter), opacity 160ms ease;
+    }
+    .dock-indicator.is-visible {
+      opacity: 1;
     }
     .dock-btn {
+      position: relative;
+      z-index: 1;
       background: transparent;
       border: none;
       border-radius: 999px;
@@ -1826,7 +1846,8 @@ const htmlContent = `<!DOCTYPE html>
       background-color: var(--surface-inset);
       color: var(--ink-primary);
     }
-    .dock-btn:active {
+    .dock-btn:active,
+    .dock-btn.is-pressing {
       transform: scale(0.96);
     }
     .dock-btn[aria-pressed="true"] {
@@ -3933,6 +3954,107 @@ const htmlContent = `<!DOCTYPE html>
       \`;
     }
 
+    function initUtilityDock() {
+      const dock = document.getElementById('utility-dock');
+      const indicator = document.getElementById('dock-indicator');
+      if (!dock || !indicator) return;
+      const buttons = Array.from(dock.querySelectorAll('.dock-btn'));
+      let pointerActive = false;
+      let suppressNextClick = false;
+
+      const moveIndicator = (idx, show) => {
+        if (!show || idx < 0 || !buttons[idx]) {
+          indicator.classList.remove('is-visible');
+          return;
+        }
+        indicator.style.transform = 'translateX(' + (buttons[idx].offsetLeft - 4) + 'px)';
+        indicator.classList.add('is-visible');
+      };
+
+      const indexFromX = (x) => {
+        const r = dock.getBoundingClientRect();
+        const rel = Math.max(0, Math.min(r.width - 1, x - r.left));
+        return Math.min(buttons.length - 1, Math.floor((rel / Math.max(1, r.width)) * buttons.length));
+      };
+
+      const activate = (idx) => {
+        buttons.forEach((b, i) => b.setAttribute('tabindex', i === idx ? '0' : '-1'));
+        moveIndicator(idx, true);
+        if (idx === 0) togglePrivacyShield(true);
+        else if (idx === 1) adjustFontSize(undefined, { focusId: 'home-font' });
+        else if (idx === 2) toggleLowLightMode({ focusId: 'home-cirio' });
+      };
+
+      dock.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        pointerActive = true;
+        const idx = indexFromX(e.clientX);
+        buttons.forEach((b, i) => b.classList.toggle('is-pressing', i === idx));
+        moveIndicator(idx, true);
+      });
+
+      dock.addEventListener('pointermove', (e) => {
+        if (!pointerActive) return;
+        const idx = indexFromX(e.clientX);
+        buttons.forEach((b, i) => b.classList.toggle('is-pressing', i === idx));
+        moveIndicator(idx, true);
+      });
+
+      dock.addEventListener('pointerup', (e) => {
+        if (!pointerActive) return;
+        pointerActive = false;
+        buttons.forEach((b) => b.classList.remove('is-pressing'));
+        const r = dock.getBoundingClientRect();
+        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        suppressNextClick = true;
+        setTimeout(() => { suppressNextClick = false; }, 60);
+        if (inside) {
+          activate(indexFromX(e.clientX));
+        } else {
+          moveIndicator(-1, false);
+        }
+      });
+
+      dock.addEventListener('pointercancel', () => {
+        pointerActive = false;
+        buttons.forEach((b) => b.classList.remove('is-pressing'));
+        moveIndicator(-1, false);
+      });
+
+      dock.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        const btn = e.target.closest('.dock-btn');
+        if (!btn) return;
+        const idx = buttons.indexOf(btn);
+        if (idx >= 0) activate(idx);
+      });
+
+      dock.addEventListener('keydown', (e) => {
+        const idx = buttons.indexOf(document.activeElement);
+        if (idx === -1) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+          buttons.forEach((b, i) => b.setAttribute('tabindex', i === next ? '0' : '-1'));
+          buttons[next].focus();
+          moveIndicator(next, true);
+        } else if (e.key === 'Home' || e.key === 'End') {
+          e.preventDefault();
+          const target = e.key === 'Home' ? 0 : buttons.length - 1;
+          buttons.forEach((b, i) => b.setAttribute('tabindex', i === target ? '0' : '-1'));
+          buttons[target].focus();
+          moveIndicator(target, true);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          activate(idx);
+        }
+      });
+    }
+
     function render() {
       const app = document.getElementById('app');
       const totalSelected = selectedQuestions.size + customSins.length;
@@ -3971,7 +4093,7 @@ const htmlContent = `<!DOCTYPE html>
                     </g>
                   </svg>
                 </div>
-                <h1 class="home-title">Exame de Consciência</h1>
+                <h1 class="home-title hero-title">Exame de Consciência</h1>
                 <p class="home-motto">«Cor contritum et humiliatum, Deus, non despicies»</p>
               </header>
 
@@ -4044,30 +4166,32 @@ const htmlContent = `<!DOCTYPE html>
             <div class="home-thumb-zone">
               \${totalSelected > 0 ? \`
                 <button type="button" class="home-draft-btn" onclick="setScreen('confession')">
-                  <span>No confessionário</span>
-                  <span class="home-draft-count">\${totalSelected} \${totalSelected === 1 ? 'item' : 'itens'}</span>
+                  <span>No Confessionário</span>
+                  <span class="home-draft-count">\${totalSelected} \${totalSelected === 1 ? 'falta' : 'faltas'}</span>
                 </button>
               \` : ''}
               <button type="button" class="home-primary-cta" onclick="setScreen('exam')">
                 <span>\${totalSelected > 0 ? 'Continuar exame' : 'Iniciar exame'}</span>
                 <span aria-hidden="true">→</span>
               </button>
-              <nav class="utility-dock" aria-label="Controles rápidos">
-                <button type="button" class="dock-btn" data-focus-id="home-shield" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
+              <div class="utility-dock" id="utility-dock" role="toolbar" aria-label="Opções de leitura e privacidade">
+                <div class="dock-indicator" id="dock-indicator" aria-hidden="true"></div>
+                <button type="button" class="dock-btn" data-dock-index="0" data-focus-id="home-shield" tabindex="0" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
                   \${ICONS.shield}
                   <span>Ocultar</span>
                 </button>
-                <button type="button" class="dock-btn \${textSizeMultiplier > 1.05 ? 'nav-btn-active' : ''}" data-focus-id="home-font" onclick="adjustFontSize(undefined, { focusId: 'home-font' })" title="Ajustar tamanho do texto (\${Math.round(textSizeMultiplier * 100)}%)" aria-label="Ajustar tamanho do texto, atual \${Math.round(textSizeMultiplier * 100)}%">
+                <button type="button" class="dock-btn \${textSizeMultiplier > 1.05 ? 'nav-btn-active' : ''}" data-dock-index="1" data-focus-id="home-font" tabindex="-1" title="Ajustar tamanho do texto (\${Math.round(textSizeMultiplier * 100)}%)" aria-label="Ajustar tamanho do texto, atual \${Math.round(textSizeMultiplier * 100)}%">
                   <span style="font-weight: 600;">\${textSizeMultiplier >= 1.25 ? 'A++' : (textSizeMultiplier > 1.05 ? 'A+' : 'A±')}</span>
                 </button>
-                <button type="button" class="dock-btn \${isLowLightMode ? 'nav-btn-active' : ''}" data-focus-id="home-cirio" aria-pressed="\${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'home-cirio' })" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
+                <button type="button" class="dock-btn \${isLowLightMode ? 'nav-btn-active' : ''}" data-dock-index="2" data-focus-id="home-cirio" tabindex="-1" aria-pressed="\${isLowLightMode}" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
                   \${ICONS.candle}
                   <span>\${isLowLightMode ? 'Claro' : 'Círio'}</span>
                 </button>
-              </nav>
+              </div>
             </div>
           </div>
         \`;
+        initUtilityDock();
       } else if (currentScreen === 'exam') {
         const cat = CATALOG.categories[activeCategoryIndex] || CATALOG.categories[0];
         const getCatCount = (c) => c.questions.reduce((acc, q) => acc + (selectedQuestions.has(q.id) ? 1 : 0), 0);

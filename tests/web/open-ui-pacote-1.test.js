@@ -22,3 +22,17 @@ test('Hallmark visual hygiene: zero transition:height, zero middle-dots in UI co
   assert.match(html, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?animation-duration:\s*0\.01ms\s*!important/);
   assert.match(html, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?transition-duration:\s*0\.01ms\s*!important/);
 });
+
+test('Home implements Cosmos utility dock toolbar with sliding indicator, pointer scrub, and Enter/Space stopPropagation', () => {
+  const html = readHtml();
+  assert.match(html, /id="utility-dock"[^>]*role="toolbar"/);
+  assert.match(html, /id="dock-indicator"/);
+  assert.match(html, /function initUtilityDock\(/);
+  assert.match(html, /pointerdown/);
+  assert.match(html, /pointercancel/);
+  assert.match(html, /ArrowRight/);
+  assert.match(html, /e\.key === 'Home'/);
+  assert.match(html, /e\.stopPropagation\(\)/);
+  assert.match(html, /No Confessionário/);
+  assert.doesNotMatch(html, /14 etapas\s*·\s*77 perguntas/i);
+});
