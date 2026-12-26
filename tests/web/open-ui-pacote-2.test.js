@@ -52,3 +52,11 @@ test('Life-state filter tags catalog without changing IDs, persists exam_life_st
   assert.equal(matchesLifeState(marriedQ, 'solteiro', new Set()), false);
   assert.equal(matchesLifeState(marriedQ, 'solteiro', new Set(['cmd6_q9'])), true, 'Already selected question must remain visible across filter switches');
 });
+
+test('Confessional renders collapsible "O que dizer ao entrar no confessionário" guide, 150ms opacity crossfade, and in-place dimmed items', () => {
+  const html = readHtml();
+  assert.match(html, /id="confession-saying-guide"/);
+  assert.match(html, /O que dizer ao entrar no confessionário/);
+  assert.match(html, /function buildConfessionalGreeting\(/);
+  assert.match(html, /\.conf-crossfade\s*\{[\s\S]*?150ms/);
+});

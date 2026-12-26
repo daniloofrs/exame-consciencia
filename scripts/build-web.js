@@ -2017,6 +2017,44 @@ const htmlContent = `<!DOCTYPE html>
       font-weight: 600;
     }
 
+    @keyframes confFadeIn {
+      from { opacity: 0.25; }
+      to   { opacity: 1; }
+    }
+    .conf-crossfade {
+      animation: confFadeIn 150ms ease both;
+    }
+    .confession-guide-collapsible {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .confession-guide-collapsible summary {
+      font-size: calc(13.5px * var(--text-scale, 1));
+      font-weight: 600;
+      color: var(--gold);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+    }
+    .confession-guide-collapsible summary::-webkit-details-marker {
+      display: none;
+    }
+    .confession-guide-collapsible summary::after {
+      content: '▾';
+      font-size: 13px;
+      color: var(--ink-muted);
+      transition: transform 150ms ease;
+    }
+    .confession-guide-collapsible[open] summary::after {
+      transform: rotate(180deg);
+    }
+
     /* Sacred Privacy Shield Overlay (solid opaque background: 0 blur cost + total privacy) */
     .privacy-shield {
       position: fixed;
@@ -2459,11 +2497,41 @@ const htmlContent = `<!DOCTYPE html>
       if (labelObj) announce('Filtro por estado de vida: ' + labelObj.label + '.');
     }
 
+    let pendingConfessionCrossfade = false;
+
+    function formatFullLocalDate(dateOrStr) {
+      const d = dateOrStr instanceof Date ? dateOrStr : new Date(dateOrStr);
+      if (isNaN(d.getTime())) return '';
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      return day + '/' + month + '/' + d.getFullYear();
+    }
+
+    function buildConfessionalGreeting(dateStr) {
+      if (!dateStr) {
+        return 'Abençoai-me, padre, porque pequei. Estes são os meus pecados:';
+      }
+      const days = daysSinceDate(dateStr);
+      const fullDate = formatFullLocalDate(dateStr);
+      if (days === null || !fullDate) {
+        return 'Abençoai-me, padre, porque pequei. Estes são os meus pecados:';
+      }
+      if (days === 0) {
+        return 'Abençoai-me, padre, porque pequei. Minha última confissão foi hoje (' + fullDate + '). Estes são os meus pecados:';
+      }
+      if (days === 1) {
+        return 'Abençoai-me, padre, porque pequei. Faz 1 dia (desde ' + fullDate + ') desde a minha última confissão. Estes são os meus pecados:';
+      }
+      return 'Abençoai-me, padre, porque pequei. Faz ' + days + ' dias (desde ' + fullDate + ') desde a minha última confissão. Estes são os meus pecados:';
+    }
+
     function setConfessionViewMode(mode) {
       confessionViewMode = mode === 'completa' ? 'completa' : 'resumo';
-      try { localStorage.setItem('confession_view_mode', confessionViewMode); } catch (e) {}
+      safeStorageSet('confession_view_mode', confessionViewMode);
       triggerHaptic('light');
+      pendingConfessionCrossfade = true;
       render();
+      pendingConfessionCrossfade = false;
       focusAfterRender('conf-mode-' + confessionViewMode);
       announce(confessionViewMode === 'resumo' ? 'Exibindo resumo em primeira pessoa.' : 'Exibindo texto completo.');
     }
@@ -3310,7 +3378,10 @@ const htmlContent = `<!DOCTYPE html>
       const breveBtn = document.querySelector('[data-focus-id="contrition-breve"]');
       const tradBtn = document.querySelector('[data-focus-id="contrition-tradicional"]');
       if (textEl && breveBtn && tradBtn) {
+        textEl.classList.remove('conf-crossfade');
+        void textEl.offsetWidth;
         textEl.textContent = '“' + (CONTRITION_FORMULAS[formula] || CONTRITION_FORMULAS.breve) + '”';
+        textEl.classList.add('conf-crossfade');
         breveBtn.classList.toggle('active', formula === 'breve');
         breveBtn.setAttribute('aria-pressed', String(formula === 'breve'));
         tradBtn.classList.toggle('active', formula === 'tradicional');
@@ -4702,9 +4773,7 @@ const htmlContent = `<!DOCTYPE html>
           markedList.push({ ...cs, note: questionNotes[cs.id] || '' });
         });
 
-        const openingTimeClause = lastConfessionDate
-          ? 'Minha última confissão foi ' + formatDaysSince(lastConfessionDate).toLowerCase() + '. '
-          : '';
+        const greetingText = buildConfessionalGreeting(lastConfessionDate);
 
         app.innerHTML = \`
           <div class="apple-nav">
@@ -4725,13 +4794,13 @@ const htmlContent = `<!DOCTYPE html>
                 <button type="button" class="pill-cat" style="min-height: 44px; padding: 8px 14px; font-size: 12.5px;" onclick="jumpToContrition()">Ato de Contrição ↓</button>
               \` : ''}
             </div>
-            <!-- Fala de Entrada (Editorial) -->
-            <div style="margin-bottom: 18px;">
-              <div class="rubric" style="margin-bottom: 6px;">FALA DO PENITENTE COM O SACERDOTE</div>
-              <div class="prayer-text">
-                “Abençoai-me, Padre, porque pequei. \${openingTimeClause}Estes são os meus pecados:”
+            <!-- Guia Rápido Colapsável: O que dizer ao entrar no confessionário -->
+            <details class="confession-guide-collapsible" id="confession-saying-guide" \${confessedQuestions.size === 0 ? 'open' : ''}>
+              <summary>O que dizer ao entrar no confessionário</summary>
+              <div class="prayer-text" style="margin-top: 8px;">
+                “\${escapeHtml(greetingText)}”
               </div>
-            </div>
+            </details>
 
             <div style="display: flex; flex-direction: column; margin: 16px 4px 10px; gap: 10px;">
               <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
@@ -4777,7 +4846,7 @@ const htmlContent = `<!DOCTYPE html>
                     <div class="checkbox \${isConfessed ? 'checked' : ''} \${isJustConfessed ? 'just-checked' : ''}" aria-hidden="true">\${isConfessed ? checkIconSvg() : ''}</div>
                     <div style="flex: 1;">
                       <div class="rubric" style="margin-bottom: 2px;">\${escapeHtml(item.categoryTitle)}</div>
-                      <div class="confession-text">\${escapeHtml(displayText)}</div>
+                      <div class="confession-text \${pendingConfessionCrossfade ? 'conf-crossfade' : ''}">\${escapeHtml(displayText)}</div>
                       \${item.id === 'cmd5_q7' ? \`<div style="font-size: calc(12px * var(--text-scale, 1)); color: var(--gold); margin-top: 6px; font-weight: 600;">Apoio gratuito 24h: CVV — ligue 188</div>\` : ''}
                       \${item.note ? \`<div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--gold); margin-top: 4px; font-style: italic;">Nota: \${escapeHtml(item.note)}</div>\` : ''}
                     </div>
