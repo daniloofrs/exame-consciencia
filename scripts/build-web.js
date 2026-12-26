@@ -512,11 +512,8 @@ const htmlContent = `<!DOCTYPE html>
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
-      }
-      * {
-        transition-property: opacity, color, background-color, border-color !important;
-        transition-duration: 0.12s !important;
       }
     }
 
@@ -610,7 +607,7 @@ const htmlContent = `<!DOCTYPE html>
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 12px;
-      box-shadow: var(--shadow-card);
+      box-shadow: none;
       transition: transform var(--dur-press) var(--ease-ios-enter), border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
     }
     .card-btn {
@@ -733,7 +730,6 @@ const htmlContent = `<!DOCTYPE html>
     .rubric {
       font-size: calc(12px * min(var(--text-scale, 1), 1.18));
       font-weight: 600;
-      letter-spacing: 0.04em;
       color: var(--ink-secondary);
       margin-bottom: 4px;
     }
@@ -1799,7 +1795,7 @@ const htmlContent = `<!DOCTYPE html>
     /* Solid surface dock: keeps 60fps even on Low Power Mode (zero backdrop-filter blur) */
     .utility-dock {
       background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border: none;
       border-radius: 999px;
       padding: 4px;
       display: grid;
@@ -2443,7 +2439,7 @@ const htmlContent = `<!DOCTYPE html>
       if (!dateStr) return 'Nenhuma confissão registrada';
       const shortDate = formatShortDate(dateStr);
       const label = formatDaysSince(dateStr);
-      return shortDate ? label + ' · ' + shortDate : label;
+      return shortDate ? label + ' (' + shortDate + ')' : label;
     }
 
     // PWA Installation Guide State & Handlers
@@ -3170,7 +3166,7 @@ const htmlContent = `<!DOCTYPE html>
           <div class="sheet-scroll-fade" style="max-height: 60vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 14px;">
             \${CATALOG.prayers.map(p => \`
               <div class="card" style="margin: 0; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle);">
-                <div class="rubric" style="color: var(--gold);">\${p.title.toUpperCase()}</div>
+                <div class="rubric" style="color: var(--gold);">\${escapeHtml(p.title)}</div>
                 \${p.subtitle ? \`<div style="font-size: 12px; color: var(--ink-secondary); margin-bottom: 6px;">\${p.subtitle}</div>\` : ''}
                 <div class="prayer-text">\${p.body}</div>
               </div>
@@ -3830,7 +3826,7 @@ const htmlContent = `<!DOCTYPE html>
           const note = questionNotes[q.id] || '';
           return \`
             <div class="card \${isChecked ? 'card-highlighted' : ''}">
-              \${q.categoryTitle ? \`<div class="rubric" style="color: var(--gold); margin-bottom: 6px;">\${q.categoryTitle.toUpperCase()}</div>\` : ''}
+              \${q.categoryTitle ? \`<div class="rubric" style="color: var(--gold); margin-bottom: 6px;">\${escapeHtml(q.categoryTitle)}</div>\` : ''}
               <button type="button" class="question-row-btn" data-focus-id="q-\${q.id}" role="checkbox" aria-checked="\${isChecked}" onclick="toggleQuestion('\${q.id}')">
                 <div class="checkbox \${isChecked ? 'checked' : ''} \${isJustChecked ? 'just-checked' : ''}" aria-hidden="true">\${isChecked ? checkIconSvg() : ''}</div>
                 <div style="flex: 1;">
@@ -4145,7 +4141,7 @@ const htmlContent = `<!DOCTYPE html>
                     <div class="category-progress-meta">
                       <span class="category-progress-text">Etapa \${activeCategoryIndex + 1} de \${CATALOG.categories.length}</span>
                       <span style="font-size: 12px; color: var(--ink-muted);">
-                        \${totalSelected > 0 ? \`<span>✓ Salvo neste aparelho</span>\` : \`<span class="mobile-only-hint">Deslize ‹ › para navegar</span><span class="desktop-only-hint">Atalhos: ← → · / buscar</span>\`}
+                        \${totalSelected > 0 ? \`<span>✓ Salvo neste aparelho</span>\` : \`<span class="mobile-only-hint">Deslize ‹ › para navegar</span><span class="desktop-only-hint">Atalhos: ← → ou / buscar</span>\`}
                       </span>
                     </div>
                   </div>
@@ -4269,7 +4265,7 @@ const htmlContent = `<!DOCTYPE html>
                   <div style="display: flex; gap: 12px; align-items: flex-start;">
                     <div class="checkbox \${isConfessed ? 'checked' : ''} \${isJustConfessed ? 'just-checked' : ''}" aria-hidden="true">\${isConfessed ? checkIconSvg() : ''}</div>
                     <div style="flex: 1;">
-                      <div class="rubric" style="margin-bottom: 2px;">\${escapeHtml(item.categoryTitle.toUpperCase())}</div>
+                      <div class="rubric" style="margin-bottom: 2px;">\${escapeHtml(item.categoryTitle)}</div>
                       <div class="confession-text">\${escapeHtml(displayText)}</div>
                       \${item.id === 'cmd5_q7' ? \`<div style="font-size: calc(12px * var(--text-scale, 1)); color: var(--gold); margin-top: 6px; font-weight: 600;">Apoio gratuito 24h: CVV — ligue 188</div>\` : ''}
                       \${item.note ? \`<div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--gold); margin-top: 4px; font-style: italic;">Nota: \${escapeHtml(item.note)}</div>\` : ''}
@@ -4336,7 +4332,7 @@ const htmlContent = `<!DOCTYPE html>
               </div>
 
               <div class="card peace-scene-item peace-p-prayer" style="text-align: left; margin-bottom: 20px;">
-                <div class="rubric">\${thanks.title.toUpperCase()}</div>
+                <div class="rubric">\${escapeHtml(thanks.title)}</div>
                 <div class="prayer-text">“\${thanks.body}”</div>
               </div>
 

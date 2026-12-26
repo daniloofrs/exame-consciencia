@@ -1,0 +1,24 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '../..');
+const readHtml = () => fs.readFileSync(path.join(ROOT, 'docs/index.html'), 'utf8');
+
+test('icon.svg has clean UTF-8 title without mojibake or duplicate nested title', () => {
+  const svg = fs.readFileSync(path.join(ROOT, 'docs/icons/icon.svg'), 'utf8');
+  assert.ok(svg.includes('<title>Exame de Consciência</title>'));
+  assert.ok(!svg.includes('ConsciÃªncia'));
+  assert.equal((svg.match(/<title[\s>]/g) || []).length, 1);
+});
+
+test('Hallmark visual hygiene: zero transition:height, zero middle-dots in UI copy, sentence-case rubrics, 0.01ms reduced-motion', () => {
+  const html = readHtml();
+  assert.doesNotMatch(html, /transition\s*:[^;]*\bheight\b/i);
+  assert.doesNotMatch(html, /\.rubric\s*\{[^}]*text-transform:\s*uppercase/i);
+  assert.doesNotMatch(html, /label \+ ' · ' \+ shortDate/);
+  assert.doesNotMatch(html, /← → · \/ buscar/);
+  assert.match(html, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?animation-duration:\s*0\.01ms\s*!important/);
+  assert.match(html, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?transition-duration:\s*0\.01ms\s*!important/);
+});
