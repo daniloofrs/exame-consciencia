@@ -2,6 +2,112 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+// Deterministic offline QR Code generator (Byte mode, Version 3-L: 29x29, 55 data + 15 EC bytes)
+function buildQrSvg(text) {
+  const bytes = Array.from(Buffer.from(text, 'utf8'));
+  if (bytes.length > 53) throw new Error('QR payload exceeds Version 3-L byte capacity');
+  const bits = [];
+  const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  pushBits(0b0100, 4);
+  pushBits(bytes.length, 8);
+  for (const b of bytes) pushBits(b, 8);
+  pushBits(0, Math.min(4, 440 - bits.length));
+  while (bits.length % 8 !== 0) bits.push(0);
+  const pad = [0xec, 0x11];
+  let pi = 0;
+  while (bits.length < 440) { pushBits(pad[pi++ % 2], 8); }
+  const data = [];
+  for (let i = 0; i < 440; i += 8) {
+    let v = 0;
+    for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+    data.push(v);
+  }
+  const exp = new Uint8Array(512), log = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : exp[log[a] + log[b]];
+  let gen = [1];
+  for (let i = 0; i < 15; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) {
+      next[j] ^= gen[j];
+      next[j + 1] ^= gfMul(gen[j], exp[i]);
+    }
+    gen = next;
+  }
+  const msg = data.concat(new Array(15).fill(0));
+  for (let i = 0; i < data.length; i++) {
+    const factor = msg[i];
+    if (factor !== 0) {
+      for (let j = 0; j < gen.length; j++) msg[i + j] ^= gfMul(gen[j], factor);
+    }
+  }
+  const codewords = data.concat(msg.slice(data.length));
+  const size = 29;
+  const grid = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+  const placeFinder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const rr = r0 + r, cc = c0 + c;
+      if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+      if (r === -1 || r === 7 || c === -1 || c === 7) grid[rr][cc] = 0;
+      else if (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) grid[rr][cc] = 1;
+      else grid[rr][cc] = 0;
+    }
+  };
+  placeFinder(0, 0);
+  placeFinder(0, size - 7);
+  placeFinder(size - 7, 0);
+  for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+    grid[22 + r][22 + c] = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0;
+  }
+  for (let i = 8; i < size - 8; i++) {
+    if (grid[6][i] === -1) grid[6][i] = i % 2 === 0 ? 1 : 0;
+    if (grid[i][6] === -1) grid[i][6] = i % 2 === 0 ? 1 : 0;
+  }
+  grid[size - 8][8] = 1;
+  // Reserve format info slots
+  for (let i = 0; i < 9; i++) {
+    if (grid[8][i] === -1) grid[8][i] = 0;
+    if (grid[i][8] === -1) grid[i][8] = 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    if (grid[8][size - 1 - i] === -1) grid[8][size - 1 - i] = 0;
+    if (grid[size - 1 - i][8] === -1) grid[size - 1 - i][8] = 0;
+  }
+  // Place data bits with mask 0: (r + c) % 2 === 0
+  let bitIdx = 0;
+  for (let col = size - 1; col > 0; col -= 2) {
+    if (col === 6) col--;
+    const upward = ((size - 1 - col) >> 1) % 2 === 0;
+    for (let step = 0; step < size; step++) {
+      const r = upward ? size - 1 - step : step;
+      for (const c of [col, col - 1]) {
+        if (grid[r][c] !== -1) continue;
+        const cw = codewords[bitIdx >> 3] || 0;
+        let b = (cw >> (7 - (bitIdx & 7))) & 1;
+        bitIdx++;
+        if ((r + c) % 2 === 0) b ^= 1;
+        grid[r][c] = b;
+      }
+    }
+  }
+  // Format string for ECC L (01) + Mask 0 (000) -> 111011111000100
+  const fmt = '111011111000100';
+  for (let i = 0; i < 6; i++) { grid[8][i] = Number(fmt[i]); grid[size - 1 - i][8] = Number(fmt[i]); }
+  grid[8][7] = Number(fmt[6]); grid[size - 7][8] = Number(fmt[6]);
+  grid[8][8] = Number(fmt[7]); grid[8][size - 8] = Number(fmt[7]);
+  grid[7][8] = Number(fmt[8]); grid[8][size - 7] = Number(fmt[8]);
+  for (let i = 9; i < 15; i++) { grid[14 - i][8] = Number(fmt[i]); grid[8][size - 15 + i] = Number(fmt[i]); }
+  let d = '';
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+    if (grid[r][c] === 1) d += `M${c + 2},${r + 2}h1v1h-1z`;
+  }
+  return `<svg id="parish-qr-svg" viewBox="0 0 33 33" width="188" height="188" shape-rendering="crispEdges" role="img" aria-label="QR Code para abrir o Exame de Consciência" style="background: #FFFDF9; border-radius: 14px; border: 1px solid var(--border-subtle); display: block; margin: 0 auto;"><path fill="#2A0E15" d="${d}"/></svg>`;
+}
+
+const PARISH_QR_SVG = buildQrSvg('https://daniloofrs.github.io/exame-consciencia/');
+
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data/examination_catalog.json'), 'utf8'));
 
 const htmlContent = `<!DOCTYPE html>
@@ -1201,10 +1307,11 @@ const htmlContent = `<!DOCTYPE html>
       text-decoration: line-through;
     }
 
-    /* Bottom Sheet Modal */
+    /* Floating Bottom Sheet Modal */
     .sheet-overlay {
       position: fixed;
       inset: 0;
+      padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
       background: var(--bg-overlay);
       z-index: 100;
       display: none;
@@ -1221,7 +1328,7 @@ const htmlContent = `<!DOCTYPE html>
     }
     .sheet-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 456px;
       max-height: 90dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -1229,8 +1336,8 @@ const htmlContent = `<!DOCTYPE html>
       background: var(--bg-surface);
       color: var(--ink-primary);
       border-top: 1px solid var(--edge-highlight);
-      border-radius: 28px 28px 0 0;
-      padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+      border-radius: 24px;
+      padding: 14px 20px 20px;
       transform: translateY(100%);
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow: var(--shadow-sheet);
@@ -1249,7 +1356,40 @@ const htmlContent = `<!DOCTYPE html>
       height: 5px;
       border-radius: 3px;
       background: var(--bg-grabber);
-      margin: 0 auto 16px;
+      margin: 0 auto 10px;
+    }
+    .sheet-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+      margin-bottom: 6px;
+    }
+    #morph-sheet-inner {
+      position: relative;
+    }
+    .copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 148px);
+      transform: translate(-50%, 10px);
+      background: var(--brand-wine);
+      color: var(--ink-on-light);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 210;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: var(--shadow-dock);
+      transition: opacity 180ms ease, transform 220ms var(--ease-ios-enter);
+      white-space: nowrap;
+    }
+    .copy-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
     /* Smart PWA Install Banner */
     .install-banner {
@@ -2052,11 +2192,21 @@ const htmlContent = `<!DOCTYPE html>
     <button type="button" class="undo-toast-btn" onclick="undoRemoveCustomSin()">Desfazer</button>
   </div>
 
+  <!-- Copy Toast (Telegram pattern) -->
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div>
+
   <!-- Sheet Modal -->
   <div class="sheet-overlay" id="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onclick="closeSheet(event)">
     <div class="sheet-card" ontouchstart="handleSheetTouchStart(event)" ontouchmove="handleSheetTouchMove(event)" ontouchend="handleSheetTouchEnd(event)" onclick="event.stopPropagation()">
       <div class="sheet-grabber"></div>
-      <div id="sheet-content"></div>
+      <div class="sheet-topbar">
+        <button type="button" id="sheet-back" class="nav-btn" style="display: none; min-height: 36px; padding: 4px 8px;" onclick="handleSheetBack()">‹ Voltar</button>
+        <span style="flex: 1;"></span>
+        <button type="button" id="sheet-close" class="nav-btn" style="min-height: 36px; min-width: 36px; justify-content: center;" aria-label="Fechar janela" onclick="closeSheet()">\${ICONS.close}</button>
+      </div>
+      <div id="morph-sheet-inner">
+        <div id="sheet-content"></div>
+      </div>
     </div>
   </div>
 
@@ -2282,15 +2432,40 @@ const htmlContent = `<!DOCTYPE html>
       openSheet('share');
     }
 
+    const PARISH_QR_SVG = \`${PARISH_QR_SVG}\`;
+    let copyToastTimer = null;
+
+    function showCopyToast(message) {
+      const toast = document.getElementById('copy-toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      announce(message);
+      if (copyToastTimer) clearTimeout(copyToastTimer);
+      copyToastTimer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 2400);
+    }
+
     function copyShareLink() {
       triggerHaptic('light');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(APP_SHARE_URL)
           .then(() => {
-            announce('Link copiado para a área de transferência.');
+            showCopyToast('Link copiado');
             const btn = document.getElementById('copy-share-btn');
             if (btn) btn.textContent = '✓ Link copiado';
           })
+          .catch(() => {});
+      }
+    }
+
+    function copyShareMessage() {
+      triggerHaptic('light');
+      const msg = 'Recomendo este Exame de Consciência católico para preparar a Confissão. Gratuito, offline e apaga tudo ao confirmar a absolvição: ' + APP_SHARE_URL;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg)
+          .then(() => showCopyToast('Mensagem copiada'))
           .catch(() => {});
       }
     }
@@ -3140,13 +3315,94 @@ const htmlContent = `<!DOCTYPE html>
       announce(willConfess ? 'Item marcado como declarado.' : 'Item desmarcado.');
     }
 
-    function openSheet(type) {
+    let sheetMorphAnim = null;
+    let sheetBackTarget = null;
+    let sheetBackLabel = '‹ Voltar';
+
+    function handleSheetBack() {
+      if (!sheetBackTarget) return;
+      const target = sheetBackTarget;
+      sheetBackTarget = null;
+      morphSheetTo(target);
+    }
+
+    function morphSheetTo(nextType, opts) {
+      const morphInner = document.getElementById('morph-sheet-inner');
+      if (!morphInner) {
+        openSheet(nextType, opts);
+        return;
+      }
+      const startHeight = morphInner.offsetHeight;
+      if (sheetMorphAnim && typeof sheetMorphAnim.cancel === 'function') {
+        sheetMorphAnim.cancel();
+        sheetMorphAnim = null;
+      }
+      renderSheetContent(nextType, opts);
+      if (!prefersReducedMotion() && typeof morphInner.animate === 'function' && startHeight > 0) {
+        const endHeight = morphInner.scrollHeight;
+        if (Math.abs(endHeight - startHeight) > 2) {
+          morphInner.style.overflow = 'clip';
+          sheetMorphAnim = morphInner.animate(
+            [{ height: startHeight + 'px' }, { height: endHeight + 'px' }],
+            { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          sheetMorphAnim.onfinish = () => {
+            morphInner.style.overflow = '';
+            sheetMorphAnim = null;
+          };
+          sheetMorphAnim.oncancel = () => {
+            morphInner.style.overflow = '';
+            sheetMorphAnim = null;
+          };
+        }
+      }
+      const firstFocusable = morphInner.querySelector('input, button');
+      if (firstFocusable) firstFocusable.focus({ preventScroll: true });
+    }
+
+    function openSheet(type, opts) {
       const overlay = document.getElementById('sheet-modal');
       const content = document.getElementById('sheet-content');
       if (!overlay.classList.contains('active')) {
         lastTriggerEl = document.activeElement;
       }
+      renderSheetContent(type, opts);
+      if (sheetHideTimer) {
+        clearTimeout(sheetHideTimer);
+        sheetHideTimer = null;
+      }
+      const cardEl = overlay.querySelector('.sheet-card');
+      if (cardEl) {
+        cancelSheetSpring();
+        sheetCurrentY = 0;
+        cardEl.classList.remove('is-dragging');
+        cardEl.style.transform = '';
+      }
+      overlay.style.opacity = '';
+      overlay.style.display = 'flex';
+      void overlay.offsetWidth;
+      overlay.classList.add('active');
+      syncOverlayState();
+      const firstFocusable = content.querySelector('input, button');
+      if (firstFocusable) setTimeout(() => {
+        if (overlay.classList.contains('active')) firstFocusable.focus({ preventScroll: true });
+      }, 280);
+    }
+
+    function renderSheetContent(type, opts) {
+      const content = document.getElementById('sheet-content');
+      const backBtn = document.getElementById('sheet-back');
       activeSheetType = type;
+      if (opts && opts.backTarget) {
+        sheetBackTarget = opts.backTarget;
+        sheetBackLabel = opts.backLabel || '‹ Voltar';
+      } else if (!opts || opts.keepBack !== true) {
+        sheetBackTarget = null;
+      }
+      if (backBtn) {
+        backBtn.style.display = sheetBackTarget ? 'inline-flex' : 'none';
+        backBtn.textContent = sheetBackLabel;
+      }
 
       if (type === 'steps') {
         const rawSteps = CATALOG.confessionGuide;
@@ -3259,20 +3515,47 @@ const htmlContent = `<!DOCTYPE html>
       } else if (type === 'share') {
         const waText = encodeURIComponent('Guia católico de exame de consciência, 100% offline e sigiloso: ' + APP_SHARE_URL);
         content.innerHTML = \`
-          <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">COMPARTILHAR</div>
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div class="rubric">Compartilhar</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Enviar o Aplicativo</div>
             <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 4px;">Gratuito, sem anúncios e 100% offline</div>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-            <input type="text" readonly class="search-input" style="padding-left: 14px; padding-right: 14px; font-size: 13px;" aria-label="Link do aplicativo" value="\${APP_SHARE_URL}" onclick="this.select()" />
-            <button type="button" id="copy-share-btn" class="btn-primary" onclick="copyShareLink()">Copiar link</button>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
+            <button type="button" id="copy-share-btn" class="btn-primary" onclick="copyShareLink()">Copiar link do aplicativo</button>
+            <button type="button" class="btn-secondary" onclick="morphSheetTo('share-message', { backTarget: 'share', backLabel: '‹ Voltar' })">Mensagem pronta (WhatsApp)</button>
+            <button type="button" class="btn-secondary" onclick="morphSheetTo('share-qr', { backTarget: 'share', backLabel: '‹ Voltar' })">QR Code para a paróquia</button>
             <a href="https://wa.me/?text=\${waText}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration: none; min-height: 44px;">
               \${ICONS.share}
-              <span>Enviar no WhatsApp</span>
+              <span>Abrir direto no WhatsApp</span>
             </a>
           </div>
-          <button type="button" class="btn-secondary" onclick="closeSheet()">Fechar</button>
+        \`;
+      } else if (type === 'share-message') {
+        content.innerHTML = \`
+          <div style="text-align: center; margin-bottom: 12px;">
+            <div class="rubric">Compartilhar</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Mensagem pronta</div>
+          </div>
+          <div class="card" style="margin-bottom: 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink-secondary);">
+            Recomendo este Exame de Consciência católico para preparar a Confissão. Gratuito, offline e apaga tudo ao confirmar a absolvição: <span style="color: var(--ink-primary);">\${APP_SHARE_URL}</span>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="handleSheetBack()">Voltar</button>
+            <button type="button" class="btn-primary" style="flex: 1;" onclick="copyShareMessage()">Copiar texto</button>
+          </div>
+        \`;
+      } else if (type === 'share-qr') {
+        content.innerHTML = \`
+          <div style="text-align: center; margin-bottom: 12px;">
+            <div class="rubric">Paróquia</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">QR Code offline</div>
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 4px;">Aponte a câmera para abrir no celular</div>
+          </div>
+          <div style="margin-bottom: 14px;">\${PARISH_QR_SVG}</div>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="handleSheetBack()">Voltar</button>
+            <button type="button" class="btn-primary" style="flex: 1;" onclick="closeSheet()">Concluir</button>
+          </div>
         \`;
       } else if (type === 'category-index') {
         const getCatCountLocal = (c) => c.questions.reduce((acc, q) => acc + (selectedQuestions.has(q.id) ? 1 : 0), 0);
@@ -3507,27 +3790,6 @@ const htmlContent = `<!DOCTYPE html>
           <button type="button" class="btn-primary" onclick="closeSheet()">Compreendi</button>
         \`;
       }
-
-      if (sheetHideTimer) {
-        clearTimeout(sheetHideTimer);
-        sheetHideTimer = null;
-      }
-      const cardEl = overlay.querySelector('.sheet-card');
-      if (cardEl) {
-        cancelSheetSpring();
-        sheetCurrentY = 0;
-        cardEl.classList.remove('is-dragging');
-        cardEl.style.transform = '';
-      }
-      overlay.style.opacity = '';
-      overlay.style.display = 'flex';
-      void overlay.offsetHeight;
-      overlay.classList.add('active');
-      syncOverlayState();
-      const firstFocusable = content.querySelector('input, button');
-      if (firstFocusable) setTimeout(() => {
-        if (overlay.classList.contains('active')) firstFocusable.focus({ preventScroll: true });
-      }, 280);
     }
 
     function closeSheet(evt, releaseVelocity) {
@@ -4128,7 +4390,7 @@ const htmlContent = `<!DOCTYPE html>
               </section>
 
               <!-- Destaque discreto para compartilhamento -->
-              <button type="button" class="home-share-callout" onclick="shareApp()">
+              <button type="button" class="home-share-callout" onclick="openSheet('share')">
                 <span class="home-share-lead">
                   <span class="home-share-icon icon-inline">\${ICONS.share}</span>
                   <span>
