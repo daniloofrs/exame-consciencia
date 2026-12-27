@@ -56,17 +56,10 @@ node --test tests/web/*.test.js
 
 ### Recompilar o PWA
 
-Após editar o catálogo (`src/data/examination_catalog.json`) ou o gerador:
+Após editar o catálogo (`src/data/examination_catalog.json`) ou os arquivos em `src/web/`:
 
 ```bash
 node scripts/build-web.js
-```
-
-Para iniciar a versão React Native no Expo Go:
-
-```bash
-npm install
-npm start
 ```
 
 ## Atalhos de teclado
@@ -85,8 +78,8 @@ No desktop ou iPad com teclado físico:
 | Caminho | Finalidade |
 | :--- | :--- |
 | `docs/` | PWA publicado no GitHub Pages (`index.html`, `sw.js`, `manifest.webmanifest`, `screenshots/`) |
-| `src/` | Implementação React Native / Expo e catálogo litúrgico JSON |
-| `ExameConsciencia/` | App nativo para iOS em Swift 6 e SwiftUI |
+| `src/` | Catálogo litúrgico JSON (`src/data/`) e fontes do PWA (`src/web/`) |
+| `ExameConsciencia/` | App nativo para iOS em Swift 6 e SwiftUI (descontinuado) |
 | `scripts/` | Compilador web (`build-web.js`) e scripts de validação |
 | `tests/web/` | Suíte automatizada de regressão e compatibilidade (`node:test`) |
 | `worker/` | Contador anônimo de aparelhos únicos (Cloudflare Worker + KV) |

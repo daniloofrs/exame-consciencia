@@ -2,11 +2,12 @@ import fs from 'fs';
 
 const catalogPath = 'src/data/examination_catalog.json';
 const buildWebPath = 'scripts/build-web.js';
+const webSources = ['src/web/qr.js', 'src/web/styles.css', 'src/web/app.js', 'src/web/template.html'];
 const docsIndexPath = 'docs/index.html';
 const manifestPath = 'docs/manifest.webmanifest';
 const swPath = 'docs/sw.js';
 
-for (const p of [catalogPath, buildWebPath, docsIndexPath, manifestPath, swPath]) {
+for (const p of [catalogPath, buildWebPath, ...webSources, docsIndexPath, manifestPath, swPath]) {
   if (!fs.existsSync(p)) {
     throw new Error(`Missing ${p}`);
   }
