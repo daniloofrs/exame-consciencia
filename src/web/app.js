@@ -768,6 +768,7 @@
         pendingStageDirection = idx > activeCategoryIndex ? 'forward' : 'back';
       }
       activeCategoryIndex = idx;
+      searchQuery = '';
       triggerHaptic('light');
       window.scrollTo({ top: 0, behavior: 'auto' });
       render();
@@ -1357,6 +1358,9 @@
         delete draft.notes[id];
         draft.confessed = draft.confessed.filter(cid => cid !== id);
       });
+      if (selectedQuestions.size === 0 && customSins.length === 0 && Object.keys(questionNotes).length === 0) {
+        safeStorageRemove('confession_draft');
+      }
       render();
       if (removedItem) showUndoToast();
       announce('Falta pessoal removida. Toque em Desfazer para restaurar.');
@@ -1963,11 +1967,13 @@
       if (!daysInput) return;
       const raw = (daysInput.value || '').trim();
       if (!/^\d+$/.test(raw)) {
+        pendingConfessionDateIso = null;
         if (preview) preview.textContent = '';
         return;
       }
       const days = Number(raw);
       if (days < 0 || days > 36500) {
+        pendingConfessionDateIso = null;
         if (preview) preview.textContent = '';
         return;
       }
@@ -2273,7 +2279,7 @@
           <div id="custom-sin-error" style="display: none; font-size: 12px; color: var(--danger); margin-top: 8px;">Descreva a falta pessoal antes de adicionar.</div>
         </div>
 
-        ${customSins.length > 0 ? `
+        ${!searchQuery && customSins.length > 0 ? `
           <div style="margin-top: 16px;">
             <div class="rubric" style="color: var(--gold);">Suas faltas pessoais adicionadas (${customSins.length})</div>
             ${customSins.map(cs => {

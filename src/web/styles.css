@@ -7,9 +7,6 @@
       --bg-surface: #EFE7DA;
       --bg-surface-elevated: #E6DBCA;
       --bg-surface-selected: #ECE0CD;
-      --bg-nav: rgba(248, 243, 235, 0.92);
-      --bg-banner: rgba(239, 231, 218, 0.98);
-      --bg-shield: rgba(248, 243, 235, 0.97);
       --bg-overlay: rgba(28, 19, 12, 0.56);
       --bg-input-dim: rgba(255, 252, 247, 0.78);
       --bg-control-subtle: rgba(51, 34, 22, 0.05);
@@ -63,7 +60,6 @@
       --dur-press: 100ms;
       --dur-fast: 180ms;
       --dur-base: 280ms;
-      --dur-slow: 420ms;
       --print-paper: #FAF8F5;
       --print-ink: #171412;
       --print-border: #D6D3D1;
@@ -232,9 +228,6 @@
       --bg-surface: #271B11;
       --bg-surface-elevated: #332316;
       --bg-surface-selected: #3B2819;
-      --bg-nav: rgba(28, 19, 12, 0.94);
-      --bg-banner: rgba(39, 27, 17, 0.97);
-      --bg-shield: rgba(28, 19, 12, 0.98);
       --bg-overlay: rgba(12, 8, 5, 0.78);
       --bg-input-dim: rgba(20, 13, 8, 0.65);
       --bg-control-subtle: rgba(250, 246, 240, 0.05);
@@ -671,18 +664,6 @@
       justify-content: center;
       cursor: pointer;
     }
-    .cross-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 22px;
-      background: var(--gold-soft);
-      border: 1px solid var(--gold-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--gold);
-      margin: 4px auto 12px;
-    }
 
     /* Action Buttons */
     .btn-primary {
@@ -789,7 +770,7 @@
       transition: transform 0.12s ease, background-color 0.15s ease;
     }
     .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.22);
+      background: var(--danger-border);
     }
     .btn-danger:active {
       transform: scale(0.975);
@@ -944,7 +925,6 @@
     }
 
     /* Question Item Row with Checkbox */
-    .question-row,
     .question-row-btn {
       display: flex;
       align-items: flex-start;

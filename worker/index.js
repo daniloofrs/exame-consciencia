@@ -285,7 +285,12 @@ export default {
         return loginPage('');
       }
       if (request.method === 'POST') {
-        const form = await request.formData();
+        let form;
+        try {
+          form = await request.formData();
+        } catch (err) {
+          return new Response('Bad Request', { status: 400 });
+        }
         const key = String(form.get('key') || '');
         if (!(await safeEqual(key, env.DASHBOARD_KEY))) {
           return loginPage('Senha incorreta.');

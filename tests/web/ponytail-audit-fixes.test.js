@@ -331,3 +331,65 @@ test('Audit 8, 9, 10, 12, 16: iOS workflow manual-only, SW ignoreSearch, QR RS s
   assert.equal(fs.existsSync(path.join(ROOT, 'mockups')), false);
   assert.equal(fs.existsSync(path.join(ROOT, 'App.js')), false);
 });
+
+test('Audit2 1, 3, 4, 5: setCategory clears searchQuery, invalid manual days clears pending date, search deduplicates custom sins, and removing last custom sin wipes empty draft', () => {
+  const env = bootAppSandbox({
+    confession_draft: JSON.stringify({
+      selected: [],
+      notes: { custom_1: '1x' },
+      custom: [{ id: 'custom_1', text: 'Falta teste', categoryTitle: 'Falta pessoal', isCustom: true }],
+      confessed: []
+    })
+  });
+
+  // 1. setCategory clears active searchQuery
+  vm.runInContext("searchQuery = 'mentira'; setCategory(2);", env.sandbox);
+  assert.equal(vm.runInContext('searchQuery', env.sandbox), '');
+  assert.equal(vm.runInContext('activeCategoryIndex', env.sandbox), 2);
+
+  // 3. onManualDaysInput clears pendingConfessionDateIso on empty/invalid input
+  const daysInput = makeEl('manual-days-input', 'input', { value: '10' });
+  const daysPreview = makeEl('manual-days-preview', 'div');
+  env.elements['manual-days-input'] = daysInput;
+  env.elements['manual-days-preview'] = daysPreview;
+  const origGet = env.document.getElementById;
+  env.document.getElementById = (id) => env.elements[id] || origGet(id);
+
+  vm.runInContext('onManualDaysInput();', env.sandbox);
+  assert.ok(vm.runInContext('pendingConfessionDateIso', env.sandbox), 'Valid days must set pendingConfessionDateIso');
+
+  daysInput.value = '';
+  vm.runInContext('onManualDaysInput();', env.sandbox);
+  assert.equal(vm.runInContext('pendingConfessionDateIso', env.sandbox), null, 'Empty manual days must clear pendingConfessionDateIso');
+
+  daysInput.value = '99999';
+  vm.runInContext('onManualDaysInput();', env.sandbox);
+  assert.equal(vm.runInContext('pendingConfessionDateIso', env.sandbox), null, 'Out-of-range manual days must clear pendingConfessionDateIso');
+
+  // 4. Searching custom sins renders each matching custom sin only once
+  vm.runInContext("searchQuery = 'Falta teste';", env.sandbox);
+  const searchHtml = vm.runInContext('renderExamResultsHTML()', env.sandbox);
+  const matches = searchHtml.match(/Falta teste/g) || [];
+  assert.equal(matches.length, 2, 'Custom sin text should appear once in search query echo and once in results card');
+  assert.doesNotMatch(searchHtml, /Suas faltas pessoais adicionadas/);
+
+  // 5. Removing last custom sin deletes empty confession_draft
+  vm.runInContext("removeCustomSin('custom_1');", env.sandbox);
+  assert.equal(env.store.get('confession_draft'), undefined, 'Removing last custom sin with empty draft must remove confession_draft');
+});
+
+test('Audit2 2: POST /dashboard with malformed JSON/body returns 400 instead of 500', async () => {
+  const workerUrl = pathToFileURL(path.join(ROOT, 'worker/index.js')).href;
+  const worker = (await import(workerUrl)).default;
+  const mockEnv = { DASHBOARD_KEY: 'secret-test-key' };
+
+  const res = await worker.fetch(
+    new Request('https://worker.test/dashboard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"bad":true}'
+    }),
+    mockEnv
+  );
+  assert.equal(res.status, 400);
+});
