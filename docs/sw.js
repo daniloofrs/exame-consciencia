@@ -1,4 +1,4 @@
-const CACHE_NAME = 'exame-consciencia-v17-15745456';
+const CACHE_NAME = 'exame-consciencia-v17-dd5234b9';
 const STATIC_ASSETS = [
   './',
   'index.html',
@@ -53,13 +53,13 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) => {
       const matchReq = event.request.mode === 'navigate' ? 'index.html' : event.request;
-      return cache.match(matchReq).then((cachedResponse) => {
+      return cache.match(matchReq, { ignoreSearch: true }).then((cachedResponse) => {
         const networkPromise = fetch(event.request).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
             cache.put(matchReq, networkResponse.clone());
           }
           return networkResponse;
-        }).catch(() => cachedResponse);
+        }).catch(() => cachedResponse || new Response('', { status: 504, statusText: 'Offline' }));
 
         return cachedResponse || networkPromise;
       });

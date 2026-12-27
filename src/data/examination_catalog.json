@@ -274,7 +274,8 @@
           "id": "cmd6_q7",
           "commandmentLabel": "6º Mandamento",
           "text": "Pratiquei atos impuros ou carícias desordenadas com outra pessoa no namoro ou fora do matrimônio?",
-          "confessionText": "Pratiquei atos impuros ou carícias desordenadas no namoro ou fora do matrimônio."
+          "confessionText": "Pratiquei atos impuros ou carícias desordenadas no namoro ou fora do matrimônio.",
+          "states": ["solteiro", "jovem"]
         },
         {
           "id": "cmd6_q8",
@@ -286,7 +287,8 @@
           "id": "cmd6_q9",
           "commandmentLabel": "6º Mandamento",
           "text": "Utilizei métodos de contracepção artificial para impedir deliberadamente a procriação no ato conjugal?",
-          "confessionText": "Utilizei contracepção artificial no ato conjugal."
+          "confessionText": "Utilizei contracepção artificial no ato conjugal.",
+          "states": ["casado", "pais"]
         }
       ]
     },

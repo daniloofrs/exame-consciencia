@@ -41,7 +41,7 @@
     "@type": "WebApplication",
     "name": "Exame de Consciência — Breviário Católico",
     "url": "https://daniloofrs.github.io/exame-consciencia/",
-    "description": "Aplicativo web progressivo (PWA) católico, gratuito e de código aberto para preparação confidencial ao Sacramento da Confissão. 100% offline, sem cadastro e com exclusão automática dos itens após confirmar a absolvição.",
+    "description": "Aplicativo web progressivo (PWA) católico e gratuito para preparação confidencial ao Sacramento da Confissão. 100% offline, sem cadastro e com exclusão automática dos itens após confirmar a absolvição.",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "Any",
     "browserRequirements": "Requires JavaScript. Installable as a PWA on iOS Safari and Android Chrome.",
@@ -174,6 +174,7 @@
 
     html, body {
       overflow-x: clip;
+      overscroll-behavior-y: contain;
     }
 
     body {
@@ -245,9 +246,6 @@
       }
       .exam-sidebar-categories .pill-cat.active {
         box-shadow: inset 3px 0 0 var(--gold-amber);
-      }
-      .category-scroll {
-        display: none !important;
       }
       .floating-bar {
         position: sticky;
@@ -506,11 +504,8 @@
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
-      }
-      * {
-        transition-property: opacity, color, background-color, border-color !important;
-        transition-duration: 0.12s !important;
       }
     }
 
@@ -547,10 +542,6 @@
       from { stroke-dashoffset: 22; }
       to { stroke-dashoffset: 0; }
     }
-    @keyframes peaceStagger {
-      from { opacity: 0; transform: translateY(12px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
     .anim-screen-push {
       animation: screenPushIn var(--dur-base) var(--ease-ios-enter) both;
     }
@@ -571,13 +562,6 @@
         animation: floatBarDesktopIn var(--dur-base) var(--ease-ios-enter) both;
       }
     }
-    .peace-reveal {
-      animation: peaceStagger var(--dur-slow) var(--ease-ios-enter) both;
-    }
-    .peace-delay-1 { animation-delay: 55ms; }
-    .peace-delay-2 { animation-delay: 110ms; }
-    .peace-delay-3 { animation-delay: 175ms; }
-    .peace-delay-4 { animation-delay: 240ms; }
     .checkbox-svg {
       width: 14px;
       height: 14px;
@@ -604,7 +588,7 @@
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 12px;
-      box-shadow: var(--shadow-card);
+      box-shadow: none;
       transition: transform var(--dur-press) var(--ease-ios-enter), border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
     }
     .card-btn {
@@ -629,37 +613,6 @@
       border-color: var(--gold-border);
       background: var(--bg-surface-selected);
       color: var(--ink-primary);
-    }
-    .home-utility-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 16px;
-      margin-bottom: 12px;
-    }
-    .home-utility-card {
-      margin-bottom: 0;
-      min-height: 44px;
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: row;
-      gap: 12px;
-      align-items: center;
-    }
-    .editorial-passage {
-      border-top: none;
-      padding-top: 20px;
-      margin-top: 20px;
-      position: relative;
-    }
-    .editorial-passage::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
     }
     .editorial-passage-bottom {
       border-top: none;
@@ -727,7 +680,6 @@
     .rubric {
       font-size: calc(12px * min(var(--text-scale, 1), 1.18));
       font-weight: 600;
-      letter-spacing: 0.04em;
       color: var(--ink-secondary);
       margin-bottom: 4px;
     }
@@ -863,22 +815,6 @@
     .btn-secondary:active {
       transform: scale(0.975);
     }
-    .btn-ghost-danger {
-      background: transparent;
-      color: var(--ink-muted);
-      border: none;
-      font-size: 12.5px;
-      font-family: inherit;
-      min-height: 44px;
-      padding: 10px 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-ghost-danger:hover {
-      color: var(--danger);
-    }
     .exam-cat-heading {
       font-size: calc(19px * var(--text-scale, 1));
       font-weight: 700;
@@ -941,9 +877,9 @@
     }
     .undo-toast {
       position: fixed;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
       left: 50%;
-      transform: translate(-50%, 18px);
+      transform: translate(-50%, 16px);
       opacity: 0;
       pointer-events: none;
       width: calc(100% - 32px);
@@ -958,7 +894,30 @@
       gap: 12px;
       z-index: 90;
       box-shadow: var(--shadow-banner);
-      transition: transform var(--dur-fast) var(--ease-ios-exit), opacity var(--dur-fast) var(--ease-ios-exit);
+      transition: transform 180ms var(--ease-ios-enter), opacity 180ms var(--ease-ios-enter);
+    }
+    .pull-search-hint {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 58px);
+      left: 50%;
+      transform: translate(-50%, -8px);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 40;
+      white-space: nowrap;
+      box-shadow: var(--shadow-card);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .pull-search-hint.is-pulling {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
     .undo-toast.active {
       transform: translate(-50%, 0);
@@ -990,20 +949,6 @@
       line-height: 1.45;
     }
 
-    /* Horizontal Category Segmented Scroller */
-    .category-scroll {
-      display: none;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 12px;
-      margin: 0 -16px 16px -16px;
-      padding-left: 16px;
-      padding-right: 16px;
-      scrollbar-width: none;
-    }
-    .category-scroll::-webkit-scrollbar {
-      display: none;
-    }
     .pill-cat {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -1199,10 +1144,11 @@
       text-decoration: line-through;
     }
 
-    /* Bottom Sheet Modal */
+    /* Floating Bottom Sheet Modal */
     .sheet-overlay {
       position: fixed;
       inset: 0;
+      padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
       background: var(--bg-overlay);
       z-index: 100;
       display: none;
@@ -1219,7 +1165,7 @@
     }
     .sheet-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 456px;
       max-height: 90dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -1227,8 +1173,8 @@
       background: var(--bg-surface);
       color: var(--ink-primary);
       border-top: 1px solid var(--edge-highlight);
-      border-radius: 28px 28px 0 0;
-      padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+      border-radius: 24px;
+      padding: 14px 20px 20px;
       transform: translateY(100%);
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow: var(--shadow-sheet);
@@ -1247,7 +1193,40 @@
       height: 5px;
       border-radius: 3px;
       background: var(--bg-grabber);
-      margin: 0 auto 16px;
+      margin: 0 auto 10px;
+    }
+    .sheet-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+      margin-bottom: 6px;
+    }
+    #morph-sheet-inner {
+      position: relative;
+    }
+    .copy-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 148px);
+      transform: translate(-50%, 10px);
+      background: var(--brand-wine);
+      color: var(--ink-on-light);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 210;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: var(--shadow-dock);
+      transition: opacity 180ms ease, transform 220ms var(--ease-ios-enter);
+      white-space: nowrap;
+    }
+    .copy-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
     /* Smart PWA Install Banner */
     .install-banner {
@@ -1462,6 +1441,22 @@
         animation: none !important;
         stroke-dashoffset: 0 !important;
       }
+    }
+    .peace-settled .absolution-bloom {
+      animation: none !important;
+      opacity: 0.42 !important;
+      transform: scale(1) !important;
+    }
+    .peace-settled .peace-cross-stage,
+    .peace-settled .peace-halo,
+    .peace-settled .peace-cross-badge,
+    .peace-settled .peace-scene-item,
+    .peace-settled .peace-cross-v,
+    .peace-settled .peace-cross-h {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      stroke-dashoffset: 0 !important;
     }
 
     /* Home Hallmark + Impeccable (scoped, zero backdrop-filter blur) */
@@ -1792,8 +1787,9 @@
     }
     /* Solid surface dock: keeps 60fps even on Low Power Mode (zero backdrop-filter blur) */
     .utility-dock {
+      position: relative;
       background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border: none;
       border-radius: 999px;
       padding: 4px;
       display: grid;
@@ -1803,8 +1799,27 @@
       max-width: 340px;
       width: 100%;
       margin: 0 auto;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .dock-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 16px) / 3);
+      border-radius: 999px;
+      background-color: var(--surface-inset);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 280ms var(--ease-ios-enter), opacity 160ms ease;
+    }
+    .dock-indicator.is-visible {
+      opacity: 1;
     }
     .dock-btn {
+      position: relative;
+      z-index: 1;
       background: transparent;
       border: none;
       border-radius: 999px;
@@ -1824,7 +1839,8 @@
       background-color: var(--surface-inset);
       color: var(--ink-primary);
     }
-    .dock-btn:active {
+    .dock-btn:active,
+    .dock-btn.is-pressing {
       transform: scale(0.96);
     }
     .dock-btn[aria-pressed="true"] {
@@ -1836,6 +1852,44 @@
       background-color: var(--gold-soft);
       color: var(--gold);
       font-weight: 600;
+    }
+
+    @keyframes confFadeIn {
+      from { opacity: 0.25; }
+      to   { opacity: 1; }
+    }
+    .conf-crossfade {
+      animation: confFadeIn 150ms ease both;
+    }
+    .confession-guide-collapsible {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .confession-guide-collapsible summary {
+      font-size: calc(13.5px * var(--text-scale, 1));
+      font-weight: 600;
+      color: var(--gold);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 28px;
+    }
+    .confession-guide-collapsible summary::-webkit-details-marker {
+      display: none;
+    }
+    .confession-guide-collapsible summary::after {
+      content: '▾';
+      font-size: 13px;
+      color: var(--ink-muted);
+      transition: transform 150ms ease;
+    }
+    .confession-guide-collapsible[open] summary::after {
+      transform: rotate(180deg);
     }
 
     /* Sacred Privacy Shield Overlay (solid opaque background: 0 blur cost + total privacy) */
@@ -1908,7 +1962,6 @@
       .btn-primary,
       .btn-secondary,
       .quick-freq-row,
-      .category-scroll,
       .exam-sidebar-categories,
       .search-bar-wrapper,
       .category-progress-container,
@@ -1992,18 +2045,7 @@
 
   <!-- Sacred Privacy Shield Overlay -->
   <div id="privacy-shield" class="privacy-shield" role="dialog" aria-modal="true" aria-label="Tela em recolhimento" onclick="togglePrivacyShield(false)">
-    <div class="privacy-shield-content" onclick="event.stopPropagation()">
-      <div class="privacy-cross"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 8h10"/></svg></div>
-      <h2 class="sacred-title" style="font-size: 20px; margin-bottom: 8px;">Em Recolhimento</h2>
-      <div class="sacred-motto" style="font-size: 14px; margin-bottom: 4px;">«Dominus custodiat te ab omni malo»</div>
-      <div style="font-size: 12px; color: var(--ink-muted); margin-bottom: 18px;">“O Senhor te guarde de todo mal” (Sl 120,7)</div>
-      <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.5; margin-bottom: 22px;">
-        Sua preparação sacramental está segura e oculta aos olhares ao redor.
-      </div>
-      <button type="button" class="btn-primary" style="padding: 11px 24px;" onclick="togglePrivacyShield(false)">
-        Toque para Reabrir
-      </button>
-    </div>
+    <div id="privacy-shield-content" class="privacy-shield-content" onclick="event.stopPropagation()"></div>
   </div>
 
   <!-- Smart PWA Install Banner -->
@@ -2029,11 +2071,21 @@
     <button type="button" class="undo-toast-btn" onclick="undoRemoveCustomSin()">Desfazer</button>
   </div>
 
+  <!-- Copy Toast (Telegram pattern) -->
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div>
+
   <!-- Sheet Modal -->
   <div class="sheet-overlay" id="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onclick="closeSheet(event)">
-    <div class="sheet-card" ontouchstart="handleSheetTouchStart(event)" ontouchmove="handleSheetTouchMove(event)" ontouchend="handleSheetTouchEnd(event)" onclick="event.stopPropagation()">
+    <div class="sheet-card" ontouchstart="handleSheetTouchStart(event)" ontouchmove="handleSheetTouchMove(event)" ontouchend="handleSheetTouchEnd(event)" ontouchcancel="handleSheetTouchCancel()" onclick="event.stopPropagation()">
       <div class="sheet-grabber"></div>
-      <div id="sheet-content"></div>
+      <div class="sheet-topbar">
+        <button type="button" id="sheet-back" class="nav-btn" style="display: none; min-height: 36px; padding: 4px 8px;" onclick="handleSheetBack()">‹ Voltar</button>
+        <span style="flex: 1;"></span>
+        <button type="button" id="sheet-close" class="nav-btn" style="min-height: 36px; min-width: 36px; justify-content: center;" aria-label="Fechar janela" onclick="closeSheet()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div id="morph-sheet-inner">
+        <div id="sheet-content"></div>
+      </div>
     </div>
   </div>
 
@@ -2047,7 +2099,7 @@
       });
     }
 
-    const CATALOG = {"prayers":[{"id":"espirito-santo","title":"Oração antes do Exame","subtitle":"Invocação ao Espírito Santo","body":"Vinde, Espírito Santo, iluminai a minha inteligência para que eu conheça verdadeiramente os meus pecados, e tocai o meu coração para que eu os deteste com sincero arrependimento e firme propósito de emenda. Por Cristo, nosso Senhor. Amém.\n\nMeu Deus e Senhor, dai-me a graça de examinar com sinceridade a minha consciência, sem ocultar nem justificar minhas faltas diante da Vossa infinita misericórdia."},{"id":"ato-contricao","title":"Ato de Contrição","subtitle":"Para rezar no confessionário","body":"Senhor, me arrependo de todo o coração de vos ter ofendido, porque sois bom e amável. Prometo, com ajuda da vossa graça, esforçar-me para não mais pecar. Meu Jesus, misericórdia."},{"id":"acao-gracas","title":"Ação de Graças pós-Confissão","subtitle":"Louvor após receber a absolvição","body":"Senhor Jesus Cristo, Redentor meu, agradeço-Vos com toda a minha alma por terdes lavado os meus pecados com o Vosso preciosíssimo Sangue. Concedei-me a Vossa santa graça para que eu permaneça fiel aos Vossos mandamentos até o fim dos meus dias. Virgem Maria, Mãe de Deus, protegei-me e sede minha advogada. Amém."},{"id":"tomas-aquino","title":"Oração de Santo Tomás de Aquino (adaptação)","subtitle":"Adaptação da oração antes da Comunhão para a Confissão","body":"Onipotente e eterno Deus, eis que me aproximo do sacramento do vosso Filho unigênito, Nosso Senhor Jesus Cristo. Chego como enfermo ao médico da vida, como imundo à fonte da misericórdia, como cego à luz da claridade eterna, como pobre e necessitado ao Senhor do céu e da terra. Suplico, pois, à vossa imensa generosidade que cureis minha enfermidade, laveis minha impureza, ilumineis minha cegueira e enriqueçais minha pobreza. Amém."},{"id":"salmo-50","title":"Salmo 50 (51) — Miserere mei, Deus (seleção)","subtitle":"Súplica Penitencial de Davi","body":"Tende piedade de mim, ó Deus, segundo a vossa grande misericórdia; e, pela multidão das vossas bondades, apagai a minha iniquidade. Lavai-me inteiramente da minha culpa e purificai-me do meu pecado. Pois eu reconheço a minha iniquidade, e o meu pecado está sempre diante de mim. [...] Criai em mim, ó Deus, um coração puro, e renovai em meu íntimo um espírito reto. Não me repilais da vossa presença, nem retireis de mim o vosso santo espírito. Dai-me de novo a alegria da vossa salvação e sustentai-me com um espírito generoso. [...] Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém."}],"categories":[{"id":"cmd-1","title":"1º Mandamento","subtitle":"Amar a Deus sobre todas as coisas","icon":"flame","questions":[{"id":"cmd1_q1","commandmentLabel":"1º Mandamento","text":"Negligenciei minha vida de oração diária ou rezei com distração voluntária e frieza?","confessionText":"Negligenciei a oração diária ou rezei com distração voluntária."},{"id":"cmd1_q2","commandmentLabel":"1º Mandamento","text":"Duvidei voluntariamente de alguma verdade da Fé Católica ou do ensinamento da Igreja?","confessionText":"Duvidei voluntariamente de verdades da Fé Católica."},{"id":"cmd1_q3","commandmentLabel":"1º Mandamento","text":"Pratiquei ou acreditei em superstições, horóscopos, adivinhações, ocultismo ou amuletos?","confessionText":"Pratiquei ou acreditei em superstições, horóscopos, adivinhação ou ocultismo."},{"id":"cmd1_q4","commandmentLabel":"1º Mandamento","text":"Cometi sacrilégio ao receber a Sagrada Comunhão em estado de pecado mortal sem antes me confessar?","confessionText":"Comunguei em estado de pecado mortal sem me confessar antes."},{"id":"cmd1_q5","commandmentLabel":"1º Mandamento","text":"Calei anteriormente na Confissão algum pecado mortal por vergonha ou medo?","confessionText":"Calei pecado mortal em confissão anterior por vergonha ou medo."},{"id":"cmd1_q6","commandmentLabel":"1º Mandamento","text":"Tive vergonha de manifestar minha fé católica diante de amigos, familiares ou colegas?","confessionText":"Tive vergonha de manifestar minha fé católica diante dos outros."},{"id":"cmd1_q7","commandmentLabel":"1º Mandamento","text":"Caí no desespero da misericórdia de Deus ou na presunção de me salvar sem conversão?","confessionText":"Caí no desespero da misericórdia de Deus ou em presunção."},{"id":"cmd1_q8","commandmentLabel":"1º Mandamento","text":"Abandonei a fé católica (apostasia), neguei obstinadamente alguma verdade de fé (heresia) ou participei de ritos de outras religiões, seitas ou espiritismo?","confessionText":"Cometi apostasia, heresia ou participei de ritos de outras religiões ou espiritismo."}]},{"id":"cmd-2","title":"2º Mandamento","subtitle":"Não tomar o Seu Santo Nome em vão","icon":"sparkles","questions":[{"id":"cmd2_q1","commandmentLabel":"2º Mandamento","text":"Pronunciei o santo nome de Deus, de Jesus Cristo, da Virgem Maria ou dos Santos sem respeito ou com raiva?","confessionText":"Usei o santo nome de Deus, de Jesus, de Maria ou dos Santos sem respeito."},{"id":"cmd2_q2","commandmentLabel":"2º Mandamento","text":"Proferi blasfêmias (palavras de ódio, desafio ou injúria contra Deus ou a Igreja)?","confessionText":"Proferi blasfêmias contra Deus ou a Igreja."},{"id":"cmd2_q3","commandmentLabel":"2º Mandamento","text":"Fiz juramentos falsos, desnecessários ou jurei fazer algo ilícito?","confessionText":"Fiz juramentos falsos, desnecessários ou ilícitos."},{"id":"cmd2_q4","commandmentLabel":"2º Mandamento","text":"Deixei de cumprir algum voto ou promessa grave feita a Deus?","confessionText":"Deixei de cumprir voto ou promessa grave feita a Deus."}]},{"id":"cmd-3","title":"3º Mandamento","subtitle":"Guardar os domingos e festas de guarda","icon":"business","questions":[{"id":"cmd3_q1","commandmentLabel":"3º Mandamento","text":"Faltei voluntariamente à Santa Missa aos domingos ou dias santos de guarda sem motivo grave (como doença)?","confessionText":"Faltei à Santa Missa em domingo ou dia santo de guarda sem motivo grave."},{"id":"cmd3_q2","commandmentLabel":"3º Mandamento","text":"Cheguei atrasado à Santa Missa por culpa própria ou saí antes do término sem necessidade?","confessionText":"Cheguei atrasado à Missa por culpa própria ou saí antes do fim."},{"id":"cmd3_q3","commandmentLabel":"3º Mandamento","text":"Estive voluntariamente distraído durante a Missa ou não guardei a devida reverência diante do Santíssimo Sacramento?","confessionText":"Fiquei voluntariamente distraído ou sem reverência na Missa."},{"id":"cmd3_q4","commandmentLabel":"3º Mandamento","text":"Realizei trabalhos pesados ou negócios desnecessários no domingo que impediram o descanso e o culto a Deus?","confessionText":"Fiz trabalhos pesados ou negócios desnecessários no domingo."}]},{"id":"cmd-4","title":"4º Mandamento","subtitle":"Honrar pai e mãe","icon":"home","questions":[{"id":"cmd4_q1","commandmentLabel":"4º Mandamento","text":"Faltei com o respeito, a obediência ou a paciência para com meus pais ou legítimos superiores?","confessionText":"Faltei com respeito, obediência ou paciência com pais ou superiores."},{"id":"cmd4_q2","commandmentLabel":"4º Mandamento","text":"Negligenciei o auxílio material ou espiritual aos meus pais em suas necessidades ou na velhice?","confessionText":"Negligenciei auxílio material ou espiritual aos meus pais."},{"id":"cmd4_q3","commandmentLabel":"4º Mandamento","text":"Tratei com aspereza, frieza ou falta de caridade o cônjuge, os filhos ou os irmãos?","confessionText":"Tratei com aspereza, frieza ou falta de caridade minha família."},{"id":"cmd4_q4","commandmentLabel":"4º Mandamento","text":"Deixei de rezar pela minha família e pela conversão dos meus parentes?","confessionText":"Deixei de rezar pela minha família e pela conversão dos parentes."}]},{"id":"cmd-5","title":"5º Mandamento","subtitle":"Não matar","icon":"heart","questions":[{"id":"cmd5_q1","commandmentLabel":"5º Mandamento","text":"Guardei ódio, rancor, desejo de vingança ou recusei-me a perdoar quem me ofendeu?","confessionText":"Guardei ódio, rancor, desejo de vingança ou recusei perdão."},{"id":"cmd5_q2","commandmentLabel":"5º Mandamento","text":"Deixei-me levar pela ira, discussões violentas, insultos ou humilhações contra o próximo?","confessionText":"Cedi à ira, discussões violentas, insultos ou humilhações."},{"id":"cmd5_q3","commandmentLabel":"5º Mandamento","text":"Dei mau exemplo ou fui causa de escândalo, levando outras pessoas a pecar?","confessionText":"Dei mau exemplo ou fui causa de escândalo para outros."},{"id":"cmd5_q4","commandmentLabel":"5º Mandamento","text":"Prejudiquei minha saúde ou a de outros por excesso de bebida, uso de drogas, imprudência no trânsito ou descuido grave?","confessionText":"Prejudiquei minha saúde ou a de outros por álcool, drogas ou imprudência."},{"id":"cmd5_q5","commandmentLabel":"5º Mandamento","text":"Apoiei, aconselhei ou colaborei de alguma forma com o aborto ou a eutanásia?","confessionText":"Apoiei, aconselhei ou colaborei com aborto ou eutanásia."},{"id":"cmd5_q6","commandmentLabel":"5º Mandamento","text":"Pratiquei agressão física, violência ou maus-tratos contra outra pessoa?","confessionText":"Pratiquei agressão física, violência ou maus-tratos."},{"id":"cmd5_q7","commandmentLabel":"5º Mandamento","text":"Pratiquei autoagressão, mutilei-me deliberadamente ou atentei contra a própria vida (tentativa de suicídio)?","confessionText":"Pratiquei autoagressão, mutilação ou tentei contra a própria vida."}]},{"id":"cmd-6-9","title":"6º Mandamento","subtitle":"Não pecar contra a castidade","icon":"water","questions":[{"id":"cmd6_q2","commandmentLabel":"6º Mandamento","text":"Procurei ou assisti a vídeos, imagens ou leituras pornográficas ou imorais?","confessionText":"Procurei ou assisti a pornografia ou conteúdos imorais."},{"id":"cmd6_q3","commandmentLabel":"6º Mandamento","text":"Pratiquei atos solitários contra a castidade (masturbação)?","confessionText":"Pratiquei atos solitários contra a castidade (masturbação)."},{"id":"cmd6_q4","commandmentLabel":"6º Mandamento","text":"Mantive relações sexuais fora do matrimônio (fornicação) ou cometi adultério?","confessionText":"Tive relações sexuais fora do matrimônio ou cometi adultério."},{"id":"cmd6_q5","commandmentLabel":"6º Mandamento","text":"Participei de conversas obscenas, piadas indecentes ou vesti-me de modo a provocar ocasião de pecado?","confessionText":"Participei de conversas obscenas ou me vesti de modo imodesto."},{"id":"cmd6_q6","commandmentLabel":"6º Mandamento","text":"Deixei de fugir das ocasiões próximas de pecado contra a pureza (redes sociais, ambientes, companhias)?","confessionText":"Não fugi das ocasiões próximas de pecado contra a pureza."},{"id":"cmd6_q7","commandmentLabel":"6º Mandamento","text":"Pratiquei atos impuros ou carícias desordenadas com outra pessoa no namoro ou fora do matrimônio?","confessionText":"Pratiquei atos impuros ou carícias desordenadas no namoro ou fora do matrimônio."},{"id":"cmd6_q8","commandmentLabel":"6º Mandamento","text":"Vivo em coabitação ou união conjugal fora do sacramento do matrimônio?","confessionText":"Vivo em coabitação ou união conjugal fora do sacramento do matrimônio."},{"id":"cmd6_q9","commandmentLabel":"6º Mandamento","text":"Utilizei métodos de contracepção artificial para impedir deliberadamente a procriação no ato conjugal?","confessionText":"Utilizei contracepção artificial no ato conjugal."}]},{"id":"cmd-7-10","title":"7º Mandamento","subtitle":"Não furtar e viver com justiça","icon":"scale","questions":[{"id":"cmd7_q1","commandmentLabel":"7º Mandamento","text":"Roubei, furtei ou fiquei com algo que não me pertencia, mesmo de pequeno valor?","confessionText":"Roubei, furtei ou fiquei com algo que não me pertencia."},{"id":"cmd7_q2","commandmentLabel":"7º Mandamento","text":"Prejudiquei o próximo nos negócios por fraude, engano ou recusa em pagar dívidas justas?","confessionText":"Prejudiquei outros por fraude, engano ou não paguei dívidas justas."},{"id":"cmd7_q3","commandmentLabel":"7º Mandamento","text":"Desperdicei tempo no trabalho ou no estudo pelo qual sou remunerado ou responsável?","confessionText":"Desperdicei tempo no trabalho ou estudo sob minha responsabilidade."},{"id":"cmd7_q4","commandmentLabel":"7º Mandamento","text":"Deixei de restituir o que tomei indevidamente ou de reparar um dano material que causei?","confessionText":"Deixei de restituir o que tomei indevidamente ou reparar dano material."}]},{"id":"cmd-8","title":"8º Mandamento","subtitle":"Não levantar falso testemunho","icon":"chatbubble-ellipses","questions":[{"id":"cmd8_q1","commandmentLabel":"8º Mandamento","text":"Menti por vaidade, conveniência ou para prejudicar alguém?","confessionText":"Menti por vaidade, conveniência ou para prejudicar alguém."},{"id":"cmd8_q2","commandmentLabel":"8º Mandamento","text":"Cometi maledicência ou fofoca (revelar defeitos reais de outros sem necessidade justa)?","confessionText":"Cometi maledicência ou fofoca sobre defeitos alheios."},{"id":"cmd8_q3","commandmentLabel":"8º Mandamento","text":"Cometi calúnia (atribuir falsamente a alguém faltas que não cometeu) ou deixei de reparar a fama prejudicada?","confessionText":"Cometi calúnia ou deixei de reparar a fama prejudicada."},{"id":"cmd8_q4","commandmentLabel":"8º Mandamento","text":"Fiz juízos temerários (julgar mal as intenções do próximo sem fundamento suficiente)?","confessionText":"Fiz juízos temerários sobre as intenções do próximo."},{"id":"cmd8_q5","commandmentLabel":"8º Mandamento","text":"Revelei segredos que me foram confiados ou violei a privacidade alheia?","confessionText":"Revelei segredos confiados ou violei privacidade alheia."}]},{"id":"cmd-9","title":"9º Mandamento","subtitle":"Não desejar a mulher do próximo / Pureza nos pensamentos e desejos","icon":"eye","questions":[{"id":"cmd6_q1","commandmentLabel":"9º Mandamento","text":"Consenti voluntariamente em pensamentos, imaginações ou desejos impuros?","confessionText":"Consenti em pensamentos, imaginações ou desejos impuros."},{"id":"cmd9_q1","commandmentLabel":"9º Mandamento","text":"Alimentei olhares indiscretos ou curiosidade desordenada que ferem o pudor e a pureza interior?","confessionText":"Alimentei olhares indiscretos ou curiosidade contra o pudor."},{"id":"cmd9_q2","commandmentLabel":"9º Mandamento","text":"Deixei de guardar a custódia dos sentidos e do coração diante de tentações?","confessionText":"Descuidei da custódia dos sentidos e do coração nas tentações."}]},{"id":"cmd-10","title":"10º Mandamento","subtitle":"Não cobiçar as coisas alheias","icon":"hand-left","questions":[{"id":"cmd7_q5","commandmentLabel":"10º Mandamento","text":"Tive inveja dos bens alheios ou apeguei-me com avareza ao dinheiro, esquecendo a esmola e os pobres?","confessionText":"Tive inveja dos bens alheios ou apego avarento ao dinheiro."},{"id":"cmd10_q1","commandmentLabel":"10º Mandamento","text":"Murmurei contra a Providência Divina por insatisfação com minha condição material?","confessionText":"Murmurei contra a Providência por insatisfação material."},{"id":"cmd10_q2","commandmentLabel":"10º Mandamento","text":"Busquei riquezas ou conforto material passando por cima da consciência e dos deveres cristãos?","confessionText":"Busquei bens materiais passando por cima da consciência cristã."}]},{"id":"preceitos","title":"Preceitos da Igreja","subtitle":"Os Cinco Mandamentos da Santa Igreja","icon":"shield","questions":[{"id":"prec_q5","commandmentLabel":"Preceitos da Igreja","text":"Deixei de participar da Santa Missa inteira aos domingos e festas de guarda ou de guardar o descanso devido (1º Preceito, também examinado no 3º Mandamento)?","confessionText":"Faltei à Missa inteira ou ao descanso nos domingos e festas de guarda."},{"id":"prec_q1","commandmentLabel":"Preceitos da Igreja","text":"Passei mais de um ano sem confessar pecados graves (2º Preceito — sendo a confissão frequente vivamente recomendada) ou sem comungar ao menos pela Páscoa da Ressurreição (3º Preceito)?","confessionText":"Passei mais de um ano sem confessar pecados graves ou sem comungar na Páscoa."},{"id":"prec_q2","commandmentLabel":"Preceitos da Igreja","text":"Deixei de guardar o jejum e a abstinência de carne na Quarta-feira de Cinzas e na Sexta-feira Santa?","confessionText":"Não guardei jejum e abstinência na Quarta de Cinzas e na Sexta-feira Santa."},{"id":"prec_q3","commandmentLabel":"Preceitos da Igreja","text":"Deixei de fazer abstinência de carne (ou outra penitência prescrita) nas sextas-feiras do ano, exceto em solenidades?","confessionText":"Não fiz abstinência ou penitência nas sextas-feiras do ano (fora solenidades)."},{"id":"prec_q4","commandmentLabel":"Preceitos da Igreja","text":"Negligenciei ajudar a Igreja em suas necessidades materiais segundo as minhas possibilidades (dízimo e ofertas)?","confessionText":"Negligenciei ajudar a Igreja em suas necessidades materiais (dízimo e ofertas)."}]},{"id":"capitais","title":"Pecados Capitais","subtitle":"Raízes dos vícios e faltas habituais","icon":"warning","questions":[{"id":"cap_q1","commandmentLabel":"Soberba","text":"Orgulho, vaidade, arrogância, desprezo pelos outros ou desejo excessivo de ser elogiado?","confessionText":"Cedi à soberba, vaidade, arrogância ou desprezo pelos outros."},{"id":"cap_q2","commandmentLabel":"Avareza","text":"Apego desordenado ao dinheiro e bens materiais, fechando o coração à generosidade?","confessionText":"Cedi à avareza e ao apego desordenado ao dinheiro e aos bens."},{"id":"cap_q3","commandmentLabel":"Inveja","text":"Tristeza pelo bem ou sucesso do próximo, ou alegria com o fracasso alheio?","confessionText":"Cedi à inveja pelo bem alheio ou à alegria com o fracasso de outros."},{"id":"cap_q4","commandmentLabel":"Ira","text":"Impaciência descontrolada, grosseria nas palavras ou ressentimento prolongado?","confessionText":"Cedi à ira, grosseria nas palavras ou ressentimento prolongado."},{"id":"cap_q5","commandmentLabel":"Gula","text":"Excesso no comer ou no beber, perdendo a temperança e o domínio de si?","confessionText":"Cedi à gula, exagerando no comer ou no beber."},{"id":"cap_q6","commandmentLabel":"Preguiça / Acídia","text":"Desleixo espiritual, adiamento das obrigações, perda de tempo excessiva em telas e entretenimento fútil?","confessionText":"Cedi à preguiça/acídia, adiando deveres ou perdendo tempo em telas."},{"id":"cap_q7","commandmentLabel":"Luxúria","text":"Busca desordenada do prazer sexual fora da ordem moral, impureza nos pensamentos, olhares ou atos?","confessionText":"Cedi à luxúria em pensamentos, olhares ou atos."}]},{"id":"deveres","title":"Deveres de Estado","subtitle":"Vocação, trabalho e caridade cristã","icon":"people","questions":[{"id":"dev_q1","commandmentLabel":"Deveres de Estado","text":"Omiti o bem que podia e devia fazer ao próximo em necessidade espiritual ou material (obras de misericórdia)?","confessionText":"Omiti o bem e as obras de misericórdia que devia ao próximo."},{"id":"dev_q2","commandmentLabel":"Deveres de Estado","text":"Fui negligente nos meus estudos, trabalho profissional ou responsabilidades cotidianas?","confessionText":"Fui negligente nos estudos, trabalho ou deveres cotidianos."},{"id":"dev_q3","commandmentLabel":"Deveres de Estado","text":"Deixei de buscar formação na fé católica para melhor amar e servir a Deus?","confessionText":"Deixei de buscar formação na fé católica."}]},{"id":"veniais","title":"Pecados Veniais","subtitle":"Faltas leves do cotidiano e crescimento na virtude","icon":"leaf","pastoralNote":"Embora a confissão dos pecados veniais não seja estritamente obrigatória, a Igreja a recomenda vivamente (CIC 1458): ajuda a formar a consciência, lutar contra as más inclinações e progredir na vida da graça.","questions":[{"id":"ven_q1","commandmentLabel":"Pecados Veniais","text":"Tive impaciência leve, irritação ou mau humor gratuito com familiares, colegas ou desconhecidos no dia a dia?","confessionText":"Tive impaciência leve, irritação ou mau humor gratuito."},{"id":"ven_q2","commandmentLabel":"Pecados Veniais","text":"Reclamei constantemente, murmurei ou fui ingrato diante de pequenos contratempos cotidianos?","confessionText":"Reclamei, murmurei ou fui ingrato em pequenos contratempos."},{"id":"ven_q3","commandmentLabel":"Pecados Veniais","text":"Fiz pequenos exageros, meias-verdades ou desculpas impensadas em conversas cotidianas, sem intenção de enganar gravemente ou prejudicar alguém?","confessionText":"Fiz pequenos exageros ou desculpas impensadas sem dano grave."},{"id":"ven_q4","commandmentLabel":"Pecados Veniais","text":"Usei palavras ásperas, ironias, sarcasmo ou tom de voz ríspido que magoaram levemente alguém em casa ou no trabalho?","confessionText":"Usei palavras ásperas, ironias ou sarcasmo que magoaram levemente."},{"id":"ven_q5","commandmentLabel":"Pecados Veniais","text":"Fiz críticas desnecessárias, queixas sobre defeitos alheios ou comentários pouco caridosos em conversas informais?","confessionText":"Fiz críticas desnecessárias ou comentários pouco caridosos."},{"id":"ven_q6","commandmentLabel":"Pecados Veniais","text":"Deixei-me levar por antipatias leves, implicâncias ou impaciência interior diante dos defeitos cotidianos de pessoas próximas?","confessionText":"Alimentei antipatias leves ou implicâncias com pessoas próximas."},{"id":"ven_q7","commandmentLabel":"Pecados Veniais","text":"Rezei com pressa ou falta de recolhimento em momentos pontuais do dia, sem contudo abandonar minha vida de oração?","confessionText":"Rezei com pressa ou falta de recolhimento em momentos pontuais."},{"id":"ven_q8","commandmentLabel":"Pecados Veniais","text":"Deixei-me dispersar em distrações passageiras ou uso desatento do celular nos momentos de descanso, perdendo oportunidades de convivência com a família?","confessionText":"Me dispersei no celular nos momentos de descanso, deixando de conviver."},{"id":"ven_q9","commandmentLabel":"Pecados Veniais","text":"Cedi à vaidade, à busca exagerada por elogios e aprovação ou à necessidade de ter sempre a última palavra em discussões?","confessionText":"Cedi à vaidade, busca de elogios ou quis ter sempre a última palavra."},{"id":"ven_q10","commandmentLabel":"Pecados Veniais","text":"Mostrei apego excessivo ao próprio conforto, comodismo ou resistência em ceder nos pequenos gostos em favor dos outros?","confessionText":"Tive apego excessivo ao conforto e resistência em ceder aos outros."},{"id":"ven_q11","commandmentLabel":"Pecados Veniais","text":"Cometi pequenas omissões de caridade cotidiana — deixar de ouvir com atenção, agradecer, pedir desculpas ou ajudar em tarefas simples?","confessionText":"Cometi pequenas omissões de caridade cotidiana."},{"id":"ven_q12","commandmentLabel":"Pecados Veniais","text":"Faltei com a pontualidade, fui desleixado em pequenos compromissos assumidos ou impaciente no trânsito e em filas?","confessionText":"Faltei à pontualidade, fui desleixado em compromissos ou impaciente em filas."}]}],"confessionGuide":{"title":"Guia do Penitente","mortalSinNote":"Distinção entre pecado mortal e venial (CIC 1859): para que um pecado seja mortal, requerem-se simultaneamente três condições — matéria grave, pleno conhecimento e pleno consentimento deliberado. Faltando alguma delas, trata-se de pecado venial.","conditions":[{"number":1,"title":"Exame de Consciência","description":"Recordar sinceramente com a luz de Deus todos os pecados cometidos por pensamentos, palavras, atos e omissões."},{"number":2,"title":"Dor dos pecados (Contrição)","description":"Arrependimento sincero de coração por ter ofendido a Deus, Sumo Bem e digno de todo o amor, ou pelo temor de seus castigos."},{"number":3,"title":"Firme Propósito de Emenda","description":"Vontade resoluta e sincera de não mais cometer o pecado e evitar com coragem as ocasiões que conduzem à queda."},{"number":4,"title":"Confissão vocal / oral ao Sacerdote","description":"Acusar com clareza, sinceridade e humildade todos os pecados graves ou mortais em espécie e número, sem nada ocultar."},{"number":5,"title":"Satisfação (Penitência)","description":"Cumprir devotamente as orações ou penitências impostas pelo confessor em reparação às ofensas contra a Majestade Divina."}]},"confessionalDialogue":{"opening":"Abençoai-me, Padre, porque pequei.","timeTemplate":"A minha última confissão foi há...","closing":"Destes pecados e de todos os que por fraqueza não me lembro, peço a Deus perdão e a vós, Padre, a penitência e a absolvição.","absolutionVerse":"O Senhor perdoou os teus pecados. Vai em paz."}};
+    const CATALOG = {"prayers":[{"id":"espirito-santo","title":"Oração antes do Exame","subtitle":"Invocação ao Espírito Santo","body":"Vinde, Espírito Santo, iluminai a minha inteligência para que eu conheça verdadeiramente os meus pecados, e tocai o meu coração para que eu os deteste com sincero arrependimento e firme propósito de emenda. Por Cristo, nosso Senhor. Amém.\n\nMeu Deus e Senhor, dai-me a graça de examinar com sinceridade a minha consciência, sem ocultar nem justificar minhas faltas diante da Vossa infinita misericórdia."},{"id":"ato-contricao","title":"Ato de Contrição","subtitle":"Para rezar no confessionário","body":"Senhor, me arrependo de todo o coração de vos ter ofendido, porque sois bom e amável. Prometo, com ajuda da vossa graça, esforçar-me para não mais pecar. Meu Jesus, misericórdia."},{"id":"acao-gracas","title":"Ação de Graças pós-Confissão","subtitle":"Louvor após receber a absolvição","body":"Senhor Jesus Cristo, Redentor meu, agradeço-Vos com toda a minha alma por terdes lavado os meus pecados com o Vosso preciosíssimo Sangue. Concedei-me a Vossa santa graça para que eu permaneça fiel aos Vossos mandamentos até o fim dos meus dias. Virgem Maria, Mãe de Deus, protegei-me e sede minha advogada. Amém."},{"id":"tomas-aquino","title":"Oração de Santo Tomás de Aquino (adaptação)","subtitle":"Adaptação da oração antes da Comunhão para a Confissão","body":"Onipotente e eterno Deus, eis que me aproximo do sacramento do vosso Filho unigênito, Nosso Senhor Jesus Cristo. Chego como enfermo ao médico da vida, como imundo à fonte da misericórdia, como cego à luz da claridade eterna, como pobre e necessitado ao Senhor do céu e da terra. Suplico, pois, à vossa imensa generosidade que cureis minha enfermidade, laveis minha impureza, ilumineis minha cegueira e enriqueçais minha pobreza. Amém."},{"id":"salmo-50","title":"Salmo 50 (51) — Miserere mei, Deus (seleção)","subtitle":"Súplica Penitencial de Davi","body":"Tende piedade de mim, ó Deus, segundo a vossa grande misericórdia; e, pela multidão das vossas bondades, apagai a minha iniquidade. Lavai-me inteiramente da minha culpa e purificai-me do meu pecado. Pois eu reconheço a minha iniquidade, e o meu pecado está sempre diante de mim. [...] Criai em mim, ó Deus, um coração puro, e renovai em meu íntimo um espírito reto. Não me repilais da vossa presença, nem retireis de mim o vosso santo espírito. Dai-me de novo a alegria da vossa salvação e sustentai-me com um espírito generoso. [...] Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém."}],"categories":[{"id":"cmd-1","title":"1º Mandamento","subtitle":"Amar a Deus sobre todas as coisas","icon":"flame","questions":[{"id":"cmd1_q1","commandmentLabel":"1º Mandamento","text":"Negligenciei minha vida de oração diária ou rezei com distração voluntária e frieza?","confessionText":"Negligenciei a oração diária ou rezei com distração voluntária."},{"id":"cmd1_q2","commandmentLabel":"1º Mandamento","text":"Duvidei voluntariamente de alguma verdade da Fé Católica ou do ensinamento da Igreja?","confessionText":"Duvidei voluntariamente de verdades da Fé Católica."},{"id":"cmd1_q3","commandmentLabel":"1º Mandamento","text":"Pratiquei ou acreditei em superstições, horóscopos, adivinhações, ocultismo ou amuletos?","confessionText":"Pratiquei ou acreditei em superstições, horóscopos, adivinhação ou ocultismo."},{"id":"cmd1_q4","commandmentLabel":"1º Mandamento","text":"Cometi sacrilégio ao receber a Sagrada Comunhão em estado de pecado mortal sem antes me confessar?","confessionText":"Comunguei em estado de pecado mortal sem me confessar antes."},{"id":"cmd1_q5","commandmentLabel":"1º Mandamento","text":"Calei anteriormente na Confissão algum pecado mortal por vergonha ou medo?","confessionText":"Calei pecado mortal em confissão anterior por vergonha ou medo."},{"id":"cmd1_q6","commandmentLabel":"1º Mandamento","text":"Tive vergonha de manifestar minha fé católica diante de amigos, familiares ou colegas?","confessionText":"Tive vergonha de manifestar minha fé católica diante dos outros."},{"id":"cmd1_q7","commandmentLabel":"1º Mandamento","text":"Caí no desespero da misericórdia de Deus ou na presunção de me salvar sem conversão?","confessionText":"Caí no desespero da misericórdia de Deus ou em presunção."},{"id":"cmd1_q8","commandmentLabel":"1º Mandamento","text":"Abandonei a fé católica (apostasia), neguei obstinadamente alguma verdade de fé (heresia) ou participei de ritos de outras religiões, seitas ou espiritismo?","confessionText":"Cometi apostasia, heresia ou participei de ritos de outras religiões ou espiritismo."}]},{"id":"cmd-2","title":"2º Mandamento","subtitle":"Não tomar o Seu Santo Nome em vão","icon":"sparkles","questions":[{"id":"cmd2_q1","commandmentLabel":"2º Mandamento","text":"Pronunciei o santo nome de Deus, de Jesus Cristo, da Virgem Maria ou dos Santos sem respeito ou com raiva?","confessionText":"Usei o santo nome de Deus, de Jesus, de Maria ou dos Santos sem respeito."},{"id":"cmd2_q2","commandmentLabel":"2º Mandamento","text":"Proferi blasfêmias (palavras de ódio, desafio ou injúria contra Deus ou a Igreja)?","confessionText":"Proferi blasfêmias contra Deus ou a Igreja."},{"id":"cmd2_q3","commandmentLabel":"2º Mandamento","text":"Fiz juramentos falsos, desnecessários ou jurei fazer algo ilícito?","confessionText":"Fiz juramentos falsos, desnecessários ou ilícitos."},{"id":"cmd2_q4","commandmentLabel":"2º Mandamento","text":"Deixei de cumprir algum voto ou promessa grave feita a Deus?","confessionText":"Deixei de cumprir voto ou promessa grave feita a Deus."}]},{"id":"cmd-3","title":"3º Mandamento","subtitle":"Guardar os domingos e festas de guarda","icon":"business","questions":[{"id":"cmd3_q1","commandmentLabel":"3º Mandamento","text":"Faltei voluntariamente à Santa Missa aos domingos ou dias santos de guarda sem motivo grave (como doença)?","confessionText":"Faltei à Santa Missa em domingo ou dia santo de guarda sem motivo grave."},{"id":"cmd3_q2","commandmentLabel":"3º Mandamento","text":"Cheguei atrasado à Santa Missa por culpa própria ou saí antes do término sem necessidade?","confessionText":"Cheguei atrasado à Missa por culpa própria ou saí antes do fim."},{"id":"cmd3_q3","commandmentLabel":"3º Mandamento","text":"Estive voluntariamente distraído durante a Missa ou não guardei a devida reverência diante do Santíssimo Sacramento?","confessionText":"Fiquei voluntariamente distraído ou sem reverência na Missa."},{"id":"cmd3_q4","commandmentLabel":"3º Mandamento","text":"Realizei trabalhos pesados ou negócios desnecessários no domingo que impediram o descanso e o culto a Deus?","confessionText":"Fiz trabalhos pesados ou negócios desnecessários no domingo."}]},{"id":"cmd-4","title":"4º Mandamento","subtitle":"Honrar pai e mãe","icon":"home","questions":[{"id":"cmd4_q1","commandmentLabel":"4º Mandamento","text":"Faltei com o respeito, a obediência ou a paciência para com meus pais ou legítimos superiores?","confessionText":"Faltei com respeito, obediência ou paciência com pais ou superiores."},{"id":"cmd4_q2","commandmentLabel":"4º Mandamento","text":"Negligenciei o auxílio material ou espiritual aos meus pais em suas necessidades ou na velhice?","confessionText":"Negligenciei auxílio material ou espiritual aos meus pais."},{"id":"cmd4_q3","commandmentLabel":"4º Mandamento","text":"Tratei com aspereza, frieza ou falta de caridade o cônjuge, os filhos ou os irmãos?","confessionText":"Tratei com aspereza, frieza ou falta de caridade minha família."},{"id":"cmd4_q4","commandmentLabel":"4º Mandamento","text":"Deixei de rezar pela minha família e pela conversão dos meus parentes?","confessionText":"Deixei de rezar pela minha família e pela conversão dos parentes."}]},{"id":"cmd-5","title":"5º Mandamento","subtitle":"Não matar","icon":"heart","questions":[{"id":"cmd5_q1","commandmentLabel":"5º Mandamento","text":"Guardei ódio, rancor, desejo de vingança ou recusei-me a perdoar quem me ofendeu?","confessionText":"Guardei ódio, rancor, desejo de vingança ou recusei perdão."},{"id":"cmd5_q2","commandmentLabel":"5º Mandamento","text":"Deixei-me levar pela ira, discussões violentas, insultos ou humilhações contra o próximo?","confessionText":"Cedi à ira, discussões violentas, insultos ou humilhações."},{"id":"cmd5_q3","commandmentLabel":"5º Mandamento","text":"Dei mau exemplo ou fui causa de escândalo, levando outras pessoas a pecar?","confessionText":"Dei mau exemplo ou fui causa de escândalo para outros."},{"id":"cmd5_q4","commandmentLabel":"5º Mandamento","text":"Prejudiquei minha saúde ou a de outros por excesso de bebida, uso de drogas, imprudência no trânsito ou descuido grave?","confessionText":"Prejudiquei minha saúde ou a de outros por álcool, drogas ou imprudência."},{"id":"cmd5_q5","commandmentLabel":"5º Mandamento","text":"Apoiei, aconselhei ou colaborei de alguma forma com o aborto ou a eutanásia?","confessionText":"Apoiei, aconselhei ou colaborei com aborto ou eutanásia."},{"id":"cmd5_q6","commandmentLabel":"5º Mandamento","text":"Pratiquei agressão física, violência ou maus-tratos contra outra pessoa?","confessionText":"Pratiquei agressão física, violência ou maus-tratos."},{"id":"cmd5_q7","commandmentLabel":"5º Mandamento","text":"Pratiquei autoagressão, mutilei-me deliberadamente ou atentei contra a própria vida (tentativa de suicídio)?","confessionText":"Pratiquei autoagressão, mutilação ou tentei contra a própria vida."}]},{"id":"cmd-6-9","title":"6º Mandamento","subtitle":"Não pecar contra a castidade","icon":"water","questions":[{"id":"cmd6_q2","commandmentLabel":"6º Mandamento","text":"Procurei ou assisti a vídeos, imagens ou leituras pornográficas ou imorais?","confessionText":"Procurei ou assisti a pornografia ou conteúdos imorais."},{"id":"cmd6_q3","commandmentLabel":"6º Mandamento","text":"Pratiquei atos solitários contra a castidade (masturbação)?","confessionText":"Pratiquei atos solitários contra a castidade (masturbação)."},{"id":"cmd6_q4","commandmentLabel":"6º Mandamento","text":"Mantive relações sexuais fora do matrimônio (fornicação) ou cometi adultério?","confessionText":"Tive relações sexuais fora do matrimônio ou cometi adultério."},{"id":"cmd6_q5","commandmentLabel":"6º Mandamento","text":"Participei de conversas obscenas, piadas indecentes ou vesti-me de modo a provocar ocasião de pecado?","confessionText":"Participei de conversas obscenas ou me vesti de modo imodesto."},{"id":"cmd6_q6","commandmentLabel":"6º Mandamento","text":"Deixei de fugir das ocasiões próximas de pecado contra a pureza (redes sociais, ambientes, companhias)?","confessionText":"Não fugi das ocasiões próximas de pecado contra a pureza."},{"id":"cmd6_q7","commandmentLabel":"6º Mandamento","text":"Pratiquei atos impuros ou carícias desordenadas com outra pessoa no namoro ou fora do matrimônio?","confessionText":"Pratiquei atos impuros ou carícias desordenadas no namoro ou fora do matrimônio.","states":["solteiro","jovem"]},{"id":"cmd6_q8","commandmentLabel":"6º Mandamento","text":"Vivo em coabitação ou união conjugal fora do sacramento do matrimônio?","confessionText":"Vivo em coabitação ou união conjugal fora do sacramento do matrimônio."},{"id":"cmd6_q9","commandmentLabel":"6º Mandamento","text":"Utilizei métodos de contracepção artificial para impedir deliberadamente a procriação no ato conjugal?","confessionText":"Utilizei contracepção artificial no ato conjugal.","states":["casado","pais"]}]},{"id":"cmd-7-10","title":"7º Mandamento","subtitle":"Não furtar e viver com justiça","icon":"scale","questions":[{"id":"cmd7_q1","commandmentLabel":"7º Mandamento","text":"Roubei, furtei ou fiquei com algo que não me pertencia, mesmo de pequeno valor?","confessionText":"Roubei, furtei ou fiquei com algo que não me pertencia."},{"id":"cmd7_q2","commandmentLabel":"7º Mandamento","text":"Prejudiquei o próximo nos negócios por fraude, engano ou recusa em pagar dívidas justas?","confessionText":"Prejudiquei outros por fraude, engano ou não paguei dívidas justas."},{"id":"cmd7_q3","commandmentLabel":"7º Mandamento","text":"Desperdicei tempo no trabalho ou no estudo pelo qual sou remunerado ou responsável?","confessionText":"Desperdicei tempo no trabalho ou estudo sob minha responsabilidade."},{"id":"cmd7_q4","commandmentLabel":"7º Mandamento","text":"Deixei de restituir o que tomei indevidamente ou de reparar um dano material que causei?","confessionText":"Deixei de restituir o que tomei indevidamente ou reparar dano material."}]},{"id":"cmd-8","title":"8º Mandamento","subtitle":"Não levantar falso testemunho","icon":"chatbubble-ellipses","questions":[{"id":"cmd8_q1","commandmentLabel":"8º Mandamento","text":"Menti por vaidade, conveniência ou para prejudicar alguém?","confessionText":"Menti por vaidade, conveniência ou para prejudicar alguém."},{"id":"cmd8_q2","commandmentLabel":"8º Mandamento","text":"Cometi maledicência ou fofoca (revelar defeitos reais de outros sem necessidade justa)?","confessionText":"Cometi maledicência ou fofoca sobre defeitos alheios."},{"id":"cmd8_q3","commandmentLabel":"8º Mandamento","text":"Cometi calúnia (atribuir falsamente a alguém faltas que não cometeu) ou deixei de reparar a fama prejudicada?","confessionText":"Cometi calúnia ou deixei de reparar a fama prejudicada."},{"id":"cmd8_q4","commandmentLabel":"8º Mandamento","text":"Fiz juízos temerários (julgar mal as intenções do próximo sem fundamento suficiente)?","confessionText":"Fiz juízos temerários sobre as intenções do próximo."},{"id":"cmd8_q5","commandmentLabel":"8º Mandamento","text":"Revelei segredos que me foram confiados ou violei a privacidade alheia?","confessionText":"Revelei segredos confiados ou violei privacidade alheia."}]},{"id":"cmd-9","title":"9º Mandamento","subtitle":"Não desejar a mulher do próximo / Pureza nos pensamentos e desejos","icon":"eye","questions":[{"id":"cmd6_q1","commandmentLabel":"9º Mandamento","text":"Consenti voluntariamente em pensamentos, imaginações ou desejos impuros?","confessionText":"Consenti em pensamentos, imaginações ou desejos impuros."},{"id":"cmd9_q1","commandmentLabel":"9º Mandamento","text":"Alimentei olhares indiscretos ou curiosidade desordenada que ferem o pudor e a pureza interior?","confessionText":"Alimentei olhares indiscretos ou curiosidade contra o pudor."},{"id":"cmd9_q2","commandmentLabel":"9º Mandamento","text":"Deixei de guardar a custódia dos sentidos e do coração diante de tentações?","confessionText":"Descuidei da custódia dos sentidos e do coração nas tentações."}]},{"id":"cmd-10","title":"10º Mandamento","subtitle":"Não cobiçar as coisas alheias","icon":"hand-left","questions":[{"id":"cmd7_q5","commandmentLabel":"10º Mandamento","text":"Tive inveja dos bens alheios ou apeguei-me com avareza ao dinheiro, esquecendo a esmola e os pobres?","confessionText":"Tive inveja dos bens alheios ou apego avarento ao dinheiro."},{"id":"cmd10_q1","commandmentLabel":"10º Mandamento","text":"Murmurei contra a Providência Divina por insatisfação com minha condição material?","confessionText":"Murmurei contra a Providência por insatisfação material."},{"id":"cmd10_q2","commandmentLabel":"10º Mandamento","text":"Busquei riquezas ou conforto material passando por cima da consciência e dos deveres cristãos?","confessionText":"Busquei bens materiais passando por cima da consciência cristã."}]},{"id":"preceitos","title":"Preceitos da Igreja","subtitle":"Os Cinco Mandamentos da Santa Igreja","icon":"shield","questions":[{"id":"prec_q5","commandmentLabel":"Preceitos da Igreja","text":"Deixei de participar da Santa Missa inteira aos domingos e festas de guarda ou de guardar o descanso devido (1º Preceito, também examinado no 3º Mandamento)?","confessionText":"Faltei à Missa inteira ou ao descanso nos domingos e festas de guarda."},{"id":"prec_q1","commandmentLabel":"Preceitos da Igreja","text":"Passei mais de um ano sem confessar pecados graves (2º Preceito — sendo a confissão frequente vivamente recomendada) ou sem comungar ao menos pela Páscoa da Ressurreição (3º Preceito)?","confessionText":"Passei mais de um ano sem confessar pecados graves ou sem comungar na Páscoa."},{"id":"prec_q2","commandmentLabel":"Preceitos da Igreja","text":"Deixei de guardar o jejum e a abstinência de carne na Quarta-feira de Cinzas e na Sexta-feira Santa?","confessionText":"Não guardei jejum e abstinência na Quarta de Cinzas e na Sexta-feira Santa."},{"id":"prec_q3","commandmentLabel":"Preceitos da Igreja","text":"Deixei de fazer abstinência de carne (ou outra penitência prescrita) nas sextas-feiras do ano, exceto em solenidades?","confessionText":"Não fiz abstinência ou penitência nas sextas-feiras do ano (fora solenidades)."},{"id":"prec_q4","commandmentLabel":"Preceitos da Igreja","text":"Negligenciei ajudar a Igreja em suas necessidades materiais segundo as minhas possibilidades (dízimo e ofertas)?","confessionText":"Negligenciei ajudar a Igreja em suas necessidades materiais (dízimo e ofertas)."}]},{"id":"capitais","title":"Pecados Capitais","subtitle":"Raízes dos vícios e faltas habituais","icon":"warning","questions":[{"id":"cap_q1","commandmentLabel":"Soberba","text":"Orgulho, vaidade, arrogância, desprezo pelos outros ou desejo excessivo de ser elogiado?","confessionText":"Cedi à soberba, vaidade, arrogância ou desprezo pelos outros."},{"id":"cap_q2","commandmentLabel":"Avareza","text":"Apego desordenado ao dinheiro e bens materiais, fechando o coração à generosidade?","confessionText":"Cedi à avareza e ao apego desordenado ao dinheiro e aos bens."},{"id":"cap_q3","commandmentLabel":"Inveja","text":"Tristeza pelo bem ou sucesso do próximo, ou alegria com o fracasso alheio?","confessionText":"Cedi à inveja pelo bem alheio ou à alegria com o fracasso de outros."},{"id":"cap_q4","commandmentLabel":"Ira","text":"Impaciência descontrolada, grosseria nas palavras ou ressentimento prolongado?","confessionText":"Cedi à ira, grosseria nas palavras ou ressentimento prolongado."},{"id":"cap_q5","commandmentLabel":"Gula","text":"Excesso no comer ou no beber, perdendo a temperança e o domínio de si?","confessionText":"Cedi à gula, exagerando no comer ou no beber."},{"id":"cap_q6","commandmentLabel":"Preguiça / Acídia","text":"Desleixo espiritual, adiamento das obrigações, perda de tempo excessiva em telas e entretenimento fútil?","confessionText":"Cedi à preguiça/acídia, adiando deveres ou perdendo tempo em telas."},{"id":"cap_q7","commandmentLabel":"Luxúria","text":"Busca desordenada do prazer sexual fora da ordem moral, impureza nos pensamentos, olhares ou atos?","confessionText":"Cedi à luxúria em pensamentos, olhares ou atos."}]},{"id":"deveres","title":"Deveres de Estado","subtitle":"Vocação, trabalho e caridade cristã","icon":"people","questions":[{"id":"dev_q1","commandmentLabel":"Deveres de Estado","text":"Omiti o bem que podia e devia fazer ao próximo em necessidade espiritual ou material (obras de misericórdia)?","confessionText":"Omiti o bem e as obras de misericórdia que devia ao próximo."},{"id":"dev_q2","commandmentLabel":"Deveres de Estado","text":"Fui negligente nos meus estudos, trabalho profissional ou responsabilidades cotidianas?","confessionText":"Fui negligente nos estudos, trabalho ou deveres cotidianos."},{"id":"dev_q3","commandmentLabel":"Deveres de Estado","text":"Deixei de buscar formação na fé católica para melhor amar e servir a Deus?","confessionText":"Deixei de buscar formação na fé católica."}]},{"id":"veniais","title":"Pecados Veniais","subtitle":"Faltas leves do cotidiano e crescimento na virtude","icon":"leaf","pastoralNote":"Embora a confissão dos pecados veniais não seja estritamente obrigatória, a Igreja a recomenda vivamente (CIC 1458): ajuda a formar a consciência, lutar contra as más inclinações e progredir na vida da graça.","questions":[{"id":"ven_q1","commandmentLabel":"Pecados Veniais","text":"Tive impaciência leve, irritação ou mau humor gratuito com familiares, colegas ou desconhecidos no dia a dia?","confessionText":"Tive impaciência leve, irritação ou mau humor gratuito."},{"id":"ven_q2","commandmentLabel":"Pecados Veniais","text":"Reclamei constantemente, murmurei ou fui ingrato diante de pequenos contratempos cotidianos?","confessionText":"Reclamei, murmurei ou fui ingrato em pequenos contratempos."},{"id":"ven_q3","commandmentLabel":"Pecados Veniais","text":"Fiz pequenos exageros, meias-verdades ou desculpas impensadas em conversas cotidianas, sem intenção de enganar gravemente ou prejudicar alguém?","confessionText":"Fiz pequenos exageros ou desculpas impensadas sem dano grave."},{"id":"ven_q4","commandmentLabel":"Pecados Veniais","text":"Usei palavras ásperas, ironias, sarcasmo ou tom de voz ríspido que magoaram levemente alguém em casa ou no trabalho?","confessionText":"Usei palavras ásperas, ironias ou sarcasmo que magoaram levemente."},{"id":"ven_q5","commandmentLabel":"Pecados Veniais","text":"Fiz críticas desnecessárias, queixas sobre defeitos alheios ou comentários pouco caridosos em conversas informais?","confessionText":"Fiz críticas desnecessárias ou comentários pouco caridosos."},{"id":"ven_q6","commandmentLabel":"Pecados Veniais","text":"Deixei-me levar por antipatias leves, implicâncias ou impaciência interior diante dos defeitos cotidianos de pessoas próximas?","confessionText":"Alimentei antipatias leves ou implicâncias com pessoas próximas."},{"id":"ven_q7","commandmentLabel":"Pecados Veniais","text":"Rezei com pressa ou falta de recolhimento em momentos pontuais do dia, sem contudo abandonar minha vida de oração?","confessionText":"Rezei com pressa ou falta de recolhimento em momentos pontuais."},{"id":"ven_q8","commandmentLabel":"Pecados Veniais","text":"Deixei-me dispersar em distrações passageiras ou uso desatento do celular nos momentos de descanso, perdendo oportunidades de convivência com a família?","confessionText":"Me dispersei no celular nos momentos de descanso, deixando de conviver."},{"id":"ven_q9","commandmentLabel":"Pecados Veniais","text":"Cedi à vaidade, à busca exagerada por elogios e aprovação ou à necessidade de ter sempre a última palavra em discussões?","confessionText":"Cedi à vaidade, busca de elogios ou quis ter sempre a última palavra."},{"id":"ven_q10","commandmentLabel":"Pecados Veniais","text":"Mostrei apego excessivo ao próprio conforto, comodismo ou resistência em ceder nos pequenos gostos em favor dos outros?","confessionText":"Tive apego excessivo ao conforto e resistência em ceder aos outros."},{"id":"ven_q11","commandmentLabel":"Pecados Veniais","text":"Cometi pequenas omissões de caridade cotidiana — deixar de ouvir com atenção, agradecer, pedir desculpas ou ajudar em tarefas simples?","confessionText":"Cometi pequenas omissões de caridade cotidiana."},{"id":"ven_q12","commandmentLabel":"Pecados Veniais","text":"Faltei com a pontualidade, fui desleixado em pequenos compromissos assumidos ou impaciente no trânsito e em filas?","confessionText":"Faltei à pontualidade, fui desleixado em compromissos ou impaciente em filas."}]}],"confessionGuide":{"title":"Guia do Penitente","mortalSinNote":"Distinção entre pecado mortal e venial (CIC 1859): para que um pecado seja mortal, requerem-se simultaneamente três condições — matéria grave, pleno conhecimento e pleno consentimento deliberado. Faltando alguma delas, trata-se de pecado venial.","conditions":[{"number":1,"title":"Exame de Consciência","description":"Recordar sinceramente com a luz de Deus todos os pecados cometidos por pensamentos, palavras, atos e omissões."},{"number":2,"title":"Dor dos pecados (Contrição)","description":"Arrependimento sincero de coração por ter ofendido a Deus, Sumo Bem e digno de todo o amor, ou pelo temor de seus castigos."},{"number":3,"title":"Firme Propósito de Emenda","description":"Vontade resoluta e sincera de não mais cometer o pecado e evitar com coragem as ocasiões que conduzem à queda."},{"number":4,"title":"Confissão vocal / oral ao Sacerdote","description":"Acusar com clareza, sinceridade e humildade todos os pecados graves ou mortais em espécie e número, sem nada ocultar."},{"number":5,"title":"Satisfação (Penitência)","description":"Cumprir devotamente as orações ou penitências impostas pelo confessor em reparação às ofensas contra a Majestade Divina."}]},"confessionalDialogue":{"opening":"Abençoai-me, Padre, porque pequei.","timeTemplate":"A minha última confissão foi há...","closing":"Destes pecados e de todos os que por fraqueza não me lembro, peço a Deus perdão e a vós, Padre, a penitência e a absolvição.","absolutionVerse":"O Senhor perdoou os teus pecados. Vai em paz."}};
 
     // Monochromatic SVG Icon System (Breviary Craft)
     const ICONS = {
@@ -2057,10 +2109,8 @@
       search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
       scroll: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>',
       book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-      phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
       print: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
       lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
-      trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
       share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
       plusSquare: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>',
       check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
@@ -2163,6 +2213,150 @@
       return parseDraftJson(safeStorageGet('confession_draft'));
     }
 
+    function readPostConfessionReminder() {
+      const raw = safeStorageGet('post_confession_reminder');
+      if (!raw || typeof raw !== 'string') return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!isPlainObject(parsed)) return null;
+        const penance = typeof parsed.penance === 'string' ? parsed.penance.trim() : '';
+        const resolution = typeof parsed.resolution === 'string' ? parsed.resolution.trim() : '';
+        if (!penance && !resolution) return null;
+        return {
+          penance,
+          resolution,
+          createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : ''
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let homeReminderExpanded = false;
+
+    function syncPostConfessionChips(val) {
+      const trimmed = String(val || '').trim();
+      document.querySelectorAll('.purpose-quick-chip').forEach(btn => {
+        const active = Boolean(trimmed) && btn.getAttribute('data-purpose') === trimmed;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function persistPostConfessionFields(opts) {
+      const options = opts || {};
+      const penEl = document.getElementById('post-penance-input');
+      const resEl = document.getElementById('post-resolution-input');
+      const rawPenance = options.penance !== undefined ? options.penance : (penEl ? penEl.value : '');
+      const rawResolution = options.resolution !== undefined ? options.resolution : (resEl ? resEl.value : '');
+      const cleanPenance = String(rawPenance || '').trim();
+      const cleanResolution = String(rawResolution || '').trim();
+      const completeBtn = document.getElementById('post-complete-btn');
+      if (!cleanPenance && !cleanResolution) {
+        safeStorageRemove('post_confession_reminder');
+        if (completeBtn) completeBtn.style.display = 'none';
+        return false;
+      }
+      const existing = readPostConfessionReminder();
+      const payload = {
+        penance: cleanPenance,
+        resolution: cleanResolution,
+        createdAt: (existing && existing.createdAt) ? existing.createdAt : new Date().toISOString()
+      };
+      safeStorageSet('post_confession_reminder', JSON.stringify(payload));
+      if (completeBtn) completeBtn.style.display = '';
+      return true;
+    }
+
+    function onPostConfessionInput() {
+      const resEl = document.getElementById('post-resolution-input');
+      syncPostConfessionChips(resEl ? resEl.value : '');
+      persistPostConfessionFields();
+    }
+
+    function savePostConfessionReminder(penance, resolution) {
+      const saved = persistPostConfessionFields({ penance, resolution });
+      triggerHaptic('light');
+      showCopyToast(saved ? 'Lembrete salvo' : 'Lembrete limpo');
+    }
+
+    function pickPostConfessionPurpose(text) {
+      const resInput = document.getElementById('post-resolution-input');
+      const currentVal = resInput ? resInput.value.trim() : '';
+      const nextVal = currentVal === text ? '' : text;
+      if (resInput) {
+        resInput.value = nextVal;
+      }
+      syncPostConfessionChips(nextVal);
+      persistPostConfessionFields();
+    }
+
+    function toggleHomeReminder() {
+      homeReminderExpanded = !homeReminderExpanded;
+      triggerHaptic('light');
+      render();
+      focusAfterRender('home-reminder-toggle');
+      announce(homeReminderExpanded ? 'Lembrete pós-confissão exibido.' : 'Lembrete pós-confissão recolhido.');
+    }
+
+    function completePostConfessionReminder() {
+      triggerHaptic('success');
+      homeReminderExpanded = false;
+      safeStorageRemove('post_confession_reminder');
+      render();
+      showCopyToast('Penitência cumprida');
+      announce('Penitência cumprida. Lembrete apagado.');
+    }
+
+    let privacyShieldMode = safeStorageGet('privacy_shield_mode') === 'psalm22' ? 'psalm22' : 'cross';
+
+    function setPrivacyShieldMode(mode) {
+      privacyShieldMode = mode === 'psalm22' ? 'psalm22' : 'cross';
+      safeStorageSet('privacy_shield_mode', privacyShieldMode);
+      triggerHaptic('light');
+      syncPrivacyShieldView();
+      if (activeSheetType === 'exam-options') {
+        const badge = document.getElementById('opt-shield-mode-badge');
+        if (badge) {
+          badge.textContent = privacyShieldMode === 'psalm22' ? 'Salmo 22' : 'Cruz';
+        } else {
+          renderSheetContent('exam-options');
+        }
+        focusAfterRender('opt-shield-mode');
+      }
+      announce(privacyShieldMode === 'psalm22' ? 'Escudo configurado para Salmo 22.' : 'Escudo configurado para Cruz.');
+    }
+
+    function syncPrivacyShieldView() {
+      const container = document.getElementById('privacy-shield-content');
+      if (!container) return;
+      if (privacyShieldMode === 'psalm22') {
+        container.innerHTML = `
+          <div class="rubric" style="color: var(--gold); margin-bottom: 6px;">Salmo 22 (23)</div>
+          <h2 class="sacred-title" style="font-size: 20px; margin-bottom: 12px;">O Senhor é meu pastor</h2>
+          <p class="prayer-text" style="font-size: 15px; line-height: 1.7; color: var(--ink-secondary); margin-bottom: 22px; text-align: left;">
+            “O Senhor é meu pastor, nada me faltará. Em verdes prados Ele me faz repousar; conduz-me junto às águas tranquilas e restaura as minhas forças. Guia-me pelos caminhos justos por amor do Seu nome. Ainda que eu atravesse o vale escuro, nada temerei, pois Vós estais comigo.”
+          </p>
+          <button type="button" class="btn-secondary" style="padding: 11px 24px;" onclick="togglePrivacyShield(false)">
+            Toque para retornar
+          </button>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="privacy-cross"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 8h10"/></svg></div>
+          <h2 class="sacred-title" style="font-size: 20px; margin-bottom: 8px;">Em Recolhimento</h2>
+          <div class="sacred-motto" style="font-size: 14px; margin-bottom: 4px;">«Dominus custodiat te ab omni malo»</div>
+          <div style="font-size: 12px; color: var(--ink-muted); margin-bottom: 18px;">“O Senhor te guarde de todo mal” (Sl 120,7)</div>
+          <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.5; margin-bottom: 22px;">
+            Sua preparação sacramental está segura e oculta aos olhares ao redor.
+          </div>
+          <button type="button" class="btn-primary" style="padding: 11px 24px;" onclick="togglePrivacyShield(false)">
+            Toque para Reabrir
+          </button>
+        `;
+      }
+    }
+
     function applyDraftToMemory(draft) {
       selectedQuestions = new Set(draft.selected);
       questionNotes = Object.assign({}, draft.notes);
@@ -2230,17 +2424,52 @@
     }
     let searchQuery = '';
     let pendingCustomSinText = '';
+    let pendingConfessionCrossfade = false;
+    let confessionGuideOpen = null;
+
+    function toggleConfessionGuide(nextOpen) {
+      confessionGuideOpen = Boolean(nextOpen);
+    }
+
+    function formatFullLocalDate(dateOrStr) {
+      const d = dateOrStr instanceof Date ? dateOrStr : new Date(dateOrStr);
+      if (isNaN(d.getTime())) return '';
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      return day + '/' + month + '/' + d.getFullYear();
+    }
+
+    function buildConfessionalGreeting(dateStr) {
+      const opening = (CATALOG.confessionalDialogue && CATALOG.confessionalDialogue.opening) || 'Abençoai-me, Padre, porque pequei.';
+      if (!dateStr) {
+        return opening + ' Estes são os meus pecados:';
+      }
+      const days = daysSinceDate(dateStr);
+      const fullDate = formatFullLocalDate(dateStr);
+      if (days === null || !fullDate) {
+        return opening + ' Estes são os meus pecados:';
+      }
+      if (days === 0) {
+        return opening + ' Minha última confissão foi hoje (' + fullDate + '). Estes são os meus pecados:';
+      }
+      if (days === 1) {
+        return opening + ' Faz 1 dia (' + fullDate + ') desde a minha última confissão. Estes são os meus pecados:';
+      }
+      return opening + ' Faz ' + days + ' dias (' + fullDate + ') desde a minha última confissão. Estes são os meus pecados:';
+    }
 
     function setConfessionViewMode(mode) {
       confessionViewMode = mode === 'completa' ? 'completa' : 'resumo';
-      try { localStorage.setItem('confession_view_mode', confessionViewMode); } catch (e) {}
+      safeStorageSet('confession_view_mode', confessionViewMode);
       triggerHaptic('light');
+      pendingConfessionCrossfade = true;
       render();
+      pendingConfessionCrossfade = false;
       focusAfterRender('conf-mode-' + confessionViewMode);
       announce(confessionViewMode === 'resumo' ? 'Exibindo resumo em primeira pessoa.' : 'Exibindo texto completo.');
     }
 
-    async function shareApp() {
+    async function shareApp(fromSheet) {
       triggerHaptic('light');
       const shareData = {
         title: 'Exame de Consciência',
@@ -2256,20 +2485,70 @@
           if (err && err.name === 'AbortError') return;
         }
       }
-      openSheet('share');
+      if (fromSheet) {
+        copyShareLink();
+      } else {
+        openSheet('share');
+      }
+    }
+
+    const PARISH_QR_SVG = `<svg id="parish-qr-svg" viewBox="0 0 37 37" width="188" height="188" shape-rendering="crispEdges" role="img" aria-label="QR Code para abrir o Exame de Consciência" style="background: #FFFDF9; border-radius: 14px; border: 1px solid var(--border-subtle); display: block; margin: 0 auto;"><path fill="#2A0E15" d="M4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM7,4h1v1h-1zM8,4h1v1h-1zM9,4h1v1h-1zM10,4h1v1h-1zM14,4h1v1h-1zM17,4h1v1h-1zM18,4h1v1h-1zM19,4h1v1h-1zM21,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM29,4h1v1h-1zM30,4h1v1h-1zM31,4h1v1h-1zM32,4h1v1h-1zM4,5h1v1h-1zM10,5h1v1h-1zM13,5h1v1h-1zM18,5h1v1h-1zM19,5h1v1h-1zM20,5h1v1h-1zM21,5h1v1h-1zM23,5h1v1h-1zM26,5h1v1h-1zM32,5h1v1h-1zM4,6h1v1h-1zM6,6h1v1h-1zM7,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM15,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM26,6h1v1h-1zM28,6h1v1h-1zM29,6h1v1h-1zM30,6h1v1h-1zM32,6h1v1h-1zM4,7h1v1h-1zM6,7h1v1h-1zM7,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM13,7h1v1h-1zM16,7h1v1h-1zM18,7h1v1h-1zM19,7h1v1h-1zM22,7h1v1h-1zM23,7h1v1h-1zM24,7h1v1h-1zM26,7h1v1h-1zM28,7h1v1h-1zM29,7h1v1h-1zM30,7h1v1h-1zM32,7h1v1h-1zM4,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM13,8h1v1h-1zM16,8h1v1h-1zM17,8h1v1h-1zM18,8h1v1h-1zM19,8h1v1h-1zM23,8h1v1h-1zM26,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM32,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM14,9h1v1h-1zM15,9h1v1h-1zM16,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM23,9h1v1h-1zM24,9h1v1h-1zM26,9h1v1h-1zM32,9h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM27,10h1v1h-1zM28,10h1v1h-1zM29,10h1v1h-1zM30,10h1v1h-1zM31,10h1v1h-1zM32,10h1v1h-1zM12,11h1v1h-1zM15,11h1v1h-1zM17,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM22,11h1v1h-1zM23,11h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM9,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM19,12h1v1h-1zM20,12h1v1h-1zM21,12h1v1h-1zM23,12h1v1h-1zM24,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM30,12h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM8,13h1v1h-1zM13,13h1v1h-1zM15,13h1v1h-1zM16,13h1v1h-1zM17,13h1v1h-1zM18,13h1v1h-1zM21,13h1v1h-1zM24,13h1v1h-1zM25,13h1v1h-1zM26,13h1v1h-1zM29,13h1v1h-1zM32,13h1v1h-1zM4,14h1v1h-1zM5,14h1v1h-1zM6,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM16,14h1v1h-1zM17,14h1v1h-1zM18,14h1v1h-1zM21,14h1v1h-1zM22,14h1v1h-1zM25,14h1v1h-1zM27,14h1v1h-1zM28,14h1v1h-1zM30,14h1v1h-1zM31,14h1v1h-1zM32,14h1v1h-1zM7,15h1v1h-1zM9,15h1v1h-1zM13,15h1v1h-1zM14,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM19,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM27,15h1v1h-1zM28,15h1v1h-1zM31,15h1v1h-1zM5,16h1v1h-1zM7,16h1v1h-1zM8,16h1v1h-1zM9,16h1v1h-1zM10,16h1v1h-1zM12,16h1v1h-1zM14,16h1v1h-1zM15,16h1v1h-1zM16,16h1v1h-1zM17,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM24,16h1v1h-1zM25,16h1v1h-1zM26,16h1v1h-1zM29,16h1v1h-1zM31,16h1v1h-1zM32,16h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM8,17h1v1h-1zM11,17h1v1h-1zM12,17h1v1h-1zM13,17h1v1h-1zM14,17h1v1h-1zM15,17h1v1h-1zM17,17h1v1h-1zM20,17h1v1h-1zM24,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM29,17h1v1h-1zM32,17h1v1h-1zM5,18h1v1h-1zM6,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM14,18h1v1h-1zM17,18h1v1h-1zM18,18h1v1h-1zM21,18h1v1h-1zM24,18h1v1h-1zM25,18h1v1h-1zM29,18h1v1h-1zM31,18h1v1h-1zM32,18h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM11,19h1v1h-1zM12,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM19,19h1v1h-1zM20,19h1v1h-1zM21,19h1v1h-1zM24,19h1v1h-1zM26,19h1v1h-1zM28,19h1v1h-1zM29,19h1v1h-1zM31,19h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM10,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM15,20h1v1h-1zM16,20h1v1h-1zM17,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM21,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM25,20h1v1h-1zM26,20h1v1h-1zM29,20h1v1h-1zM31,20h1v1h-1zM32,20h1v1h-1zM5,21h1v1h-1zM6,21h1v1h-1zM11,21h1v1h-1zM13,21h1v1h-1zM20,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM32,21h1v1h-1zM4,22h1v1h-1zM6,22h1v1h-1zM7,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM12,22h1v1h-1zM13,22h1v1h-1zM14,22h1v1h-1zM18,22h1v1h-1zM22,22h1v1h-1zM25,22h1v1h-1zM27,22h1v1h-1zM28,22h1v1h-1zM31,22h1v1h-1zM32,22h1v1h-1zM5,23h1v1h-1zM6,23h1v1h-1zM7,23h1v1h-1zM9,23h1v1h-1zM14,23h1v1h-1zM15,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM27,23h1v1h-1zM29,23h1v1h-1zM31,23h1v1h-1zM4,24h1v1h-1zM7,24h1v1h-1zM10,24h1v1h-1zM12,24h1v1h-1zM14,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM20,24h1v1h-1zM21,24h1v1h-1zM24,24h1v1h-1zM25,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM12,25h1v1h-1zM14,25h1v1h-1zM16,25h1v1h-1zM17,25h1v1h-1zM20,25h1v1h-1zM24,25h1v1h-1zM28,25h1v1h-1zM30,25h1v1h-1zM31,25h1v1h-1zM32,25h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM9,26h1v1h-1zM10,26h1v1h-1zM12,26h1v1h-1zM13,26h1v1h-1zM20,26h1v1h-1zM21,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM26,26h1v1h-1zM28,26h1v1h-1zM29,26h1v1h-1zM31,26h1v1h-1zM32,26h1v1h-1zM4,27h1v1h-1zM10,27h1v1h-1zM12,27h1v1h-1zM15,27h1v1h-1zM17,27h1v1h-1zM18,27h1v1h-1zM19,27h1v1h-1zM21,27h1v1h-1zM22,27h1v1h-1zM24,27h1v1h-1zM28,27h1v1h-1zM29,27h1v1h-1zM32,27h1v1h-1zM4,28h1v1h-1zM6,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM12,28h1v1h-1zM13,28h1v1h-1zM15,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM19,28h1v1h-1zM21,28h1v1h-1zM22,28h1v1h-1zM24,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM31,28h1v1h-1zM4,29h1v1h-1zM6,29h1v1h-1zM7,29h1v1h-1zM8,29h1v1h-1zM10,29h1v1h-1zM13,29h1v1h-1zM14,29h1v1h-1zM16,29h1v1h-1zM20,29h1v1h-1zM23,29h1v1h-1zM24,29h1v1h-1zM27,29h1v1h-1zM28,29h1v1h-1zM30,29h1v1h-1zM31,29h1v1h-1zM32,29h1v1h-1zM4,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM12,30h1v1h-1zM13,30h1v1h-1zM14,30h1v1h-1zM17,30h1v1h-1zM21,30h1v1h-1zM24,30h1v1h-1zM27,30h1v1h-1zM28,30h1v1h-1zM29,30h1v1h-1zM32,30h1v1h-1zM4,31h1v1h-1zM10,31h1v1h-1zM12,31h1v1h-1zM14,31h1v1h-1zM17,31h1v1h-1zM19,31h1v1h-1zM20,31h1v1h-1zM21,31h1v1h-1zM22,31h1v1h-1zM24,31h1v1h-1zM27,31h1v1h-1zM31,31h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM7,32h1v1h-1zM8,32h1v1h-1zM9,32h1v1h-1zM10,32h1v1h-1zM12,32h1v1h-1zM14,32h1v1h-1zM16,32h1v1h-1zM17,32h1v1h-1zM20,32h1v1h-1zM21,32h1v1h-1zM23,32h1v1h-1zM24,32h1v1h-1zM27,32h1v1h-1zM28,32h1v1h-1zM31,32h1v1h-1zM32,32h1v1h-1z"/></svg>`;
+    let copyToastTimer = null;
+
+    function showCopyToast(message) {
+      const toast = document.getElementById('copy-toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      announce(message);
+      if (copyToastTimer) clearTimeout(copyToastTimer);
+      copyToastTimer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 2400);
+    }
+
+    function copyTextWithFallback(text, successMsg, onSuccess) {
+      const done = () => {
+        showCopyToast(successMsg);
+        if (typeof onSuccess === 'function') onSuccess();
+      };
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            done();
+            return;
+          }
+        } catch (e) {}
+        showCopyToast('Não foi possível copiar automaticamente');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
     }
 
     function copyShareLink() {
       triggerHaptic('light');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(APP_SHARE_URL)
-          .then(() => {
-            announce('Link copiado para a área de transferência.');
-            const btn = document.getElementById('copy-share-btn');
-            if (btn) btn.textContent = '✓ Link copiado';
-          })
-          .catch(() => {});
-      }
+      copyTextWithFallback(APP_SHARE_URL, 'Link copiado', () => {
+        const btn = document.getElementById('copy-share-btn');
+        if (btn) btn.textContent = '✓ Link copiado';
+      });
+    }
+
+    function copyShareMessage() {
+      triggerHaptic('light');
+      const msg = 'Recomendo este Exame de Consciência católico para preparar a Confissão. Gratuito, offline e apaga tudo ao confirmar a absolvição: ' + APP_SHARE_URL;
+      copyTextWithFallback(msg, 'Mensagem copiada');
     }
 
     let activeSheetType = null;
@@ -2287,26 +2566,10 @@
     }
 
     function adjustFontSize(delta, options) {
-      triggerHaptic('light');
-      if (typeof delta === 'number') {
-        textSizeMultiplier = Math.min(1.4, Math.max(0.85, textSizeMultiplier + delta));
-      } else {
-        if (textSizeMultiplier < 1.1) textSizeMultiplier = 1.18;
-        else if (textSizeMultiplier < 1.28) textSizeMultiplier = 1.35;
-        else textSizeMultiplier = 1.0;
-      }
-      try {
-        localStorage.setItem('text_size_multiplier', textSizeMultiplier.toFixed(2));
-      } catch (e) {}
-      applyTextScale();
-      render();
-      if (activeSheetType === 'exam-options') {
-        openSheet('exam-options');
-      }
-      if (options && options.focusId) {
-        focusAfterRender(options.focusId);
-      }
-      announce('Tamanho do texto: ' + Math.round(textSizeMultiplier * 100) + '%');
+      const nextStep = typeof delta === 'number'
+        ? Math.max(0, Math.min(2, getTextScaleStep() + (delta > 0 ? 1 : -1)))
+        : (getTextScaleStep() + 1) % 3;
+      setTextScaleStep(nextStep, options);
     }
 
     function filterQuestions(query) {
@@ -2343,18 +2606,6 @@
     // Load saved session safely (survives blocked storage or corrupted JSON)
     applyDraftToMemory(readFreshDraft());
 
-    function saveSession() {
-      const ok = safeStorageSet('confession_draft', JSON.stringify({
-        selected: Array.from(selectedQuestions),
-        notes: questionNotes,
-        custom: customSins,
-        confessed: Array.from(confessedQuestions)
-      }));
-      if (!ok) {
-        announce('Aviso: modo privado ativo. O rascunho permanece apenas nesta aba.');
-      }
-    }
-
     // Two-tab synchronization (never resurrect cleared/absolved sins)
     window.addEventListener('storage', (e) => {
       if (e.key === 'confession_draft') {
@@ -2376,6 +2627,11 @@
       } else if (e.key === 'last_confession_date') {
         lastConfessionDate = e.newValue || null;
         if (currentScreen === 'home' || currentScreen === 'confession') render();
+      } else if (e.key === 'post_confession_reminder') {
+        if (currentScreen === 'home' || currentScreen === 'peace') render();
+      } else if (e.key === 'privacy_shield_mode') {
+        privacyShieldMode = e.newValue === 'psalm22' ? 'psalm22' : 'cross';
+        syncPrivacyShieldView();
       }
     });
 
@@ -2437,7 +2693,7 @@
       if (!dateStr) return 'Nenhuma confissão registrada';
       const shortDate = formatShortDate(dateStr);
       const label = formatDaysSince(dateStr);
-      return shortDate ? label + ' · ' + shortDate : label;
+      return shortDate ? label + ' (' + shortDate + ')' : label;
     }
 
     // PWA Installation Guide State & Handlers
@@ -2445,6 +2701,12 @@
 
     function openInstallGuide(targetOS) {
       if (targetOS) currentInstallOS = targetOS;
+      const overlay = document.getElementById('sheet-modal');
+      if (overlay && overlay.classList.contains('active') && activeSheetType === 'install-guide') {
+        renderSheetContent('install-guide');
+        focusAfterRender('install-tab-' + currentInstallOS);
+        return;
+      }
       openSheet('install-guide');
     }
 
@@ -2473,7 +2735,8 @@
 
     // Sacred Privacy Shield & Overlay Accessibility State
     let isShieldActive = false;
-    let lastTriggerEl = null;
+    let sheetTriggerEl = null;
+    let shieldTriggerEl = null;
 
     function announce(msg) {
       const el = document.getElementById('sr-status');
@@ -2483,11 +2746,15 @@
     function syncOverlayState() {
       const appEl = document.getElementById('app');
       const bannerEl = document.getElementById('install-banner');
-      const sheetOpen = document.getElementById('sheet-modal')?.classList.contains('active');
-      const shieldOpen = document.getElementById('privacy-shield')?.classList.contains('active');
+      const sheetModal = document.getElementById('sheet-modal');
+      const undoToast = document.getElementById('undo-toast');
+      const sheetOpen = Boolean(sheetModal?.classList.contains('active'));
+      const shieldOpen = Boolean(document.getElementById('privacy-shield')?.classList.contains('active'));
       const anyOpen = Boolean(sheetOpen || shieldOpen);
       if (appEl) appEl.inert = anyOpen;
       if (bannerEl) bannerEl.inert = anyOpen;
+      if (sheetModal) sheetModal.inert = shieldOpen;
+      if (undoToast) undoToast.inert = anyOpen;
       document.body.style.overflow = anyOpen ? 'hidden' : '';
     }
 
@@ -2504,67 +2771,15 @@
     let undoHideTimer = null;
     let shieldHideTimer = null;
     let sheetHideTimer = null;
-    let sheetSpringRaf = null;
     let sheetCurrentY = 0;
 
-    // iOS Fluid Physics Helpers (zero external dependencies)
+    // Motion / gesture helpers (zero external dependencies)
     function prefersReducedMotion() {
       return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
     function rubberband(overshoot, dim, constant = 0.55) {
       return (overshoot * dim * constant) / (dim + constant * Math.abs(overshoot));
-    }
-
-    function projectVelocity(velocityPxPerSec, decel = 0.992) {
-      return (velocityPxPerSec / 1000) * decel / (1 - decel);
-    }
-
-    function cancelSheetSpring() {
-      if (sheetSpringRaf !== null) {
-        cancelAnimationFrame(sheetSpringRaf);
-        sheetSpringRaf = null;
-      }
-    }
-
-    function springToY(cardEl, fromY, toY, initialVelPxPerSec, opts) {
-      cancelSheetSpring();
-      const options = opts || {};
-      const damping = typeof options.damping === 'number' ? options.damping : 0.86;
-      const response = typeof options.response === 'number' ? options.response : 0.32;
-      if (prefersReducedMotion()) {
-        sheetCurrentY = toY;
-        cardEl.style.transform = 'translateY(' + toY + 'px)';
-        if (options.onUpdate) options.onUpdate(toY);
-        if (options.onDone) options.onDone();
-        return;
-      }
-      const omega = (2 * Math.PI) / response;
-      const stiffness = omega * omega;
-      const friction = 2 * damping * omega;
-      let y = fromY;
-      let v = initialVelPxPerSec || 0;
-      let lastTs = performance.now();
-      const step = (ts) => {
-        const dt = Math.min(0.032, Math.max(0.001, (ts - lastTs) / 1000));
-        lastTs = ts;
-        const acc = -stiffness * (y - toY) - friction * v;
-        v += acc * dt;
-        y += v * dt;
-        sheetCurrentY = y;
-        cardEl.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
-        if (options.onUpdate) options.onUpdate(y);
-        if (Math.abs(y - toY) < 0.6 && Math.abs(v) < 8) {
-          sheetCurrentY = toY;
-          cardEl.style.transform = 'translateY(' + toY + 'px)';
-          sheetSpringRaf = null;
-          if (options.onUpdate) options.onUpdate(toY);
-          if (options.onDone) options.onDone();
-          return;
-        }
-        sheetSpringRaf = requestAnimationFrame(step);
-      };
-      sheetSpringRaf = requestAnimationFrame(step);
     }
 
     function togglePrivacyShield(force) {
@@ -2578,7 +2793,8 @@
         shieldHideTimer = null;
       }
       if (isShieldActive) {
-        lastTriggerEl = document.activeElement;
+        syncPrivacyShieldView();
+        shieldTriggerEl = document.activeElement;
         shield.style.display = 'flex';
         void shield.offsetHeight;
         shield.classList.add('active');
@@ -2595,17 +2811,23 @@
           }
           shieldHideTimer = null;
         }, delay);
-        if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
-          lastTriggerEl.focus();
+        if (shieldTriggerEl && typeof shieldTriggerEl.focus === 'function') {
+          shieldTriggerEl.focus();
         }
-        lastTriggerEl = null;
+        shieldTriggerEl = null;
       }
     }
 
     // Auto-Conceal on app switch or screen lock + Wake Lock re-acquisition on return
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && (currentScreen === 'exam' || currentScreen === 'confession')) {
-        togglePrivacyShield(true);
+      if (document.hidden) {
+        if (currentScreen === 'exam' || currentScreen === 'confession' || currentScreen === 'peace') {
+          togglePrivacyShield(true);
+        }
+        if (homeReminderExpanded) {
+          homeReminderExpanded = false;
+          if (currentScreen === 'home') render();
+        }
       } else if (!document.hidden && currentScreen === 'confession') {
         requestConfessionWakeLock();
       }
@@ -2733,6 +2955,16 @@
       swipeCurrentOffset = 0;
     }
 
+    function handleTouchCancel() {
+      const listEl = document.getElementById('exam-list');
+      swipeLockedAxis = null;
+      swipeCurrentOffset = 0;
+      if (listEl) {
+        listEl.style.transition = '';
+        listEl.style.transform = '';
+      }
+    }
+
     // Screen Wake Lock API for Confessional Screen
     let confessionWakeLock = null;
     let wakeLockActive = false;
@@ -2776,7 +3008,9 @@
     let sheetTouchStartY = 0;
     let sheetDragging = false;
     let sheetDragAtTop = true;
-    let sheetSamples = [];
+    let sheetLastTouchY = 0;
+    let sheetLastTouchTime = 0;
+    let sheetVelocityY = 0;
 
     function isSheetAtTop(card) {
       if (card && card.scrollTop > 0) return false;
@@ -2789,11 +3023,51 @@
       const overlay = document.getElementById('sheet-modal');
       const card = overlay ? overlay.querySelector('.sheet-card') : null;
       if (!card) return;
-      cancelSheetSpring();
       sheetDragAtTop = isSheetAtTop(card);
       sheetTouchStartY = e.touches[0].clientY - sheetCurrentY;
+      sheetLastTouchY = e.touches[0].clientY;
+      sheetLastTouchTime = performance.now();
+      sheetVelocityY = 0;
       sheetDragging = false;
-      sheetSamples = [{ y: e.touches[0].clientY, t: performance.now() }];
+    }
+
+    const TEXT_SCALE_STEPS = [1.0, 1.18, 1.35];
+
+    function getTextScaleStep() {
+      if (textSizeMultiplier >= 1.25) return 2;
+      if (textSizeMultiplier > 1.05) return 1;
+      return 0;
+    }
+
+    function setTextScaleStep(stepIdx, options) {
+      const clamped = Math.max(0, Math.min(2, Number(stepIdx) || 0));
+      triggerHaptic('light');
+      textSizeMultiplier = TEXT_SCALE_STEPS[clamped];
+      safeStorageSet('text_size_multiplier', textSizeMultiplier.toFixed(2));
+      applyTextScale();
+      render();
+      const scalePct = Math.round(textSizeMultiplier * 100);
+      const scaleLabel = scalePct <= 105 ? 'Normal (100%)' : (scalePct <= 125 ? 'Grande (118%)' : 'Maior (135%)');
+      if (activeSheetType === 'exam-options') {
+        const badgeEl = document.getElementById('opt-font-badge');
+        const rangeEl = document.getElementById('opt-font-range');
+        const decEl = document.getElementById('opt-font-dec');
+        const incEl = document.getElementById('opt-font-inc');
+        if (badgeEl) badgeEl.textContent = scaleLabel;
+        if (rangeEl && rangeEl.value !== String(clamped)) rangeEl.value = String(clamped);
+        if (decEl) decEl.disabled = (clamped === 0);
+        if (incEl) incEl.disabled = (clamped === 2);
+      }
+      if (options && options.focusId) {
+        let nextFocusId = options.focusId;
+        if (nextFocusId === 'opt-font-dec' && clamped === 0) nextFocusId = 'opt-font-range';
+        if (nextFocusId === 'opt-font-inc' && clamped === 2) nextFocusId = 'opt-font-range';
+        const rangeEl = document.getElementById('opt-font-range');
+        if (nextFocusId !== 'opt-font-range' || document.activeElement !== rangeEl) {
+          focusAfterRender(nextFocusId);
+        }
+      }
+      announce('Tamanho do texto: ' + scalePct + '%');
     }
 
     function handleSheetTouchMove(e) {
@@ -2801,22 +3075,27 @@
       const overlay = document.getElementById('sheet-modal');
       const card = overlay ? overlay.querySelector('.sheet-card') : null;
       if (!card) return;
-      const rawDelta = e.touches[0].clientY - sheetTouchStartY;
+      const curY = e.touches[0].clientY;
+      const now = performance.now();
+      const dt = now - sheetLastTouchTime;
+      if (dt > 0) {
+        sheetVelocityY = (curY - sheetLastTouchY) / dt;
+      }
+      sheetLastTouchY = curY;
+      sheetLastTouchTime = now;
+      const rawDelta = curY - sheetTouchStartY;
       if (!sheetDragAtTop && rawDelta > 0) return;
       if (!sheetDragging && Math.abs(rawDelta - sheetCurrentY) < 6) return;
       sheetDragging = true;
       card.classList.add('is-dragging');
       const height = Math.max(card.offsetHeight || 360, 200);
-      const nextY = rawDelta < 0 ? rubberband(rawDelta, height, 0.35) : rawDelta;
+      const nextY = rawDelta < 0 ? rawDelta * 0.18 : rawDelta;
       sheetCurrentY = nextY;
       card.style.transform = 'translateY(' + nextY.toFixed(2) + 'px)';
       if (overlay) {
-        const progress = Math.max(0, Math.min(1, nextY / height));
-        overlay.style.opacity = String(1 - progress * 0.55);
+        const progress = Math.max(0, Math.min(1, Math.max(0, nextY) / height));
+        overlay.style.opacity = String(1 - progress * 0.45);
       }
-      const now = performance.now();
-      sheetSamples.push({ y: e.touches[0].clientY, t: now });
-      if (sheetSamples.length > 5) sheetSamples.shift();
       if (rawDelta > 0 && e.cancelable) e.preventDefault();
     }
 
@@ -2827,26 +3106,31 @@
       if (card) card.classList.remove('is-dragging');
       if (!sheetDragging) {
         const deltaY = e.changedTouches[0].clientY - sheetTouchStartY;
-        if (deltaY > 70 && isSheetAtTop(card)) closeSheet();
+        if (sheetDragAtTop && deltaY > 72 && isSheetAtTop(card)) closeSheet();
         return;
       }
       sheetDragging = false;
-      let releaseVel = 0;
-      if (sheetSamples.length >= 2) {
-        const first = sheetSamples[0];
-        const last = sheetSamples[sheetSamples.length - 1];
-        const dt = (last.t - first.t) / 1000;
-        if (dt > 0.005) releaseVel = (last.y - first.y) / dt;
-      }
-      const height = Math.max((card && card.offsetHeight) || 360, 200);
-      const projectedY = sheetCurrentY + projectVelocity(releaseVel, 0.992);
-      if (projectedY > Math.min(130, height * 0.34)) {
-        closeSheet(undefined, releaseVel);
+      const isFastFlick = sheetDragAtTop && sheetVelocityY > 0.65 && sheetCurrentY > 28;
+      if (sheetCurrentY >= 72 || isFastFlick) {
+        closeSheet();
       } else if (card) {
         if (overlay) overlay.style.opacity = '';
         sheetCurrentY = 0;
         card.style.transform = '';
       }
+    }
+
+    function handleSheetTouchCancel() {
+      const overlay = document.getElementById('sheet-modal');
+      const card = overlay ? overlay.querySelector('.sheet-card') : null;
+      sheetDragging = false;
+      sheetCurrentY = 0;
+      sheetVelocityY = 0;
+      if (card) {
+        card.classList.remove('is-dragging');
+        card.style.transform = '';
+      }
+      if (overlay) overlay.style.opacity = '';
     }
 
     // Low-Light Candlelight Mode (Modo Círio)
@@ -2855,13 +3139,11 @@
     function toggleLowLightMode(options) {
       triggerHaptic('light');
       isLowLightMode = !isLowLightMode;
-      try {
-        localStorage.setItem('low_light_mode', isLowLightMode.toString());
-      } catch (e) {}
+      safeStorageSet('low_light_mode', isLowLightMode.toString());
       applyLowLightMode();
       render();
       if (activeSheetType === 'exam-options') {
-        openSheet('exam-options');
+        renderSheetContent('exam-options');
       }
       if (options && options.focusId) {
         focusAfterRender(options.focusId);
@@ -2883,6 +3165,12 @@
 
     function setScreen(screen) {
       const prevScreen = currentScreen;
+      if (prevScreen === 'peace' && screen !== 'peace') {
+        persistPostConfessionFields();
+      }
+      if (prevScreen === 'home' && screen !== 'home') {
+        homeReminderExpanded = false;
+      }
       if (prevScreen === 'confession' && screen !== 'confession') {
         releaseConfessionWakeLock();
       }
@@ -2893,6 +3181,7 @@
       }
       currentScreen = screen;
       if (currentScreen === 'confession') {
+        if (prevScreen !== 'confession') confessionGuideOpen = null;
         requestConfessionWakeLock();
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -2900,13 +3189,67 @@
       checkInstallBanner();
     }
 
+    // Pull-to-Focus Search (Bear 1841361384) when scrolled to top of Exam
+    let pullSearchStartX = 0;
+    let pullSearchStartY = 0;
+    let pullSearchActive = false;
+    function resetPullSearch() {
+      pullSearchActive = false;
+      const hint = document.getElementById('pull-search-hint');
+      if (hint) hint.classList.remove('is-pulling');
+    }
+    window.addEventListener('touchstart', (e) => {
+      if (currentScreen !== 'exam' || activeSheetType || isShieldActive) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      if (['INPUT', 'TEXTAREA'].includes(e.target && e.target.tagName)) return;
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('.exam-sidebar-categories')) return;
+      if (window.scrollY <= 2) {
+        pullSearchStartX = e.touches[0].clientX;
+        pullSearchStartY = e.touches[0].clientY;
+        pullSearchActive = true;
+      }
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!pullSearchActive || !e.touches || e.touches.length !== 1) return;
+      const hint = document.getElementById('pull-search-hint');
+      if (!hint) return;
+      const dx = Math.abs(e.touches[0].clientX - pullSearchStartX);
+      const dy = e.touches[0].clientY - pullSearchStartY;
+      if (swipeLockedAxis === 'x' || (dx > 18 && dx >= dy)) {
+        resetPullSearch();
+        return;
+      }
+      if (dy > 36 && dy > dx * 1.5 && window.scrollY <= 2) {
+        hint.classList.add('is-pulling');
+      } else {
+        hint.classList.remove('is-pulling');
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      if (!pullSearchActive) return;
+      pullSearchActive = false;
+      const hint = document.getElementById('pull-search-hint');
+      if (hint && hint.classList.contains('is-pulling')) {
+        hint.classList.remove('is-pulling');
+        const searchEl = document.getElementById('exam-search');
+        if (searchEl) searchEl.focus();
+      }
+    }, { passive: true });
+    window.addEventListener('touchcancel', resetPullSearch, { passive: true });
+
     // Desktop Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       const sheetOpen = document.getElementById('sheet-modal')?.classList.contains('active');
       if (sheetOpen || isShieldActive) {
         if (e.key === 'Escape') {
-          closeSheet();
-          togglePrivacyShield(false);
+          e.preventDefault();
+          if (isShieldActive) {
+            togglePrivacyShield(false);
+          } else if (sheetBackTarget) {
+            handleSheetBack();
+          } else {
+            closeSheet();
+          }
         }
         return;
       }
@@ -2944,10 +3287,14 @@
         } else {
           sel.delete(qId);
           conf.delete(qId);
+          delete draft.notes[qId];
         }
         draft.selected = Array.from(sel);
         draft.confessed = Array.from(conf);
       });
+      if (!willSelect && selectedQuestions.size === 0 && customSins.length === 0 && Object.keys(questionNotes).length === 0) {
+        safeStorageRemove('confession_draft');
+      }
       render();
       focusAfterRender('q-' + qId);
       const total = selectedQuestions.size + customSins.length;
@@ -2965,11 +3312,16 @@
       const curr = (questionNotes[qId] || '').trim();
       const prefixPattern = /^(1x|2x|3x|Várias vezes)(\s*—\s*)?/;
       const rest = curr.replace(prefixPattern, '').trim();
-      const nextNote = (curr.startsWith(freq) && (!rest || curr === freq))
+      const hasSamePrefix = curr === freq || curr.startsWith(freq + ' —');
+      const nextNote = hasSamePrefix
         ? rest
         : (rest ? freq + ' — ' + rest : freq);
       applyDraftPatch(draft => {
-        draft.notes[qId] = nextNote;
+        if (nextNote) {
+          draft.notes[qId] = nextNote;
+        } else {
+          delete draft.notes[qId];
+        }
       });
       render();
       focusAfterRender('freq-' + qId + '-' + freq);
@@ -3008,7 +3360,10 @@
       const breveBtn = document.querySelector('[data-focus-id="contrition-breve"]');
       const tradBtn = document.querySelector('[data-focus-id="contrition-tradicional"]');
       if (textEl && breveBtn && tradBtn) {
+        textEl.classList.remove('conf-crossfade');
+        void textEl.offsetWidth;
         textEl.textContent = '“' + (CONTRITION_FORMULAS[formula] || CONTRITION_FORMULAS.breve) + '”';
+        textEl.classList.add('conf-crossfade');
         breveBtn.classList.toggle('active', formula === 'breve');
         breveBtn.setAttribute('aria-pressed', String(formula === 'breve'));
         tradBtn.classList.toggle('active', formula === 'tradicional');
@@ -3117,20 +3472,103 @@
       announce(willConfess ? 'Item marcado como declarado.' : 'Item desmarcado.');
     }
 
-    function openSheet(type) {
+    let sheetMorphAnim = null;
+    let sheetBackTarget = null;
+    let sheetBackLabel = '‹ Voltar';
+
+    function handleSheetBack() {
+      if (!sheetBackTarget) return;
+      const target = sheetBackTarget;
+      sheetBackTarget = null;
+      morphSheetTo(target);
+    }
+
+    function morphSheetTo(nextType, opts) {
+      const morphInner = document.getElementById('morph-sheet-inner');
+      if (!morphInner) {
+        openSheet(nextType, opts);
+        return;
+      }
+      const cardEl = document.querySelector('#sheet-modal .sheet-card');
+      if (cardEl) cardEl.scrollTop = 0;
+      const startHeight = morphInner.offsetHeight;
+      if (sheetMorphAnim && typeof sheetMorphAnim.cancel === 'function') {
+        sheetMorphAnim.cancel();
+        sheetMorphAnim = null;
+      }
+      renderSheetContent(nextType, opts);
+      if (!prefersReducedMotion() && typeof morphInner.animate === 'function' && startHeight > 0) {
+        const endHeight = morphInner.scrollHeight;
+        if (Math.abs(endHeight - startHeight) > 2) {
+          morphInner.style.overflow = 'clip';
+          sheetMorphAnim = morphInner.animate(
+            [{ height: startHeight + 'px' }, { height: endHeight + 'px' }],
+            { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          sheetMorphAnim.onfinish = () => {
+            morphInner.style.overflow = '';
+            sheetMorphAnim = null;
+          };
+          sheetMorphAnim.oncancel = () => {
+            morphInner.style.overflow = '';
+            sheetMorphAnim = null;
+          };
+        }
+      }
+      const firstFocusable = morphInner.querySelector('input:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])');
+      if (firstFocusable) firstFocusable.focus({ preventScroll: true });
+    }
+
+    function openSheet(type, opts) {
       const overlay = document.getElementById('sheet-modal');
       const content = document.getElementById('sheet-content');
       if (!overlay.classList.contains('active')) {
-        lastTriggerEl = document.activeElement;
+        sheetTriggerEl = document.activeElement;
       }
+      renderSheetContent(type, opts);
+      if (sheetHideTimer) {
+        clearTimeout(sheetHideTimer);
+        sheetHideTimer = null;
+      }
+      const cardEl = overlay.querySelector('.sheet-card');
+      if (cardEl) {
+        sheetCurrentY = 0;
+        cardEl.scrollTop = 0;
+        cardEl.classList.remove('is-dragging');
+        cardEl.style.transform = '';
+      }
+      overlay.style.opacity = '';
+      overlay.style.display = 'flex';
+      void overlay.offsetWidth;
+      overlay.classList.add('active');
+      syncOverlayState();
+      const firstFocusable = content.querySelector('input:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])');
+      if (firstFocusable) setTimeout(() => {
+        if (overlay.classList.contains('active')) firstFocusable.focus({ preventScroll: true });
+      }, 280);
+    }
+
+    function renderSheetContent(type, opts) {
+      const content = document.getElementById('sheet-content');
+      const backBtn = document.getElementById('sheet-back');
       activeSheetType = type;
+      if (opts && opts.backTarget) {
+        sheetBackTarget = opts.backTarget;
+        sheetBackLabel = opts.backLabel || '‹ Voltar';
+      } else if (!opts || opts.keepBack !== true) {
+        sheetBackTarget = null;
+      }
+      if (backBtn) {
+        backBtn.style.display = sheetBackTarget ? 'inline-flex' : 'none';
+        backBtn.textContent = sheetBackLabel;
+      }
 
       if (type === 'steps') {
         const rawSteps = CATALOG.confessionGuide;
         const steps = Array.isArray(rawSteps) ? rawSteps : (rawSteps.conditions || []);
         content.innerHTML = `
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">GUIA DO PENITENTE</div>
+            <div class="rubric">Guia do Penitente</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Os 5 Passos da Boa Confissão</div>
           </div>
           <div style="max-height: 68vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;">
@@ -3157,14 +3595,14 @@
       } else if (type === 'prayers') {
         content.innerHTML = `
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">LITURGIA TRADICIONAL</div>
+            <div class="rubric">Liturgia tradicional</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Orações do Breviário</div>
             <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 3px;">Orações da Igreja para preparação e recolhimento</div>
           </div>
           <div class="sheet-scroll-fade" style="max-height: 60vh; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 14px;">
             ${CATALOG.prayers.map(p => `
               <div class="card" style="margin: 0; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle);">
-                <div class="rubric" style="color: var(--gold);">${p.title.toUpperCase()}</div>
+                <div class="rubric" style="color: var(--gold);">${escapeHtml(p.title)}</div>
                 ${p.subtitle ? `<div style="font-size: 12px; color: var(--ink-secondary); margin-bottom: 6px;">${p.subtitle}</div>` : ''}
                 <div class="prayer-text">${p.body}</div>
               </div>
@@ -3175,21 +3613,24 @@
       } else if (type === 'exam-options') {
         const scalePct = Math.round(textSizeMultiplier * 100);
         const scaleLabel = scalePct <= 105 ? 'Normal (100%)' : (scalePct <= 125 ? 'Grande (118%)' : 'Maior (135%)');
+        const scaleStep = getTextScaleStep();
         content.innerHTML = `
-          <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">PREFERÊNCIAS & GUIA</div>
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div class="rubric">Preferências e guia</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Opções de Leitura</div>
           </div>
           <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-            <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-font" onclick="adjustFontSize(undefined, { focusId: 'opt-font' })">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                <div>
-                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Tamanho do texto (A±)</div>
-                  <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Atual: ${scaleLabel}</div>
-                </div>
-                <span class="nav-badge">Alterar</span>
+            <div class="card" style="margin: 0; padding: 12px 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-size: calc(14px * var(--text-scale, 1)); font-weight: 600;">Tamanho do texto</span>
+                <span id="opt-font-badge" class="nav-badge">${scaleLabel}</span>
               </div>
-            </button>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <button type="button" id="opt-font-dec" data-focus-id="opt-font-dec" class="nav-btn" style="min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid var(--border-subtle);" aria-label="Diminuir texto" onclick="setTextScaleStep(getTextScaleStep() - 1, { focusId: 'opt-font-dec' })" ${scaleStep === 0 ? 'disabled' : ''}>A-</button>
+                <input type="range" id="opt-font-range" data-focus-id="opt-font-range" min="0" max="2" step="1" value="${scaleStep}" aria-label="Escala de leitura" style="flex: 1; accent-color: var(--gold); min-height: 44px; cursor: pointer;" oninput="setTextScaleStep(this.value, { focusId: 'opt-font-range' })" />
+                <button type="button" id="opt-font-inc" data-focus-id="opt-font-inc" class="nav-btn" style="min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid var(--border-subtle);" aria-label="Aumentar texto" onclick="setTextScaleStep(getTextScaleStep() + 1, { focusId: 'opt-font-inc' })" ${scaleStep === 2 ? 'disabled' : ''}>A+</button>
+              </div>
+            </div>
             <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-cirio" aria-pressed="${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'opt-cirio' })">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
@@ -3197,6 +3638,15 @@
                   <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Reduz o brilho para igrejas escuras</div>
                 </div>
                 <span class="nav-badge" style="${isLowLightMode ? 'border-color: var(--gold-border); color: var(--gold);' : ''}">${isLowLightMode ? 'Ativado' : 'Desativado'}</span>
+              </div>
+            </button>
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" data-focus-id="opt-shield-mode" onclick="setPrivacyShieldMode(privacyShieldMode === 'psalm22' ? 'cross' : 'psalm22')">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                  <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Aparência do escudo</div>
+                  <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Escolha Cruz tradicional ou Salmo 22 discreto</div>
+                </div>
+                <span id="opt-shield-mode-badge" class="nav-badge">${privacyShieldMode === 'psalm22' ? 'Salmo 22' : 'Cruz'}</span>
               </div>
             </button>
             <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="closeSheet(); togglePrivacyShield(true);">
@@ -3208,7 +3658,7 @@
                 <span class="icon-inline">${ICONS.shield}</span>
               </div>
             </button>
-            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="openSheet('privacy')">
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="morphSheetTo('privacy', { backTarget: 'exam-options', backLabel: '‹ Opções' })">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
                   <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Privacidade e dados</div>
@@ -3218,10 +3668,10 @@
               </div>
             </button>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-              <button type="button" class="btn-secondary" onclick="openSheet('steps')">Os 5 Passos</button>
-              <button type="button" class="btn-secondary" onclick="openSheet('prayers')">Orações</button>
+              <button type="button" class="btn-secondary" onclick="morphSheetTo('steps', { backTarget: 'exam-options', backLabel: '‹ Opções' })">Os 5 Passos</button>
+              <button type="button" class="btn-secondary" onclick="morphSheetTo('prayers', { backTarget: 'exam-options', backLabel: '‹ Opções' })">Orações</button>
             </div>
-            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="shareApp()">
+            <button type="button" class="card card-interactive card-btn" style="margin: 0;" onclick="morphSheetTo('share', { backTarget: 'exam-options', backLabel: '‹ Opções' })">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                 <div>
                   <div style="font-size: calc(14.5px * var(--text-scale, 1)); font-weight: 600;">Compartilhar aplicativo</div>
@@ -3236,26 +3686,54 @@
       } else if (type === 'share') {
         const waText = encodeURIComponent('Guia católico de exame de consciência, 100% offline e sigiloso: ' + APP_SHARE_URL);
         content.innerHTML = `
-          <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">COMPARTILHAR</div>
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div class="rubric">Compartilhar</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Enviar o Aplicativo</div>
             <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 4px;">Gratuito, sem anúncios e 100% offline</div>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-            <input type="text" readonly class="search-input" style="padding-left: 14px; padding-right: 14px; font-size: 13px;" aria-label="Link do aplicativo" value="${APP_SHARE_URL}" onclick="this.select()" />
-            <button type="button" id="copy-share-btn" class="btn-primary" onclick="copyShareLink()">Copiar link</button>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
+            <button type="button" id="copy-share-btn" class="btn-primary" onclick="copyShareLink()">Copiar link do aplicativo</button>
+            ${typeof navigator !== 'undefined' && typeof navigator.share === 'function' ? `<button type="button" class="btn-secondary" onclick="shareApp(true)">Mais opções do aparelho…</button>` : ''}
+            <button type="button" class="btn-secondary" onclick="morphSheetTo('share-message', { backTarget: 'share', backLabel: '‹ Voltar' })">Mensagem pronta (WhatsApp)</button>
+            <button type="button" class="btn-secondary" onclick="morphSheetTo('share-qr', { backTarget: 'share', backLabel: '‹ Voltar' })">QR Code para a paróquia</button>
             <a href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration: none; min-height: 44px;">
               ${ICONS.share}
-              <span>Enviar no WhatsApp</span>
+              <span>Abrir direto no WhatsApp</span>
             </a>
           </div>
-          <button type="button" class="btn-secondary" onclick="closeSheet()">Fechar</button>
+        `;
+      } else if (type === 'share-message') {
+        content.innerHTML = `
+          <div style="text-align: center; margin-bottom: 12px;">
+            <div class="rubric">Compartilhar</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Mensagem pronta</div>
+          </div>
+          <div class="card" style="margin-bottom: 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink-secondary);">
+            Recomendo este Exame de Consciência católico para preparar a Confissão. Gratuito, offline e apaga tudo ao confirmar a absolvição: <span style="color: var(--ink-primary);">${APP_SHARE_URL}</span>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="handleSheetBack()">Voltar</button>
+            <button type="button" class="btn-primary" style="flex: 1;" onclick="copyShareMessage()">Copiar texto</button>
+          </div>
+        `;
+      } else if (type === 'share-qr') {
+        content.innerHTML = `
+          <div style="text-align: center; margin-bottom: 12px;">
+            <div class="rubric">Paróquia</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">QR Code offline</div>
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 4px;">Aponte a câmera para abrir no celular</div>
+          </div>
+          <div style="margin-bottom: 14px;">${PARISH_QR_SVG}</div>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-secondary" style="flex: 1;" onclick="handleSheetBack()">Voltar</button>
+            <button type="button" class="btn-primary" style="flex: 1;" onclick="closeSheet()">Concluir</button>
+          </div>
         `;
       } else if (type === 'category-index') {
         const getCatCountLocal = (c) => c.questions.reduce((acc, q) => acc + (selectedQuestions.has(q.id) ? 1 : 0), 0);
         content.innerHTML = `
           <div style="text-align: center; margin-bottom: 14px;">
-            <div class="rubric">ÍNDICE DO EXAME</div>
+            <div class="rubric">Índice do exame</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Etapas e Mandamentos</div>
           </div>
           <div style="max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
@@ -3285,16 +3763,17 @@
         `;
       } else if (type === 'adjust-date') {
         const todayIso = toLocalDateInputValue(new Date());
-        const initialDateVal = lastConfessionDate
-          ? (toLocalDateInputValue(lastConfessionDate) || todayIso)
+        const draftSource = pendingConfessionDateIso || lastConfessionDate;
+        const initialDateVal = draftSource
+          ? (toLocalDateInputValue(draftSource) || todayIso)
           : todayIso;
-        const currentDays = lastConfessionDate ? daysSinceDate(lastConfessionDate) : null;
+        const currentDays = draftSource ? daysSinceDate(draftSource) : null;
         const initialPreview = currentDays === null
           ? 'Hoje (0 dias)'
-          : formatDaysSince(lastConfessionDate);
+          : formatDaysSince(draftSource);
         content.innerHTML = `
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">REGISTRO SACRAMENTAL</div>
+            <div class="rubric">Registro sacramental</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700;">Data da Última Confissão</div>
             <div style="font-size: calc(13px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 4px;">Escolha a data no calendário ou use um atalho</div>
           </div>
@@ -3324,39 +3803,51 @@
             <div id="confession-date-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 6px; text-align: left;">Escolha uma data válida até hoje.</div>
           </div>
           <div style="text-align: left; margin-bottom: 14px;">
-            <button type="button" id="toggle-manual-days-btn" aria-expanded="false" aria-controls="manual-days-section" onclick="toggleManualDaysInput()" style="background: none; border: none; padding: 6px 0; min-height: 44px; font-size: 12.5px; color: var(--ink-secondary); text-decoration: underline; cursor: pointer; font-family: inherit;">Ou informar em dias</button>
-            <div id="manual-days-section" style="display: none; margin-top: 6px;">
-              <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 8px;">Quantidade exata de dias:</div>
-              <div style="display: flex; gap: 8px;">
-                <input
-                  type="number"
-                  id="manual-days-input"
-                  aria-label="Quantidade exata de dias desde a última confissão"
-                  class="search-input"
-                  style="padding-left: 14px;"
-                  min="0"
-                  max="36500"
-                  step="1"
-                  inputmode="numeric"
-                  placeholder="Ex: 19"
-                  value="${currentDays === null ? '' : currentDays}"
-                  oninput="onManualDaysInput()"
-                  onkeydown="if(event.key==='Enter'){submitManualDays();}"
-                />
-                <button type="button" class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
-              </div>
-              <div id="manual-days-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 8px; text-align: left;">Informe um número inteiro de 0 a 36500 dias.</div>
-            </div>
+            <button type="button" id="toggle-manual-days-btn" onclick="morphSheetTo('manual-days', { backTarget: 'adjust-date', backLabel: '‹ Data' })" style="background: none; border: none; padding: 6px 0; min-height: 44px; font-size: 12.5px; color: var(--ink-secondary); text-decoration: underline; cursor: pointer; font-family: inherit;">Ou informar em dias</button>
           </div>
           <div style="display: flex; gap: 10px;">
             <button type="button" class="btn-secondary" style="flex: 1;" onclick="clearConfessionDate()">Limpar registro</button>
             <button type="button" class="btn-secondary" style="flex: 1;" onclick="closeSheet()">Cancelar</button>
           </div>
         `;
+      } else if (type === 'manual-days') {
+        const draftSource = pendingConfessionDateIso || lastConfessionDate;
+        const currentDays = draftSource ? daysSinceDate(draftSource) : null;
+        const initialManualPreview = currentDays === null ? '' : (currentDays === 0 ? 'Hoje (0 dias)' : formatDaysSince(draftSource));
+        content.innerHTML = `
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div class="rubric">Registro sacramental</div>
+            <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(17px * var(--text-scale, 1)); font-weight: 700;">Informar em dias</div>
+          </div>
+          <div id="manual-days-section" style="margin-bottom: 16px;">
+            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 8px; text-align: left;">Quantidade exata de dias desde a última confissão:</div>
+            <div style="display: flex; gap: 8px;">
+              <input
+                type="number"
+                id="manual-days-input"
+                aria-label="Quantidade exata de dias desde a última confissão"
+                class="search-input"
+                style="padding-left: 14px;"
+                min="0"
+                max="36500"
+                step="1"
+                inputmode="numeric"
+                placeholder="Ex: 19"
+                value="${currentDays === null ? '' : currentDays}"
+                oninput="onManualDaysInput()"
+                onkeydown="if(event.key==='Enter'){submitManualDays();}"
+              />
+              <button type="button" class="btn-primary" style="width: auto; padding: 0 18px; font-size: 13px; white-space: nowrap;" onclick="submitManualDays()">Salvar</button>
+            </div>
+            <div id="manual-days-preview" aria-live="polite" style="font-size: calc(13px * var(--text-scale, 1)); font-weight: 600; color: var(--gold); margin-top: 8px; text-align: left;">${initialManualPreview}</div>
+            <div id="manual-days-error" style="display: none; font-size: 12px; color: var(--danger-strong); margin-top: 8px; text-align: left;">Informe um número inteiro de 0 a 36500 dias.</div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="handleSheetBack()">Voltar</button>
+        `;
       } else if (type === 'clear-draft') {
         content.innerHTML = `
           <div style="text-align: center; margin-bottom: 18px;">
-            <div class="rubric">REINICIAR EXAME</div>
+            <div class="rubric">Reiniciar exame</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; margin-bottom: 6px;">Limpar rascunho atual?</div>
             <div style="font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
               Isso apagará os pecados marcados e anotações deste preparo sem registrar uma nova confissão.
@@ -3370,17 +3861,17 @@
       } else if (type === 'privacy') {
         content.innerHTML = `
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">TRANSPARÊNCIA & SIGILO</div>
+            <div class="rubric">Transparência e sigilo</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700; color: var(--ink-primary);">Privacidade e Dados</div>
           </div>
           <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.55;">
             <div class="card" style="margin: 0; padding: 12px 14px;">
               <strong style="color: var(--ink-primary);">Seus pecados ficam só neste aparelho.</strong><br>
-              Faltas marcadas, notas e a data da última confissão ficam salvos apenas no navegador do seu celular. Não há login, nem banco de dados com conteúdo do exame.
+              Faltas marcadas, notas, preferências de leitura (incluindo o modo do escudo) e a data da última confissão ficam salvos apenas no navegador do seu celular. Não há login, nem banco de dados com conteúdo do exame.
             </div>
             <div class="card" style="margin: 0; padding: 12px 14px;">
-              <strong style="color: var(--ink-primary);">Destruição após a absolvição.</strong><br>
-              Ao confirmar a absolvição, toda a lista, notas e o estado de "Desfazer" são apagados imediatamente da memória local e de outras abas abertas.
+              <strong style="color: var(--ink-primary);">Destruição após a absolvição e lembrete opcional.</strong><br>
+              Ao confirmar a absolvição, toda a lista, notas, estado de "Desfazer" e eventual lembrete anterior são apagados imediatamente da memória local e de outras abas. Se você optar por registrar uma penitência ou propósito pós-confissão, ele fica salvo localmente (recolhido na tela inicial) até você marcar "Penitência cumprida".
             </div>
             <div class="card" style="margin: 0; padding: 12px 14px;">
               <strong style="color: var(--ink-primary);">Contagem anônima de aparelhos únicos.</strong><br>
@@ -3393,10 +3884,10 @@
         const unconfessedCount = countUnconfessedItems();
         content.innerHTML = `
           <div style="text-align: center; margin-bottom: 18px;">
-            <div class="rubric">SACRAMENTO DA PENITÊNCIA</div>
+            <div class="rubric">Sacramento da Penitência</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(19px * var(--text-scale, 1)); font-weight: 700; margin-bottom: 6px;">Receber a Absolvição?</div>
             <div style="font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary); line-height: 1.5; padding: 0 8px;">
-              O sacerdote concedeu a absolvição sacramental? Seus pecados e anotações serão destruídos da memória, preservando apenas a data de hoje.
+              O sacerdote concedeu a absolvição sacramental? Seus pecados, anotações e eventual lembrete anterior serão destruídos da memória, preservando apenas a data de hoje.
             </div>
             ${unconfessedCount > 0 ? `
               <div class="card" style="margin-top: 12px; margin-bottom: 0; padding: 10px 12px; border-color: var(--gold-border); background: var(--gold-soft); font-size: 12.5px; color: var(--ink-primary);">
@@ -3412,17 +3903,17 @@
       } else if (type === 'install-guide') {
         content.innerHTML = `
           <div style="text-align: center; margin-bottom: 16px;">
-            <div class="rubric">TELA INICIAL & OFFLINE</div>
+            <div class="rubric">Tela inicial e offline</div>
             <div id="sheet-title" style="font-family: var(--font-display); font-size: calc(18px * var(--text-scale, 1)); font-weight: 700;">Instalar na Tela Inicial</div>
             <div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--ink-secondary); margin-top: 3px;">Use em tela cheia, sem barra do navegador e 100% offline</div>
           </div>
 
           <!-- Tabs iOS / Android -->
           <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 16px;">
-            <button type="button" class="pill-cat ${currentInstallOS === 'ios' ? 'active' : ''}" onclick="openInstallGuide('ios')">
+            <button type="button" data-focus-id="install-tab-ios" aria-pressed="${currentInstallOS === 'ios'}" class="pill-cat ${currentInstallOS === 'ios' ? 'active' : ''}" onclick="openInstallGuide('ios')">
               iPhone (Safari)
             </button>
-            <button type="button" class="pill-cat ${currentInstallOS === 'android' ? 'active' : ''}" onclick="openInstallGuide('android')">
+            <button type="button" data-focus-id="install-tab-android" aria-pressed="${currentInstallOS === 'android'}" class="pill-cat ${currentInstallOS === 'android' ? 'active' : ''}" onclick="openInstallGuide('android')">
               Android (Chrome)
             </button>
           </div>
@@ -3484,39 +3975,20 @@
           <button type="button" class="btn-primary" onclick="closeSheet()">Compreendi</button>
         `;
       }
-
-      if (sheetHideTimer) {
-        clearTimeout(sheetHideTimer);
-        sheetHideTimer = null;
-      }
-      const cardEl = overlay.querySelector('.sheet-card');
-      if (cardEl) {
-        cancelSheetSpring();
-        sheetCurrentY = 0;
-        cardEl.classList.remove('is-dragging');
-        cardEl.style.transform = '';
-      }
-      overlay.style.opacity = '';
-      overlay.style.display = 'flex';
-      void overlay.offsetHeight;
-      overlay.classList.add('active');
-      syncOverlayState();
-      const firstFocusable = content.querySelector('input, button');
-      if (firstFocusable) setTimeout(() => {
-        if (overlay.classList.contains('active')) firstFocusable.focus({ preventScroll: true });
-      }, 280);
     }
 
-    function closeSheet(evt, releaseVelocity) {
+    let pendingConfessionDateIso = null;
+
+    function closeSheet(evt) {
       const modal = document.getElementById('sheet-modal');
       activeSheetType = null;
+      pendingConfessionDateIso = null;
       if (!modal || !modal.classList.contains('active')) return;
       modal.classList.remove('active');
       modal.style.opacity = '';
       syncOverlayState();
       const cardEl = modal.querySelector('.sheet-card');
       if (cardEl) {
-        cancelSheetSpring();
         cardEl.classList.remove('is-dragging');
         cardEl.style.transform = '';
       }
@@ -3535,10 +4007,10 @@
       } else {
         finishClose();
       }
-      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
-        lastTriggerEl.focus();
+      if (sheetTriggerEl && typeof sheetTriggerEl.focus === 'function') {
+        sheetTriggerEl.focus();
       }
-      lastTriggerEl = null;
+      sheetTriggerEl = null;
     }
 
     function updateConfessionChipsHighlight(activeDays) {
@@ -3555,7 +4027,6 @@
       const dateInput = document.getElementById('confession-date-input');
       const preview = document.getElementById('confession-date-preview');
       const err = document.getElementById('confession-date-error');
-      const daysInput = document.getElementById('manual-days-input');
       if (!dateInput) return;
       const parsed = parseLocalDateInput(dateInput.value);
       const todayParts = getLocalDateParts(new Date());
@@ -3563,49 +4034,42 @@
       if (!parsed || parsed.getTime() > todayNoon.getTime()) {
         if (err) err.style.display = 'block';
         if (preview) preview.textContent = '';
+        pendingConfessionDateIso = null;
         updateConfessionChipsHighlight(null);
         return;
       }
       if (err) err.style.display = 'none';
+      const iso = parsed.toISOString();
+      pendingConfessionDateIso = iso;
       const days = daysSinceDate(parsed);
       if (preview) {
-        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(parsed.toISOString());
+        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(iso);
       }
-      if (daysInput) daysInput.value = String(days);
       updateConfessionChipsHighlight(days);
     }
 
     function onManualDaysInput() {
       const daysInput = document.getElementById('manual-days-input');
-      const dateInput = document.getElementById('confession-date-input');
-      const preview = document.getElementById('confession-date-preview');
+      const preview = document.getElementById('manual-days-preview');
       const err = document.getElementById('manual-days-error');
       if (!daysInput) return;
       const raw = (daysInput.value || '').trim();
-      if (!/^\d+$/.test(raw)) return;
+      if (!/^\d+$/.test(raw)) {
+        if (preview) preview.textContent = '';
+        return;
+      }
       const days = Number(raw);
-      if (days < 0 || days > 36500) return;
+      if (days < 0 || days > 36500) {
+        if (preview) preview.textContent = '';
+        return;
+      }
       if (err) err.style.display = 'none';
       const now = new Date();
       const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, 12, 0, 0, 0);
-      if (dateInput) dateInput.value = toLocalDateInputValue(target);
+      const iso = target.toISOString();
+      pendingConfessionDateIso = iso;
       if (preview) {
-        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(target.toISOString());
-      }
-      updateConfessionChipsHighlight(days);
-    }
-
-    function toggleManualDaysInput() {
-      const section = document.getElementById('manual-days-section');
-      const btn = document.getElementById('toggle-manual-days-btn');
-      if (!section || !btn) return;
-      const isOpen = section.style.display !== 'none';
-      section.style.display = isOpen ? 'none' : 'block';
-      btn.setAttribute('aria-expanded', String(!isOpen));
-      btn.textContent = isOpen ? 'Ou informar em dias' : 'Ocultar campo de dias';
-      if (!isOpen) {
-        const input = document.getElementById('manual-days-input');
-        if (input) input.focus();
+        preview.textContent = days === 0 ? 'Hoje (0 dias)' : formatDaysSince(iso);
       }
     }
 
@@ -3617,8 +4081,9 @@
         localDate.getDate(),
         12, 0, 0, 0
       ).toISOString();
+      pendingConfessionDateIso = null;
       lastConfessionDate = iso;
-      localStorage.setItem('last_confession_date', iso);
+      safeStorageSet('last_confession_date', iso);
       closeSheet();
       render();
     }
@@ -3667,11 +4132,15 @@
       render();
     }
 
+    let justAbsolved = false;
+
     function confirmAbsolution() {
       triggerHaptic('sacred');
       closeSheet();
       clearUndoState();
       pendingCustomSinText = '';
+      homeReminderExpanded = false;
+      confessionGuideOpen = null;
       selectedQuestions.clear();
       questionNotes = {};
       customSins = [];
@@ -3679,9 +4148,11 @@
       try {
         localStorage.removeItem('confession_draft');
       } catch (e) {}
+      safeStorageRemove('post_confession_reminder');
       const now = new Date().toISOString();
       lastConfessionDate = now;
       safeStorageSet('last_confession_date', now);
+      justAbsolved = true;
       setScreen('peace');
     }
 
@@ -3796,7 +4267,7 @@
       return `
         ${searchQuery ? `
           <div style="margin-bottom: 14px;">
-            <div class="rubric">RESULTADOS DA BUSCA (${totalFound})</div>
+            <div class="rubric">Resultados da busca (${totalFound})</div>
             <div style="font-size: calc(13.5px * var(--text-scale, 1)); color: var(--ink-secondary);">Exibindo faltas encontradas para “${escapeHtml(searchQuery)}”</div>
           </div>
           ${totalFound === 0 ? `
@@ -3809,7 +4280,7 @@
             const note = questionNotes[cs.id] || '';
             return `
               <div class="card card-highlighted">
-                <div class="rubric" style="color: var(--gold); margin-bottom: 6px;">FALTA PESSOAL</div>
+                <div class="rubric" style="color: var(--gold); margin-bottom: 6px;">Falta pessoal</div>
                 <div class="body-text">• ${escapeHtml(cs.text)}</div>
                 ${note ? `<div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--gold); margin-top: 6px; font-style: italic;">Nota: ${escapeHtml(note)}</div>` : ''}
               </div>
@@ -3824,7 +4295,7 @@
           const note = questionNotes[q.id] || '';
           return `
             <div class="card ${isChecked ? 'card-highlighted' : ''}">
-              ${q.categoryTitle ? `<div class="rubric" style="color: var(--gold); margin-bottom: 6px;">${q.categoryTitle.toUpperCase()}</div>` : ''}
+              ${q.categoryTitle ? `<div class="rubric" style="color: var(--gold); margin-bottom: 6px;">${escapeHtml(q.categoryTitle)}</div>` : ''}
               <button type="button" class="question-row-btn" data-focus-id="q-${q.id}" role="checkbox" aria-checked="${isChecked}" onclick="toggleQuestion('${q.id}')">
                 <div class="checkbox ${isChecked ? 'checked' : ''} ${isJustChecked ? 'just-checked' : ''}" aria-hidden="true">${isChecked ? checkIconSvg() : ''}</div>
                 <div style="flex: 1;">
@@ -3851,7 +4322,7 @@
                   <div class="quick-freq-row">
                     <span style="font-size: 12px; color: var(--ink-secondary);">Atalho:</span>
                     ${['1x', '2x', '3x', 'Várias vezes'].map(f => `
-                      <button type="button" data-focus-id="freq-${q.id}-${f}" class="quick-freq-pill ${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('${q.id}', '${f}')">${f}</button>
+                      <button type="button" data-focus-id="freq-${q.id}-${f}" class="quick-freq-pill ${note === f || note.startsWith(f + ' —') ? 'active' : ''}" aria-pressed="${note === f || note.startsWith(f + ' —')}" onclick="setQuickFreq('${q.id}', '${f}')">${f}</button>
                     `).join('')}
                   </div>
                 </div>
@@ -3873,7 +4344,7 @@
 
         <!-- Adicionar Falta Pessoal / Personalizada -->
         <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
-          <div class="rubric" style="color: var(--gold); margin-bottom: 10px;">FALTA PESSOAL / ESPECÍFICA</div>
+          <div class="rubric" style="color: var(--gold); margin-bottom: 10px;">Falta pessoal ou específica</div>
           <div style="display: flex; gap: 8px;">
             <input 
               type="text" 
@@ -3896,7 +4367,7 @@
 
         ${customSins.length > 0 ? `
           <div style="margin-top: 16px;">
-            <div class="rubric" style="color: var(--gold);">SUAS FALTAS PESSOAIS ADICIONADAS (${customSins.length})</div>
+            <div class="rubric" style="color: var(--gold);">Suas faltas pessoais adicionadas (${customSins.length})</div>
             ${customSins.map(cs => {
               const note = questionNotes[cs.id] || '';
               return `
@@ -3919,7 +4390,7 @@
                     <div class="quick-freq-row">
                       <span style="font-size: 12px; color: var(--ink-secondary);">Atalho:</span>
                       ${['1x', '2x', '3x', 'Várias vezes'].map(f => `
-                        <button type="button" data-focus-id="freq-${cs.id}-${f}" class="quick-freq-pill ${note.startsWith(f) ? 'active' : ''}" onclick="setQuickFreq('${cs.id}', '${f}')">${f}</button>
+                        <button type="button" data-focus-id="freq-${cs.id}-${f}" class="quick-freq-pill ${note === f || note.startsWith(f + ' —') ? 'active' : ''}" aria-pressed="${note === f || note.startsWith(f + ' —')}" onclick="setQuickFreq('${cs.id}', '${f}')">${f}</button>
                       `).join('')}
                     </div>
                   </div>
@@ -3929,6 +4400,137 @@
           </div>
         ` : ''}
       `;
+    }
+
+    let activeDockIndex = 0;
+    let dockIndicatorVisible = false;
+
+    function initUtilityDock() {
+      const dock = document.getElementById('utility-dock');
+      const indicator = document.getElementById('dock-indicator');
+      if (!dock || !indicator) return;
+      const buttons = Array.from(dock.querySelectorAll('.dock-btn'));
+      let pointerActive = false;
+      let suppressNextClick = false;
+
+      const moveIndicator = (idx, show) => {
+        if (!show || idx < 0 || !buttons[idx]) {
+          indicator.classList.remove('is-visible');
+          return;
+        }
+        indicator.style.transform = 'translateX(' + (buttons[idx].offsetLeft - 4) + 'px)';
+        indicator.classList.add('is-visible');
+      };
+
+      const indexFromX = (x) => {
+        const r = dock.getBoundingClientRect();
+        const rel = Math.max(0, Math.min(r.width - 1, x - r.left));
+        return Math.min(buttons.length - 1, Math.floor((rel / Math.max(1, r.width)) * buttons.length));
+      };
+
+      const releaseCapture = (pointerId) => {
+        try {
+          if (typeof dock.hasPointerCapture === 'function' && dock.hasPointerCapture(pointerId)) {
+            dock.releasePointerCapture(pointerId);
+          }
+        } catch (err) {}
+      };
+
+      const activate = (idx) => {
+        activeDockIndex = idx;
+        dockIndicatorVisible = true;
+        buttons.forEach((b, i) => b.setAttribute('tabindex', i === idx ? '0' : '-1'));
+        moveIndicator(idx, true);
+        if (idx === 0) togglePrivacyShield(true);
+        else if (idx === 1) adjustFontSize(undefined, { focusId: 'home-font' });
+        else if (idx === 2) toggleLowLightMode({ focusId: 'home-cirio' });
+      };
+
+      if (dockIndicatorVisible && buttons[activeDockIndex]) {
+        moveIndicator(activeDockIndex, true);
+      }
+
+      dock.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        pointerActive = true;
+        try {
+          if (typeof dock.setPointerCapture === 'function' && e.pointerId !== undefined) {
+            dock.setPointerCapture(e.pointerId);
+          }
+        } catch (err) {}
+        const idx = indexFromX(e.clientX);
+        buttons.forEach((b, i) => b.classList.toggle('is-pressing', i === idx));
+        moveIndicator(idx, true);
+      });
+
+      dock.addEventListener('pointermove', (e) => {
+        if (!pointerActive) return;
+        const idx = indexFromX(e.clientX);
+        buttons.forEach((b, i) => b.classList.toggle('is-pressing', i === idx));
+        moveIndicator(idx, true);
+      });
+
+      dock.addEventListener('pointerup', (e) => {
+        if (!pointerActive) return;
+        pointerActive = false;
+        releaseCapture(e.pointerId);
+        buttons.forEach((b) => b.classList.remove('is-pressing'));
+        const r = dock.getBoundingClientRect();
+        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        suppressNextClick = true;
+        setTimeout(() => { suppressNextClick = false; }, 60);
+        if (inside) {
+          activate(indexFromX(e.clientX));
+        } else {
+          dockIndicatorVisible = false;
+          moveIndicator(-1, false);
+        }
+      });
+
+      dock.addEventListener('pointercancel', (e) => {
+        pointerActive = false;
+        releaseCapture(e.pointerId);
+        buttons.forEach((b) => b.classList.remove('is-pressing'));
+        dockIndicatorVisible = false;
+        moveIndicator(-1, false);
+      });
+
+      dock.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        const btn = e.target.closest('.dock-btn');
+        if (!btn) return;
+        const idx = buttons.indexOf(btn);
+        if (idx >= 0) activate(idx);
+      });
+
+      dock.addEventListener('keydown', (e) => {
+        const idx = buttons.indexOf(document.activeElement);
+        if (idx === -1) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+          activeDockIndex = next;
+          dockIndicatorVisible = true;
+          buttons.forEach((b, i) => b.setAttribute('tabindex', i === next ? '0' : '-1'));
+          buttons[next].focus();
+          moveIndicator(next, true);
+        } else if (e.key === 'Home' || e.key === 'End') {
+          e.preventDefault();
+          const target = e.key === 'Home' ? 0 : buttons.length - 1;
+          activeDockIndex = target;
+          dockIndicatorVisible = true;
+          buttons.forEach((b, i) => b.setAttribute('tabindex', i === target ? '0' : '-1'));
+          buttons[target].focus();
+          moveIndicator(target, true);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          activate(idx);
+        }
+      });
     }
 
     function render() {
@@ -3969,9 +4571,33 @@
                     </g>
                   </svg>
                 </div>
-                <h1 class="home-title">Exame de Consciência</h1>
+                <h1 class="home-title hero-title">Exame de Consciência</h1>
                 <p class="home-motto">«Cor contritum et humiliatum, Deus, non despicies»</p>
               </header>
+
+              <!-- Lembrete pós-confissão (recolhido por padrão por sigilo) -->
+              ${(() => {
+                const rem = readPostConfessionReminder();
+                if (!rem) return '';
+                return `
+                  <div class="card" id="home-post-confession-card" style="border-color: var(--gold-border); background: var(--gold-soft); margin-bottom: 12px; padding: 12px 16px;">
+                    <button type="button" data-focus-id="home-reminder-toggle" aria-expanded="${homeReminderExpanded}" onclick="toggleHomeReminder()" style="width: 100%; background: none; border: none; padding: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-family: inherit; color: var(--ink-primary); cursor: pointer;">
+                      <span>
+                        <span class="rubric" style="color: var(--gold); margin-bottom: 2px;">Lembrete pós-confissão</span>
+                        <span style="display: block; font-size: 13px; color: var(--ink-secondary);">${homeReminderExpanded ? 'Toque para ocultar' : 'Tocar para ver'}</span>
+                      </span>
+                      <span class="icon-inline" aria-hidden="true">${ICONS.lock}</span>
+                    </button>
+                    ${homeReminderExpanded ? `
+                      <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gold-border);">
+                        ${rem.penance ? `<div style="font-size: 13.5px; color: var(--ink-primary); margin-bottom: 4px;"><strong>Penitência:</strong> ${escapeHtml(rem.penance)}</div>` : ''}
+                        ${rem.resolution ? `<div style="font-size: 13.5px; color: var(--ink-primary); margin-bottom: 10px;"><strong>Propósito:</strong> ${escapeHtml(rem.resolution)}</div>` : ''}
+                        <button type="button" class="btn-secondary" style="min-height: 44px; font-size: 13px;" onclick="completePostConfessionReminder()">Penitência cumprida</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              })()}
 
               <!-- Última confissão -->
               <button type="button" class="home-date-row" onclick="openSheet('adjust-date')">
@@ -4004,7 +4630,7 @@
               </section>
 
               <!-- Destaque discreto para compartilhamento -->
-              <button type="button" class="home-share-callout" onclick="shareApp()">
+              <button type="button" class="home-share-callout" onclick="openSheet('share')">
                 <span class="home-share-lead">
                   <span class="home-share-icon icon-inline">${ICONS.share}</span>
                   <span>
@@ -4042,30 +4668,32 @@
             <div class="home-thumb-zone">
               ${totalSelected > 0 ? `
                 <button type="button" class="home-draft-btn" onclick="setScreen('confession')">
-                  <span>No confessionário</span>
-                  <span class="home-draft-count">${totalSelected} ${totalSelected === 1 ? 'item' : 'itens'}</span>
+                  <span>No Confessionário</span>
+                  <span class="home-draft-count">${totalSelected} ${totalSelected === 1 ? 'falta' : 'faltas'}</span>
                 </button>
               ` : ''}
               <button type="button" class="home-primary-cta" onclick="setScreen('exam')">
                 <span>${totalSelected > 0 ? 'Continuar exame' : 'Iniciar exame'}</span>
                 <span aria-hidden="true">→</span>
               </button>
-              <nav class="utility-dock" aria-label="Controles rápidos">
-                <button type="button" class="dock-btn" data-focus-id="home-shield" onclick="togglePrivacyShield(true)" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
+              <div class="utility-dock" id="utility-dock" role="toolbar" aria-label="Opções de leitura e privacidade">
+                <div class="dock-indicator" id="dock-indicator" aria-hidden="true"></div>
+                <button type="button" class="dock-btn" data-dock-index="0" data-focus-id="home-shield" tabindex="${activeDockIndex === 0 ? '0' : '-1'}" title="Ocultar tela (Privacidade)" aria-label="Ocultar tela">
                   ${ICONS.shield}
                   <span>Ocultar</span>
                 </button>
-                <button type="button" class="dock-btn ${textSizeMultiplier > 1.05 ? 'nav-btn-active' : ''}" data-focus-id="home-font" onclick="adjustFontSize(undefined, { focusId: 'home-font' })" title="Ajustar tamanho do texto (${Math.round(textSizeMultiplier * 100)}%)" aria-label="Ajustar tamanho do texto, atual ${Math.round(textSizeMultiplier * 100)}%">
+                <button type="button" class="dock-btn ${textSizeMultiplier > 1.05 ? 'nav-btn-active' : ''}" data-dock-index="1" data-focus-id="home-font" tabindex="${activeDockIndex === 1 ? '0' : '-1'}" title="Ajustar tamanho do texto (${Math.round(textSizeMultiplier * 100)}%)" aria-label="Ajustar tamanho do texto, atual ${Math.round(textSizeMultiplier * 100)}%">
                   <span style="font-weight: 600;">${textSizeMultiplier >= 1.25 ? 'A++' : (textSizeMultiplier > 1.05 ? 'A+' : 'A±')}</span>
                 </button>
-                <button type="button" class="dock-btn ${isLowLightMode ? 'nav-btn-active' : ''}" data-focus-id="home-cirio" aria-pressed="${isLowLightMode}" onclick="toggleLowLightMode({ focusId: 'home-cirio' })" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
+                <button type="button" class="dock-btn ${isLowLightMode ? 'nav-btn-active' : ''}" data-dock-index="2" data-focus-id="home-cirio" tabindex="${activeDockIndex === 2 ? '0' : '-1'}" aria-pressed="${isLowLightMode}" title="Alternar Modo Círio (Penumbra)" aria-label="Alternar Modo Círio (Penumbra)">
                   ${ICONS.candle}
                   <span>${isLowLightMode ? 'Claro' : 'Círio'}</span>
                 </button>
-              </nav>
+              </div>
             </div>
           </div>
         `;
+        initUtilityDock();
       } else if (currentScreen === 'exam') {
         const cat = CATALOG.categories[activeCategoryIndex] || CATALOG.categories[0];
         const getCatCount = (c) => c.questions.reduce((acc, q) => acc + (selectedQuestions.has(q.id) ? 1 : 0), 0);
@@ -4081,7 +4709,7 @@
             </div>
           </div>
 
-          <main class="main-content ${screenAnimClass}" ontouchstart="handleTouchStart(event)" ontouchmove="handleTouchMove(event)" ontouchend="handleTouchEnd(event)">
+          <main class="main-content ${screenAnimClass}" ontouchstart="handleTouchStart(event)" ontouchmove="handleTouchMove(event)" ontouchend="handleTouchEnd(event)" ontouchcancel="handleTouchCancel()">
             <div class="exam-desktop-split">
               <!-- Sidebar de Categorias no Desktop -->
               <div class="exam-sidebar-categories">
@@ -4115,7 +4743,9 @@
                     Modo privado detectado: suas seleções permanecem salvas apenas enquanto esta aba estiver aberta.
                   </div>
                 ` : ''}
-                <!-- Barra de Busca Instantânea -->
+
+                <!-- Barra de Busca Instantânea (Bear pull-to-focus) -->
+                <div id="pull-search-hint" class="pull-search-hint" aria-hidden="true">Solte para buscar no exame</div>
                 <div class="search-bar-wrapper">
                   <span class="search-icon">${ICONS.search}</span>
                   <input 
@@ -4139,7 +4769,7 @@
                     <div class="category-progress-meta">
                       <span class="category-progress-text">Etapa ${activeCategoryIndex + 1} de ${CATALOG.categories.length}</span>
                       <span style="font-size: 12px; color: var(--ink-muted);">
-                        ${totalSelected > 0 ? `<span>✓ Salvo neste aparelho</span>` : `<span class="mobile-only-hint">Deslize ‹ › para navegar</span><span class="desktop-only-hint">Atalhos: ← → · / buscar</span>`}
+                        ${totalSelected > 0 ? `<span>✓ Salvo neste aparelho</span>` : `<span class="mobile-only-hint">Deslize ‹ › para navegar</span><span class="desktop-only-hint">Atalhos: ← → ou / buscar</span>`}
                       </span>
                     </div>
                   </div>
@@ -4170,7 +4800,7 @@
           ${totalSelected > 0 ? `
             <div class="floating-bar ${floatBarAppeared ? 'anim-float-bar-in' : ''}">
               <button type="button" class="btn-primary" onclick="setScreen('confession')">
-                <span>No Confessionário (${totalSelected} ${totalSelected === 1 ? 'item' : 'itens'})</span>
+                <span>No Confessionário (${totalSelected} ${totalSelected === 1 ? 'falta' : 'faltas'})</span>
                 <span>→</span>
               </button>
             </div>
@@ -4189,9 +4819,7 @@
           markedList.push({ ...cs, note: questionNotes[cs.id] || '' });
         });
 
-        const openingTimeClause = lastConfessionDate
-          ? 'Minha última confissão foi ' + formatDaysSince(lastConfessionDate).toLowerCase() + '. '
-          : '';
+        const greetingText = buildConfessionalGreeting(lastConfessionDate);
 
         app.innerHTML = `
           <div class="apple-nav">
@@ -4212,18 +4840,18 @@
                 <button type="button" class="pill-cat" style="min-height: 44px; padding: 8px 14px; font-size: 12.5px;" onclick="jumpToContrition()">Ato de Contrição ↓</button>
               ` : ''}
             </div>
-            <!-- Fala de Entrada (Editorial) -->
-            <div style="margin-bottom: 18px;">
-              <div class="rubric" style="margin-bottom: 6px;">FALA DO PENITENTE COM O SACERDOTE</div>
-              <div class="prayer-text">
-                “Abençoai-me, Padre, porque pequei. ${openingTimeClause}Estes são os meus pecados:”
+            <!-- Guia Rápido Colapsável: O que dizer ao entrar no confessionário -->
+            <details class="confession-guide-collapsible" id="confession-saying-guide" ${(confessionGuideOpen === null ? confessedQuestions.size === 0 : confessionGuideOpen) ? 'open' : ''}>
+              <summary onclick="toggleConfessionGuide(!this.parentElement.open)">O que dizer ao entrar no confessionário</summary>
+              <div class="prayer-text" style="margin-top: 8px;">
+                “${escapeHtml(greetingText)}”
               </div>
-            </div>
+            </details>
 
             <div style="display: flex; flex-direction: column; margin: 16px 4px 10px; gap: 10px;">
               <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
                 <div>
-                  <div class="rubric" style="margin-bottom: 2px;">PECADOS A DECLARAR</div>
+                  <div class="rubric" style="margin-bottom: 2px;">Pecados a declarar</div>
                   <div style="font-size: 12px; color: var(--ink-secondary);">Toque no item após declará-lo</div>
                 </div>
                 ${markedList.length > 0 ? (() => {
@@ -4263,8 +4891,8 @@
                   <div style="display: flex; gap: 12px; align-items: flex-start;">
                     <div class="checkbox ${isConfessed ? 'checked' : ''} ${isJustConfessed ? 'just-checked' : ''}" aria-hidden="true">${isConfessed ? checkIconSvg() : ''}</div>
                     <div style="flex: 1;">
-                      <div class="rubric" style="margin-bottom: 2px;">${escapeHtml(item.categoryTitle.toUpperCase())}</div>
-                      <div class="confession-text">${escapeHtml(displayText)}</div>
+                      <div class="rubric" style="margin-bottom: 2px;">${escapeHtml(item.categoryTitle)}</div>
+                      <div class="confession-text ${pendingConfessionCrossfade ? 'conf-crossfade' : ''}">${escapeHtml(displayText)}</div>
                       ${item.id === 'cmd5_q7' ? `<div style="font-size: calc(12px * var(--text-scale, 1)); color: var(--gold); margin-top: 6px; font-weight: 600;">Apoio gratuito 24h: CVV — ligue 188</div>` : ''}
                       ${item.note ? `<div style="font-size: calc(12.5px * var(--text-scale, 1)); color: var(--gold); margin-top: 4px; font-style: italic;">Nota: ${escapeHtml(item.note)}</div>` : ''}
                     </div>
@@ -4275,7 +4903,7 @@
 
             <!-- Conclusão (Editorial) -->
             <div class="editorial-passage-bottom">
-              <div class="rubric" style="margin-bottom: 6px;">AO CONCLUIR A ACUSAÇÃO</div>
+              <div class="rubric" style="margin-bottom: 6px;">Ao concluir a acusação</div>
               <div class="prayer-text">
                 “Destes pecados e de todos os que por fraqueza não me lembro, peço a Deus perdão e a vós, Padre, a penitência e a absolvição.”
               </div>
@@ -4284,7 +4912,7 @@
             <!-- Ato de Contrição -->
             <div id="contrition-section" class="card" style="scroll-margin-top: 76px;">
               <div style="display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 10px; gap: 8px;">
-                <span class="rubric" style="margin-bottom: 0;">ATO DE CONTRIÇÃO</span>
+                <span class="rubric" style="margin-bottom: 0;">Ato de Contrição</span>
                 <div class="segmented-track">
                   <button type="button" data-focus-id="contrition-breve" class="pill-cat ${contritionFormula === 'breve' ? 'active' : ''}" aria-pressed="${contritionFormula === 'breve'}" style="font-size: 13px;" onclick="setContritionFormula('breve')">Breve</button>
                   <button type="button" data-focus-id="contrition-tradicional" class="pill-cat ${contritionFormula === 'tradicional' ? 'active' : ''}" aria-pressed="${contritionFormula === 'tradicional'}" style="font-size: 13px;" onclick="setContritionFormula('tradicional')">Tradicional</button>
@@ -4311,7 +4939,11 @@
         `;
       } else if (currentScreen === 'peace') {
         const thanks = CATALOG.prayers.find(p => p.id === 'acao-gracas');
+        const playAbsolutionIntro = justAbsolved;
+        justAbsolved = false;
+        const postReminder = readPostConfessionReminder();
         app.innerHTML = `
+          <div class="${playAbsolutionIntro ? '' : 'peace-settled'}">
           <div class="absolution-bloom" aria-hidden="true"></div>
           <main class="main-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
             <div class="reading-column peace-scene">
@@ -4324,19 +4956,37 @@
                   </svg>
                 </div>
               </div>
-              <h1 class="sacred-title peace-scene-item peace-p-title" style="font-size: 22px; margin-bottom: 8px;">ABSOLVIÇÃO CONCEDIDA</h1>
+              <h1 class="sacred-title peace-scene-item peace-p-title" style="font-size: 24px; margin-bottom: 8px;">Vá em paz</h1>
               <div class="sacred-motto peace-scene-item peace-p-verse" style="font-size: 16px; margin-bottom: 24px; padding: 0 16px;">
                 «${CATALOG.confessionalDialogue.absolutionVerse}»
               </div>
 
-              <div class="card peace-scene-item peace-p-prayer" style="text-align: left; margin-bottom: 20px;">
-                <div class="rubric">${thanks.title.toUpperCase()}</div>
+              <div class="card peace-scene-item peace-p-prayer" style="text-align: left; margin-bottom: 16px;">
+                <div class="rubric">${escapeHtml(thanks.title)}</div>
                 <div class="prayer-text">“${thanks.body}”</div>
+              </div>
+
+              <!-- Pós-Confissão: Penitência descartável + Propósito único de emenda -->
+              <div class="card peace-scene-item peace-p-prayer" style="text-align: left; margin-bottom: 18px;">
+                <div class="rubric" style="color: var(--gold);">Pós-confissão (opcional)</div>
+                <label for="post-penance-input" style="display: block; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 6px;">Penitência recebida</label>
+                <input type="text" id="post-penance-input" class="search-input" style="padding: 0 14px; margin-bottom: 12px;" placeholder="Ex.: 1 terço ou Salmo 50" value="${escapeHtml(postReminder ? postReminder.penance : '')}" oninput="onPostConfessionInput()" />
+                <label for="post-resolution-input" style="display: block; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 6px;">Propósito único de emenda</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+                  ${['Responder com calma', 'Guardar silêncio na oração', 'Evitar fofoca'].map(p => `
+                    <button type="button" class="pill-cat purpose-quick-chip ${postReminder && postReminder.resolution === p ? 'active' : ''}" data-purpose="${escapeHtml(p)}" aria-pressed="${Boolean(postReminder && postReminder.resolution === p)}" style="min-height: 36px; padding: 6px 12px; font-size: 12px;" onclick="pickPostConfessionPurpose('${escapeHtml(p)}')">${escapeHtml(p)}</button>
+                  `).join('')}
+                </div>
+                <input type="text" id="post-resolution-input" class="search-input" style="padding: 0 14px; margin-bottom: 12px;" placeholder="Um único passo concreto..." value="${escapeHtml(postReminder ? postReminder.resolution : '')}" oninput="onPostConfessionInput()" />
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn-secondary" style="flex: 1; min-height: 44px; font-size: 13px;" onclick="savePostConfessionReminder(document.getElementById('post-penance-input').value, document.getElementById('post-resolution-input').value)">Salvar lembrete</button>
+                  <button type="button" id="post-complete-btn" class="btn-secondary" style="flex: 1; min-height: 44px; font-size: 13px; display: ${postReminder ? '' : 'none'};" onclick="completePostConfessionReminder()">Penitência cumprida</button>
+                </div>
               </div>
 
               <div class="peace-scene-item peace-p-footer">
                 <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 20px; padding: 0 16px;">
-                  ✓ Todos os seus pecados e anotações foram permanentemente destruídos da memória deste aparelho.
+                  ✓ Todos os seus pecados e anotações foram permanentemente destruídos da memória deste aparelho. O lembrete pós-confissão acima é opcional e descartável.
                 </div>
                 <button type="button" class="btn-primary" onclick="setScreen('home')">
                   Voltar à Paz de Cristo
@@ -4344,6 +4994,7 @@
               </div>
             </div>
           </main>
+          </div>
         `;
       }
       justToggledQuestionId = null;
@@ -4356,6 +5007,7 @@
     }, { passive: true });
 
     // Initial Render
+    syncPrivacyShieldView();
     applyTextScale();
     applyLowLightMode();
     render();

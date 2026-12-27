@@ -30,21 +30,34 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function todayKey() {
-  const now = new Date();
-  const y = now.getUTCFullYear();
-  const m = String(now.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(now.getUTCDate()).padStart(2, '0');
+function dayKeyForDate(date) {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
   return `day:${y}-${m}-${d}`;
 }
 
-function safeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) {
+function todayKey() {
+  return dayKeyForDate(new Date());
+}
+
+async function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') {
     return false;
   }
+  const enc = new TextEncoder();
+  const [hashA, hashB] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(a)),
+    crypto.subtle.digest('SHA-256', enc.encode(b)),
+  ]);
+  if (typeof crypto.subtle.timingSafeEqual === 'function') {
+    return crypto.subtle.timingSafeEqual(hashA, hashB);
+  }
+  const viewA = new Uint8Array(hashA);
+  const viewB = new Uint8Array(hashB);
   let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  for (let i = 0; i < viewA.length; i++) {
+    diff |= viewA[i] ^ viewB[i];
   }
   return diff === 0;
 }
@@ -173,17 +186,22 @@ function loginPage(errorMsg) {
 }
 
 async function renderDashboard(env) {
-  const totalRaw = await env.USAGE_KV.get('total');
-  const total = Number(totalRaw || 0);
-
-  const list = await env.USAGE_KV.list({ prefix: 'day:' });
-  const dailyKeys = list.keys.map((k) => k.name).sort().reverse().slice(0, 30);
-  const rows = [];
-  for (const k of dailyKeys) {
-    const val = Number((await env.USAGE_KV.get(k)) || 0);
-    rows.push({ date: k.replace('day:', ''), count: val });
+  const now = new Date();
+  const dailyKeys = [];
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
+    dailyKeys.push(dayKeyForDate(d));
   }
-  const todayVal = Number((await env.USAGE_KV.get(todayKey())) || 0);
+
+  const [totalRaw, ...dailyRaws] = await Promise.all([
+    env.USAGE_KV.get('total'),
+    ...dailyKeys.map((k) => env.USAGE_KV.get(k)),
+  ]);
+  const total = Number(totalRaw || 0);
+  const todayVal = Number(dailyRaws[0] || 0);
+  const rows = dailyKeys
+    .map((k, i) => ({ date: k.replace('day:', ''), count: Number(dailyRaws[i] || 0) }))
+    .filter((r) => r.count > 0);
 
   const tableHtml = rows.length
     ? `<table>
@@ -219,7 +237,7 @@ export default {
 
     if (url.pathname === '/hit') {
       if (request.method === 'OPTIONS') {
-        if (reqOrigin && reqOrigin !== allowedOrigin) {
+        if (reqOrigin !== allowedOrigin) {
           return new Response(null, { status: 403 });
         }
         return new Response(null, { status: 204, headers: corsHeaders(allowedOrigin) });
@@ -227,24 +245,30 @@ export default {
       if (request.method !== 'POST') {
         return new Response('Method Not Allowed', { status: 405 });
       }
-      if (reqOrigin && reqOrigin !== allowedOrigin) {
+      if (reqOrigin !== allowedOrigin) {
         return new Response('Forbidden', { status: 403 });
       }
       if (!env.USAGE_KV) {
         return new Response('KV not bound', { status: 500 });
       }
 
-      const [totalRaw, dayRaw] = await Promise.all([
-        env.USAGE_KV.get('total'),
-        env.USAGE_KV.get(todayKey()),
-      ]);
-      const nextTotal = String(Number(totalRaw || 0) + 1);
-      const nextDay = String(Number(dayRaw || 0) + 1);
+      const keyToday = todayKey();
+      try {
+        // Note: Cloudflare KV caps writes to 1/sec per key. For sustained burst counts, migrate to a Durable Object.
+        const [totalRaw, dayRaw] = await Promise.all([
+          env.USAGE_KV.get('total'),
+          env.USAGE_KV.get(keyToday),
+        ]);
+        const nextTotal = String(Number(totalRaw || 0) + 1);
+        const nextDay = String(Number(dayRaw || 0) + 1);
 
-      await Promise.all([
-        env.USAGE_KV.put('total', nextTotal),
-        env.USAGE_KV.put(todayKey(), nextDay),
-      ]);
+        await Promise.all([
+          env.USAGE_KV.put('total', nextTotal),
+          env.USAGE_KV.put(keyToday, nextDay),
+        ]);
+      } catch (err) {
+        return new Response(null, { status: 202, headers: corsHeaders(allowedOrigin) });
+      }
 
       return new Response(null, { status: 204, headers: corsHeaders(allowedOrigin) });
     }
@@ -255,7 +279,7 @@ export default {
       }
       if (request.method === 'GET') {
         const auth = request.headers.get('Authorization') || '';
-        if (auth.startsWith('Bearer ') && safeEqual(auth.slice(7), env.DASHBOARD_KEY)) {
+        if (auth.startsWith('Bearer ') && (await safeEqual(auth.slice(7), env.DASHBOARD_KEY))) {
           return renderDashboard(env);
         }
         return loginPage('');
@@ -263,7 +287,7 @@ export default {
       if (request.method === 'POST') {
         const form = await request.formData();
         const key = String(form.get('key') || '');
-        if (!safeEqual(key, env.DASHBOARD_KEY)) {
+        if (!(await safeEqual(key, env.DASHBOARD_KEY))) {
           return loginPage('Senha incorreta.');
         }
         return renderDashboard(env);

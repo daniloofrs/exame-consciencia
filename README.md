@@ -30,7 +30,7 @@ Prepare-se para o sacramento da confissão direto no navegador do celular, insta
 - **Guia do Penitente e 5 orações:** os 5 passos da confissão, Oração antes do Exame, Ato de Contrição, Ação de Graças, Oração de Santo Tomás de Aquino e Salmo 50 (*Miserere*).
 - **Escala de leitura (`A±`) e Modo Papel:** ajuste o tamanho da fonte direto no início ou imprima/salve em PDF com fundo branco limpo.
 
-Ao confirmar a absolvição, todas as faltas marcadas e anotações pessoais são destruídas imediatamente da memória local — apenas a data da última confissão permanece.
+Ao confirmar a absolvição, todas as faltas marcadas, anotações pessoais e eventual lembrete anterior são destruídos imediatamente da memória local — apenas a data da última confissão permanece (e, se o usuário desejar, pode salvar um lembrete descartável pós-confissão, exibido recolhido na tela inicial).
 
 ## Instalar
 
@@ -56,17 +56,10 @@ node --test tests/web/*.test.js
 
 ### Recompilar o PWA
 
-Após editar o catálogo (`src/data/examination_catalog.json`) ou o gerador:
+Após editar o catálogo (`src/data/examination_catalog.json`) ou os arquivos em `src/web/`:
 
 ```bash
 node scripts/build-web.js
-```
-
-Para iniciar a versão React Native no Expo Go:
-
-```bash
-npm install
-npm start
 ```
 
 ## Atalhos de teclado
@@ -85,8 +78,8 @@ No desktop ou iPad com teclado físico:
 | Caminho | Finalidade |
 | :--- | :--- |
 | `docs/` | PWA publicado no GitHub Pages (`index.html`, `sw.js`, `manifest.webmanifest`, `screenshots/`) |
-| `src/` | Implementação React Native / Expo e catálogo litúrgico JSON |
-| `ExameConsciencia/` | App nativo para iOS em Swift 6 e SwiftUI |
+| `src/` | Catálogo litúrgico JSON (`src/data/`) e fontes do PWA (`src/web/`) |
+| `ExameConsciencia/` | App nativo para iOS em Swift 6 e SwiftUI (descontinuado) |
 | `scripts/` | Compilador web (`build-web.js`) e scripts de validação |
 | `tests/web/` | Suíte automatizada de regressão e compatibilidade (`node:test`) |
 | `worker/` | Contador anônimo de aparelhos únicos (Cloudflare Worker + KV) |
@@ -96,11 +89,11 @@ No desktop ou iPad com teclado físico:
 
 O aplicativo não pede cadastro, não usa cookies, não armazena IPs e nunca envia pecados, notas ou datas para servidores externos. Todo o conteúdo do exame permanece localmente no navegador do seu aparelho:
 
-- **Armazenamento offline:** o Service Worker (`exame-consciencia-v16`) mantém o app disponível em cache local. Nenhuma atualização limpa `localStorage`, `sessionStorage` ou `IndexedDB`.
+- **Armazenamento offline:** o Service Worker (`docs/sw.js`, versionado automaticamente por hash `exame-consciencia-v17-*`) mantém o app e as fontes locais disponíveis em cache. Nenhuma atualização limpa `localStorage`, `sessionStorage` ou `IndexedDB`.
 - **Contagem anônima de aparelhos únicos:** na primeira abertura com internet, o app envia um único `POST /hit` vazio para o endpoint próprio em Cloudflare Worker + KV apenas para somar `+1` no total de aparelhos. Após o sucesso, grava `usage_counted_v1 = "true"` para não repetir o envio. Se estiver offline, tenta na próxima abertura com internet.
-- **Chaves locais utilizadas:** `confession_draft` (itens marcados e notas), `last_confession_date` (data da última confissão), `text_size_multiplier`, `contrition_formula`, `confession_view_mode`, `low_light_mode`, `pwa_install_dismissed`, `pwa_visit_count` e `usage_counted_v1`.
-- **Destruição pós-absolvição:** confirmar a absolvição remove imediatamente os pecados marcados, anotações e qualquer estado de "Desfazer" da memória e de outras abas abertas, preservando apenas a data da última confissão.
-- **Botão Ocultar:** esconde instantaneamente o conteúdo da tela se alguém olhar por perto ou ao alternar de aplicativo.
+- **Chaves locais utilizadas:** `confession_draft` (itens marcados e notas), `last_confession_date` (data da última confissão), `post_confession_reminder` (opcional e descartável: penitência/propósito pós-confissão, exibido recolhido na Home e recolhido automaticamente ao trocar de app), `privacy_shield_mode` (`cross` ou `psalm22`), `text_size_multiplier`, `contrition_formula`, `confession_view_mode`, `low_light_mode`, `pwa_install_dismissed`, `pwa_visit_count` e `usage_counted_v1`.
+- **Destruição pós-absolvição:** confirmar a absolvição remove imediatamente os pecados marcados, anotações, qualquer estado de "Desfazer" e eventual lembrete pós-confissão anterior da memória e de outras abas abertas, preservando apenas a data da última confissão.
+- **Botão Ocultar:** esconde instantaneamente o conteúdo da tela (modo Cruz ou camuflagem Salmo 22) ao tocar no escudo ou automaticamente ao alternar de aplicativo.
 
 <details>
 <summary><strong>Versão nativa iOS (Swift 6 & SwiftUI)</strong></summary>
