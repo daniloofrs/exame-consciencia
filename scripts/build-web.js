@@ -32,9 +32,10 @@ if (fs.existsSync(swPath)) {
     path.join(ROOT, 'docs/manifest.webmanifest'),
     path.join(ROOT, 'docs/icons/icon.svg'),
   ];
-  const hasher = crypto.createHash('sha256').update(htmlContent);
+  const normalizeLf = (bufOrStr) => bufOrStr.toString('utf8').replace(/\r\n/g, '\n');
+  const hasher = crypto.createHash('sha256').update(normalizeLf(htmlContent));
   for (const filePath of hashInputs) {
-    if (fs.existsSync(filePath)) hasher.update(fs.readFileSync(filePath));
+    if (fs.existsSync(filePath)) hasher.update(normalizeLf(fs.readFileSync(filePath)));
   }
   const nextCacheName = `exame-consciencia-v17-${hasher.digest('hex').slice(0, 8)}`;
   const swContent = fs.readFileSync(swPath, 'utf8');
